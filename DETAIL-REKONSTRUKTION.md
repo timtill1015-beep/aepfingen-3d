@@ -202,3 +202,25 @@ sind visuell angenähert, unbekannte Rückseiten bleiben unverändert.
 
 Der Fahrbahn-Korridortest deckt jetzt beide Brücken in beiden Luftbildmodi ab.
 Neue Modelle werden auf sichtbare Geometrie und passende Lage geprüft.
+
+
+## 0.46: Acht Gebäude an der Hinteren Straße
+
+Acht verschiedene Gebäude wurden einzeln auf ihrer amtlichen Grundform weitergebaut.
+Die Adresse wurde für diese Liste nicht aus dem Kamerastandort abgeleitet.
+Straßenreferenzen: [östlich der Brücke, Blick nach Osten](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15559,9.85827&heading=76&pitch=6),
+[östlich der Brücke, Blick nach Westen](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15559,9.85847&heading=248&pitch=6), August 2023.
+Grundkörper und belegte Dachflächen aus LGL LoD2, zusätzliche Dachmerkmale aus
+LGL DOP20 und nDOM. Größen von Rinnen, Fassadendetails und Ziegeln sind Annäherungen.
+
+1. `c21oF`: langes Westuferhaus mit Ziegeldeckung, First, Ortgang und Entwässerung.
+2. `c21qv`: asymmetrisches Dach am westlichen Südufer, Straßenputz, Sockel und Rinnen.
+3. `c21p9`: Ziegeldach an der Ostzufahrt, First, Ortgänge und Fallrohre.
+4. `c21pg`: Satteldach statt flachem Ersatzkörper, graue Verkleidung über rosigem Erdgeschoss, Fenster und Rollläden an der sichtbaren Ecke.
+5. `c21pf`: Nebengebäude am Nordufer mit Sockel, Rinnen, Fallrohren und PV-Feld nach Luftbild.
+6. `c21pp`: Giebelbau südlich der Straße mit separaten Ziegel-/Putzflächen, First und Geländeanschluss.
+7. `c21sp`: östlicher Anbau mit zwei originalen Dachflächen und angepasstem Sockel; die Verbindung zum Nachbarn bleibt unverändert.
+8. `c21sz`: kleines Gebäude mit Ziegeldeckung, Dachkanten, Rinnen und Fallrohren.
+
+Nicht eindeutig einem Gebäude zuzuordnende Fenster und Türen wurden nicht
+eingefügt. Kein Street-View-Bild ist als Textur im Modell enthalten.

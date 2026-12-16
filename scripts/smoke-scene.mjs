@@ -430,3 +430,17 @@ checkCrossingAssets45(lib,lastRender.scene,[
  {name:'Hintere Straße · westliche Brückenzufahrt',bounds:[149,-124,170,-103],minHeight:3,minMeshes:5},
  {name:'Saubach · bewachsene Ufer an den Ortsbrücken',bounds:[99,-137,177,65],minMeshes:4,contains:['Ufergräser','Niedrige Uferbüsche']}
 ]);
+const houses46=[
+ ['Hintere Straße · langes Giebelhaus am Westufer',[115,-137,153,-112]],
+ ['Hintere Straße · Haus am westlichen Südufer',[130,-105,147,-92]],
+ ['Hintere Straße · Ziegeldach an der Ostzufahrt',[175,-149,196,-130]],
+ ['Hintere Straße · Haus mit grauer Fassadenverkleidung',[209,-130,225,-112]],
+ ['Hintere Straße · Nebengebäude am Nordufer',[205,-145,226,-131]],
+ ['Hintere Straße · Giebelbau DEBW_001000c21pp',[207,-81,223,-62]],
+ ['Hintere Straße · Dach und Sockel am östlichen Anbau (sp)',[234,-98,248,-89]],
+ ['Hintere Straße · Gebäude c21sz · Dach und Entwässerung',[239,-130,252,-117]]
+];
+checkCrossingAssets45(lib,lastRender.scene,houses46.map(([name,bounds])=>({name,bounds,minMeshes:1,minFaces:name.includes('(sp)')?14:20,minHeight:.7})));
+els.get('eastHouses46View').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-165)<.01);

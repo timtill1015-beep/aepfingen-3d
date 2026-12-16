@@ -534,3 +534,9 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Mittlere Asphaltfläche und drei Anschlüsse aus gemeinsamen Querschnitten auf denselben Geländedreiecken. Die neu modellierten gerundeten Bordkanten trennen Gehweg, Grasstreifen und Kiesfläche. Auf der Wohnseite: niedriger Mauerfuß mit modellierter Laubhecke hinter dem Gehweg.
 - Leuchte mit eigenem Mastfuß, Gehäuse und Streuscheibe, beschriftetes Straßenschild, zwei runde Schachtdeckel und 70 Scheite mit separaten Stirnflächen auf dem Holzplatz. Holzstapel sind eine Annäherung an die Aufnahme und kein dauerhaftes Ortsmerkmal; Maße und Lage der Ausstattung sind nicht vermessen.
 - Keine Kartenbeschriftung auf der Fahrbahn. Separater Test der drei Asphaltanschlüsse, Bordteile, Mast und Deckel sowie der zwei Aufrufpunkte im Quer- und Hochformat.
+
+## 0.86 · Holzhalle und befestigter Vorplatz
+
+- [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15703%2C9.85352&heading=321&pitch=0), LGL LoD2 `DEBW_001000ic3kb` und `DEBW_001000pJB0j`, DOP20 und DGM. Die originale Dachform und der Gebäudeknick sind erhalten; die genaue Position der Tore folgt der sichtbaren Anordnung und ist angenähert.
+- Vier vor dem eigentlichen Abschluss ausgesparte Tore mit 16 Sichtfeldern, fünf Fensteröffnungen, geometrische senkrechte Bretter mit unterschiedlich verwitterten Abschnitten, Blechfalze, Rinne, Sparrenköpfe, Fallrohr und das sichtbare Abluftrohr. Keine kopierten Fassadenbilder, Werbegrafiken oder Fahrzeuge.
+- Betonvorplatz mit abgesenkten Toranschlüssen und Dehnfugen, Übergang zur Kiesfläche am Holzplatz. Prüftest erfasst Fassadenöffnungen, Torfelder, 21 Übergänge des Vorplatzes und zwei Ansichten im Quer- und Hochformat.

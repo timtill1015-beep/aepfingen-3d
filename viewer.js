@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const streetImages={"asphalt_04-Diffuse":"./data/street/asphalt_04-Diffuse.webp","asphalt_04-nor_gl":"./data/street/asphalt_04-nor_gl.webp","asphalt_02-Diffuse":"./data/street/asphalt_02-Diffuse.webp","asphalt_02-nor_gl":"./data/street/asphalt_02-nor_gl.webp","concrete_pavers-Diffuse":"./data/street/concrete_pavers-Diffuse.webp","concrete_pavers-nor_gl":"./data/street/concrete_pavers-nor_gl.webp","grass_path_2-Diffuse":"./data/street/grass_path_2-Diffuse.webp","grass_path_2-nor_gl":"./data/street/grass_path_2-nor_gl.webp","plastered_wall-Diffuse":"./data/street/plastered_wall-Diffuse.webp","plastered_wall-nor_gl":"./data/street/plastered_wall-nor_gl.webp","rock_wall_02-Diffuse":"./data/street/rock_wall_02-Diffuse.webp","rock_wall_02-nor_gl":"./data/street/rock_wall_02-nor_gl.webp","roof_tiles_14-Diffuse":"./data/street/roof_tiles_14-Diffuse.webp","roof_tiles_14-nor_gl":"./data/street/roof_tiles_14-nor_gl.webp"};
-const roofSamples={"DEBW_001000c21si":0x845d49,"DEBW_001000c21st":0x976651,"DEBW_001000c21sy":0x554f4b,"DEBW_001000c21nQ":11372149,"DEBW_001000c21nS":10192518,"DEBW_001000c21nR":10059126,"DEBW_001000c21nT":11573396,"DEBW_001000c21nN":9005926,"DEBW_001000c21nY":10258300,"DEBW_001000c21nU":7300461,"DEBW_001000c21o1":10384492,"DEBW_001000c21o2":10322561,"DEBW_001000c21o4":11766657,"DEBW_001000c21o7":5918807,"DEBW_001000c21ob":9076866,"DEBW_001000c21oa":9142657,"DEBW_001000c21nZ":8289147,"DEBW_001000c21nX":9341064,"DEBW_001000c21o0":9731452,"DEBW_001000c21o8":6576986,"DEBW_001000c21qb":10460835,"DEBW_001000c21qC":7823200,"DEBW_001000c21qA":10519649,"DEBW_001000c21qQ":10117705,"DEBW_001000c21qT":10967892,"DEBW_001000c21rj":11109464,"DEBW_001000c21qs":11250348,"DEBW_001000c21qr":9998227,"DEBW_001000c21qy":11372156,"DEBW_001000i6yAN":9868694,"DEBW_001000i6yAL":11768974,"DEBW_001000ic3ka":9989991,"DEBW_001000ic3kw":12687510,"DEBW_001000ic3l0":10391183,"DEBW_001000rZDd3":9537157,"DEBW_001000rZDd2":13289925,"DEBW_001000rZDdj":12829374};
+const roofSamples={"DEBW_001000c21so":0x78554a,"DEBW_001000c21si":0x845d49,"DEBW_001000c21st":0x976651,"DEBW_001000c21sy":0x554f4b,"DEBW_001000c21nQ":11372149,"DEBW_001000c21nS":10192518,"DEBW_001000c21nR":10059126,"DEBW_001000c21nT":11573396,"DEBW_001000c21nN":9005926,"DEBW_001000c21nY":10258300,"DEBW_001000c21nU":7300461,"DEBW_001000c21o1":10384492,"DEBW_001000c21o2":10322561,"DEBW_001000c21o4":11766657,"DEBW_001000c21o7":5918807,"DEBW_001000c21ob":9076866,"DEBW_001000c21oa":9142657,"DEBW_001000c21nZ":8289147,"DEBW_001000c21nX":9341064,"DEBW_001000c21o0":9731452,"DEBW_001000c21o8":6576986,"DEBW_001000c21qb":10460835,"DEBW_001000c21qC":7823200,"DEBW_001000c21qA":10519649,"DEBW_001000c21qQ":10117705,"DEBW_001000c21qT":10967892,"DEBW_001000c21rj":11109464,"DEBW_001000c21qs":11250348,"DEBW_001000c21qr":9998227,"DEBW_001000c21qy":11372156,"DEBW_001000i6yAN":9868694,"DEBW_001000i6yAL":11768974,"DEBW_001000ic3ka":9989991,"DEBW_001000ic3kw":12687510,"DEBW_001000ic3l0":10391183,"DEBW_001000rZDd3":9537157,"DEBW_001000rZDd2":13289925,"DEBW_001000rZDdj":12829374};
 const photoDetail='./data/street/lgl-dop20-kirchumfeld.webp';
 const photoNorth='./data/street/lgl-dop20-hintere-strasse.webp';
 const photoSouth='./data/street/lgl-dop20-hauptstrasse-sued.webp';
@@ -553,6 +553,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const sampled=roofSamples[id]!==undefined,localRoof=sampled?new T.Color(roofSamples[id]):null;
   for(const [face,[kind,rawRings]] of parts.entries()){
    if(id==='DEBW_001000c21sp'&&[8,9].includes(face))continue;
+   if(id==='DEBW_001000c21so'&&[10,11].includes(face))continue;
    const churchTower=name==='St. Blasius';
    if(churchTower&&[19,20,21,22,47].includes(face))continue; // Porch only; reconstructed below.
    // LoD2 west tower is the narrow shell (walls 24–30, roofs 48–51).
@@ -1328,6 +1329,160 @@ function porchSt50({T,root,mx,e,depth,half,foot}){
 // official facade rings; glazing, shutters, rails and thicknesses are reconstructed.
 // The garden flight is reconstructed from the visible stair in the
 // August 2023 panorama. Elevations beside its ends follow the scene terrain.
+function eastBackdrop57({T,scene,city,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21so');if(!row)return;
+ const G=new T.Group();G.name='c21so · Giebel hinter der Gartentreppe';scene.add(G);
+ const wall=streetMaterial('plastered_wall',2.2,.34,0xe9e5db).clone();wall.side=T.DoubleSide;
+ const stone=streetMaterial('plastered_wall',1.45,.32,0xc0b8a9).clone();stone.side=T.DoubleSide;
+ const brown=new T.MeshStandardMaterial({color:0x5c4235,roughness:.86,side:T.DoubleSide});
+ const pane=new T.MeshStandardMaterial({color:0x48585c,roughness:.31,metalness:.18,side:T.DoubleSide});
+ const dark=new T.MeshStandardMaterial({color:0x302a25,roughness:.91,side:T.DoubleSide});
+ const eave=new T.MeshStandardMaterial({color:0x69473f,roughness:.9,side:T.DoubleSide});
+ const fabric={10:[
+  {u:1.04,y:26.65,w:.65,h:.63,n:1,m:1},{u:1.04,y:25.04,w:.85,h:.79,n:1,m:1},
+  {u:3.64,y:25.63,w:1.37,h:3.39,n:3,m:5},{u:5.68,y:23.39,w:1.20,h:1.36,arch:true}
+ ],11:[
+  {u:4.09,y:27.13,w:1.30,h:.82,n:2,m:1},{u:3.84,y:24.48,w:1.40,h:.55,n:1,m:1}
+ ]};
+ const cube=new T.BoxGeometry();
+ for(const k of [10,11]){
+  const list=row[3][k][1][0],ps=[];
+  for(let i=0;i<list.length;i+=3)ps.push(list.slice(i,i+3));
+  const [A,B]=ps,D=Math.hypot(B[0]-A[0],B[2]-A[2]),ux=(B[0]-A[0])/D,uz=(B[2]-A[2])/D;
+  let nx=uz,nz=-ux;if(nx*(294-A[0])+nz*(-90-A[2])>0){nx=-nx;nz=-nz;}
+  const at=(u,y,v)=>[A[0]+u*ux+v*nx,y,A[2]+u*uz+v*nz];
+  function poly(name,coords,holes,v,material){
+   const pts=[coords,...holes].flat(),pos=[],uv=[];
+   const tris=T.ShapeUtils.triangulateShape(coords.map(p=>new T.Vector2(...p)),holes.map(p=>p.map(q=>new T.Vector2(...q))));
+   for(const tri of tris)for(const i of tri){const [u,y]=pts[i];pos.push(...at(u,y,v));uv.push(u/2.2,y/2.2);}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+   const obj=new T.Mesh(geo,material);obj.name=name;obj.receiveShadow=true;G.add(obj);
+  }
+  function box(name,u,y,v,w,H,d,material){
+   const mesh=new T.Mesh(cube,material);mesh.position.set(...at(u,y,v));mesh.rotation.y=-Math.atan2(uz,ux);
+   mesh.scale.set(w,H,d);mesh.receiveShadow=true;mesh.name=name;G.add(mesh);
+  }
+  function link(name,a,b,v,height,depth,material){
+   const v1=new T.Vector3(...at(...a,v)),v2=new T.Vector3(...at(...b,v)),delta=v2.clone().sub(v1);
+   const mesh=new T.Mesh(cube,material);mesh.position.copy(v1).addScaledVector(delta,.5);
+   const x=delta.clone().normalize(),z=new T.Vector3(nx,0,nz),y=z.clone().cross(x);
+   mesh.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));mesh.scale.set(delta.length(),height,depth);
+   mesh.name=name;mesh.receiveShadow=true;G.add(mesh);
+  }
+  const holes=fabric[k].map(({u,y,w,h,arch})=>{
+   const l=u-w/2,r=u+w/2,b=y-h/2,t=y+h/2;
+   if(!arch)return [[l,b],[r,b],[r,t],[l,t]];
+   const spring=t-w/2,ring=[[l,b],[r,b]];
+   for(let j=0;j<=12;j++){const rad=j*Math.PI/12;ring.push([u+Math.cos(rad)*w/2,spring+Math.sin(rad)*w/2]);}
+   return ring;
+  });
+  const outline=ps.map(([x,y,z])=>[(x-A[0])*ux+(z-A[2])*uz,y]);
+  poly('c21so · Putz mit ausgeschnittenen Öffnungen '+k,outline,holes,.013,wall);
+  const c0=[0,A[1]-.061],c1=[D,B[1]-.061];
+  link('c21so · auskragender Ortgang unter der LoD2-Dachkante',c0,c1,.050,.115,.20,eave);
+  fabric[k].forEach(({u,y,w,h,arch,n,m},i)=>{
+   const ring=holes[i],v=.017;
+   poly(arch?'c21so · zurückgesetzte dunkle Bogenöffnung':'c21so · zurückgesetzte Verglasung',ring,[],-.135,arch?dark:pane);
+   for(let j=0;j<ring.length;j++){
+    const a=ring[j],b=ring[(j+1)%ring.length];
+    link(arch?'c21so · Bogenlaibung':'c21so · Fensterlaibung',a,b,-.058,.064,.148,arch?stone:brown);
+   }
+   if(!arch){
+    const b=y-h/2;
+    for(let j=1;j<n;j++)box('c21so · senkrechte Holzsprosse',u-w/2+w*j/n,y,-.089,.041,h-.06,.039,brown);
+    for(let j=1;j<m;j++)box('c21so · waagrechte Holzsprosse',u,b+h*j/m,-.089,w-.06,.039,.037,brown);
+    box('c21so · Fensterbank',u,b-.021,v,w+.096,.05,.106,stone);
+   }
+  });
+ }
+ return G;
+}
+
+function eastShed57({T,scene,city,h,terrainCover,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000i6yzN');
+ if(!row)return;
+ const root=new T.Group();root.name='Hintere Straße · Holzschuppen und Kieshof';scene.add(root);
+ const P=(x,y,z)=>new T.Vector3(x,y,z);
+ const m=(c,r=.85,k=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:k});
+ const timber=[0x67513a,0x715741,0x65513f,0x786447,0x665643,0x5d4938].map(c=>streetMaterial('plastered_wall',1.14,.18,c));
+ const aged=[0x4e4b46,0x544e42,0x64605a,0x5b5750,0x5d5547,0x696257].map(c=>streetMaterial('plastered_wall',1.14,.24,c));
+ const lime=streetMaterial('plastered_wall',1.62,.50,0xe8e5da),iron=m(0x474542,.53,.45),zinc=m(0x626765,.42,.49),stone=streetMaterial('plastered_wall',1.62,.45,0xa6a39a);
+ function piece(n,g,mat,x,y,z,parent=root){
+  const o=new T.Mesh(g,mat);o.name=n;o.position.set(x,y,z);o.receiveShadow=true;parent.add(o);return o;
+ }
+ function box(n,parent,x,y,z,w,H,d,mat){
+  const g=new T.BoxGeometry(w,H,d),uv=g.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w*.77,uv.getY(i)*H*.77);
+  return piece(n,g,mat,x,y,z,parent);
+ }
+ function pipe(n,a,b,r,mat,s=10){
+  const u=b.clone().sub(a);if(u.lengthSq()<1e-8)return;
+  const mid=a.clone().addScaledVector(u,.5);
+  const o=piece(n,new T.CylinderGeometry(r,r,u.length(),s),mat,...mid.toArray());
+  o.quaternion.setFromUnitVectors(P(0,1,0),u.normalize());
+ }
+ function basis(face,out){
+  const p=row[3][face][1][0],ax=p[0],az=p[2],bx=p[3],bz=p[5],L=Math.hypot(bx-ax,bz-az),u=P((bx-ax)/L,0,(bz-az)/L),v=P(-u.z,0,u.x);
+  const group=new T.Group();group.position.set(ax,0,az);group.rotation.y=-Math.atan2(u.z,u.x);root.add(group);
+  return {group,L,top:t=>p[1]+(p[4]-p[1])*t/L,at:(t,y,q)=>P(ax,y,az).addScaledVector(u,t).addScaledVector(v,q*out),sign:out};
+ }
+ // The low block retains its cadastral roof line. Only the two photographed
+ // sides are refinished; boards and the door are solids, not image overlays.
+ const e=basis(1,-1),n=basis(0,-1);
+ for(const F of [e,n]){
+  const p=[F.at(0,17.90,.018),F.at(F.L,17.90,.018),F.at(F.L,F.top(F.L),.018),F.at(0,F.top(0),.018)];
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>p[i].toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>[(i===1||i===2?F.L:0)/1.62,(p[i].y-17.90)/1.62]),2));g.computeVertexNormals();
+  const mat=lime.clone();mat.side=T.DoubleSide;piece('Kalkputz der fotografierten Wand',g,mat,0,0,0);
+ }
+ const claddingBottom=22.36,N=39;
+ for(let i=0;i<N;i++){
+  const w=n.L/N,x=(i+.5)*w,H=n.top(x)-claddingBottom-.018;
+  box('Senkrechtes gealtertes Schalbrett',n.group,x,claddingBottom+H/2,n.sign*.054,w-.010,H,.061,aged[(i*13+i%4)%aged.length]);
+ }
+ box('Unterkante der Holzschalung',n.group,n.L/2,claddingBottom-.059,n.sign*.061,n.L,.10,.079,aged[0]);
+ const d=1.77,W=1.93,doorGround=e.at(d,0,.21),doorBase=h(doorGround.x,doorGround.z)+.105,doorTop=Math.min(e.top(d+W/2)-.28,doorBase+2.10),H=doorTop-doorBase;
+ if(H>.65){
+  box('Dunkler Torfalz',e.group,d,doorBase+H/2,e.sign*.041,W+.16,H+.12,.075,iron);
+  for(let i=0;i<18;i++){
+   const w=W/18,x=d-W/2+(i+.5)*w;
+   box('Torbrett',e.group,x,doorBase+H/2,e.sign*.095,w-.009-(i===8?.019:0),H,.082,timber[(i*7+i%3)%timber.length]);
+  }
+  for(const a of [-1,1])for(const t of [.22,.74]){
+   box('Geschmiedetes Torband',e.group,d+a*.59,doorBase+H*t,e.sign*.151,.66,.050,.023,iron);
+   box('Torbandangel',e.group,d+a*.986,doorBase+H*t,e.sign*.158,.054,.11,.056,iron);
+  }
+  box('Griffplatte am Tor',e.group,d+.091,doorBase+.53*H,e.sign*.165,.077,.19,.035,iron);
+  box('Steinerne Torschwelle',e.group,d,doorBase-.043,e.sign*.153,W+.25,.11,.45,stone);
+ }
+ pipe('Zinkrinne entlang der Traufe',e.at(-.08,e.top(0)-.12,.16),e.at(e.L+.06,e.top(e.L)-.12,.16),.071,zinc,12);
+ const g=e.at(.31,0,.11),gY=h(g.x,g.z);
+ const chain=[e.at(.17,e.top(.17)-.16,.16),e.at(.17,e.top(.17)-.40,.15),e.at(.31,e.top(.31)-.62,.106),e.at(.31,gY+.25,.106),e.at(.31,gY+.11,.22)];
+ for(let i=1;i<chain.length;i++)pipe('Fallrohr mit Versatz am Schuppeneck',chain[i-1],chain[i],.051,zinc);
+ // Mapped courtyard surface stops outside the shed, stair cheeks and street.
+ const gp=[[285.65,-115.20],[290.50,-113.76],[292.44,-110.77],[292.39,-109.81],[291.95,-106.14],[291.47,-104.3],[290.18,-102.70],[287.74,-101.04],[286.10,-104.18],[284.80,-106.63],[283.78,-110.19],[283.35,-113.00]];
+ const geo=terrainCover(gp,.020,(x,z)=>[x/1.53,z/1.53]),p=new T.Mesh(geo,streetMaterial('asphalt_04',1.53,.39,0xa59c88));p.name='Durchgehender Kieshof bis zum Schuppen';p.receiveShadow=true;root.add(p);
+ const bed=[[288.04,-103.01],[289.18,-104.65],[291.04,-105.69],[292.16,-105.25],[293.83,-102.01],[295.10,-101.94],[295.43,-99.58],[292.60,-97.59],[291.15,-96.21],[289.33,-95.31],[287.77,-94.62],[287.28,-96.25],[288.13,-97.66],[288.18,-99.83]];
+ const soil=new T.Mesh(terrainCover(bed,.019,(x,z)=>[x/2.1,z/2.1]),streetMaterial('grass_path_2',2.1,.37,0x748258));
+ soil.name='Gartenboden unter dem Giebel';soil.receiveShadow=true;root.add(soil);
+ const x=288.44,z=-113.12,y=h(x,z)+.068;
+ piece('Gusseiserner Hofdeckel',new T.CylinderGeometry(.255,.255,.03,32),iron,x,y,z);
+ const ring=piece('Sichtbarer Rahmen des Hofdeckels',new T.TorusGeometry(.244,.019,6,32),zinc,x,y+.015,z);ring.rotation.x=-Math.PI*.5;
+ for(let i=-3;i<=3;i++)box('Profil des Gussdeckels',root,x,y+.019,z+i*.051,Math.sqrt(.217**2-(i*.051)**2)*1.76,.008,.014,iron);
+ // An upright conifer is visible in front of the offset of the right-hand window group.
+ // Its shape is reconstructed; its height is not a survey measurement.
+ const tx=289.40,tz=-98.42,ground=h(tx,tz),height=6.7;
+ pipe('Stamm des Nadelbaums vor dem Giebel',P(tx,ground-.02,tz),P(tx+.075,ground+height,tz-.055),.091,timber[5],9);
+ const needles=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),m(0xffffff),19*13),tmp=new T.Object3D();
+ for(let j=0;j<19;j++)for(let k=0;k<13;k++){
+  const t=(j+.8)/19,a=k*2.399963+j*.92,r=(1-t)*1.53*(.64+.30*Math.sin(k*18.7+j*3)**2),i=j*13+k;
+  tmp.position.set(tx+Math.cos(a)*r*.77+t*.075,ground+.61+t*(height-.60)+.155*Math.sin(k*3.1+j),tz+Math.sin(a)*r*.77-t*.055);
+  tmp.rotation.set(.16*Math.sin(a),-a,.18+.18*Math.sin(k));tmp.scale.set(r*.58+.09,.16+r*.15,r*.27+.07);tmp.updateMatrix();
+  needles.setMatrixAt(i,tmp.matrix);needles.setColorAt(i,new T.Color(0x41593d).multiplyScalar(.64+.32*Math.sin(i*12.89)**2));
+ }
+ needles.name='Einzeln gestufte Äste des Nadelbaums';needles.computeBoundingSphere();needles.receiveShadow=true;root.add(needles);
+
+}
+
 function eastStair56({T,scene,h,terrainCover,streetMaterial}){
  const G=new T.Group();G.name='Hintere Straße · Gartenaufgang mit Metallgeländer';scene.add(G);
  const A=[292.94,-111.46],B=[293.88,-106.74],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
@@ -4297,6 +4452,8 @@ function houseBatch60({T,scene,city,h,streetMaterial}){
  garden53({T,scene,h,terrainCover,streetMaterial});
  eastHouses54({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  eastStair56({T,scene,h,terrainCover,streetMaterial});
+ eastShed57({T,scene,city,h,terrainCover,streetMaterial});
+ eastBackdrop57({T,scene,city,streetMaterial});
  houseSy48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  houseSr48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  hedge48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
@@ -7595,8 +7752,8 @@ bachVerges45({T,scene,h,terrainCover});
  $('eastGardenStair56View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=287.4,z=-117.8,y=h(x,z);
-  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;
-  controls.target.set(293.2,20.87,-108.26);
+  camera.fov=innerWidth<innerHeight?86:60;camera.updateProjectionMatrix();controls.enableDamping=false;
+  controls.target.set(innerWidth<innerHeight?292.29:293.05,21.39,-108.26);
   camera.position.set(x,y+2.04,z);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };

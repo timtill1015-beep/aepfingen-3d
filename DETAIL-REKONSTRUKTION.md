@@ -393,3 +393,9 @@ Bepflanzte Ränder schließen die Grasflächen an. Stufenanzahl und Maße
 sind Modellschätzungen. Geprüft: 54 Punkte auf den Stufen, 10 auf den
 Podesten, 16 an der gemeinsamen Kies-Pflaster-Kante. Aufnahme über
 „Hintere Straße · Gartentreppe“.
+
+## 0.57 · Häuser hinter der Gartentreppe
+
+- [Street View, August 2023, Blick zur Gartentreppe](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15568,9.85947&heading=157&pitch=3), visuell nach rechts gedreht; außerdem LGL LoD2 und Orthofoto. Es wurden keine Street-View-Bilder in die Anwendung eingebaut.
+- c21so: Die fotografierte Fassade ersetzt nur die beiden äußeren LoD2-Flächen 10/11. Das hohe Sprossenfenster, vier kleinere Fenster und der dunkle Bogen sind echte Öffnungen mit zurückgesetzten Innenflächen. Dachvolumen aus LoD2, farbige Dachziegel und rekonstruierter Ortgang. Fensterbreiten und Laibungstiefen sind aus Straßenansicht geschätzt, nicht vermessen.
+- i6yzN: heller mineralischer Putz, Brettschalung, zweiflügeliges Bretttor mit Bändern und Schwelle, Rinne und Fallrohr. Der Kiesvorplatz folgt dem Gelände; Hofdeckel und Nadelbaum sind sichtbare, angenäherte Einzelobjekte.

@@ -16565,9 +16565,54 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   edgeWall(westSouth,.12,.154,curb);
   // Joint per DOP20, intersecting the same edge as the detailed Hauptstraße.
   const bachNorth36=[74.25,15.60],bachSouth36=[68.53,24.13];
-  pavement([...eastSouth.slice(0,4),bachNorth36],[...eastVerge.slice(0,4),[75.35,15.70]],.157,pavers);
+  // KartaView 1571501/45–46: pale sett drain beside a broader flat footway.
+  // Align all three strips to the existing road edge, without overlays.
+  const frontage130=new T.Group();frontage130.name='Hauptstraße · Gehweg und Hecke am Balkonhaus';scene.add(frontage130);
+  const road130=[...eastSouth.slice(0,4),bachNorth36];
+  const linear130=(line,z)=>{
+   for(let i=1;i<line.length;i++)if(z>=line[i-1][1]&&z<=line[i][1]){
+    const [a,b]=line[i-1],[c,d]=line[i];return T.MathUtils.lerp(a,c,(z-b)/(d-b));
+   }
+   return z<line[0][1]?line[0][0]:line.at(-1)[0];
+  };
+  const drain130=road130.map(([x,z],i)=>[x+[.57,.63,.61,.59,.56][i],z]);
+  const outer130=road130.map(([x,z],i)=>[x+[1.55,1.67,1.97,1.94,1.10][i],z]);
+  const run130=(a,b)=>[...a,...b.slice().reverse()];
+  const pavement130=streetMaterial('asphalt_02',2.30,.42,0xb1aa9c);
+  const sett130=streetMaterial('setts_61',1.03,.46,0xb5ab93);
+  const grass130=streetMaterial('grass_path_2',2.15,.42,0x939b76);
+  const kerb130=streetMaterial('plastered_wall',1.80,.44,0x9c9b8e);
+  const rail130=new T.MeshStandardMaterial({color:0x505751,roughness:.72,metalness:.37});
+  const rock130=new T.MeshStandardMaterial({color:0x5c5347,roughness:.93,metalness:.22});
+  function surface130(name,p,mat,lift,fn){
+   const meter=mat.userData.meters||1;
+   const geo=terrainCover(p,lift,(x,z)=>[x/meter,-z/meter]);
+   if(fn){const v=geo.attributes.position;for(let i=0;i<v.count;i++)v.setY(i,fn(v.getX(i),v.getZ(i)));geo.computeVertexNormals();}
+   const m=new T.Mesh(geo,mat);m.name=name;m.receiveShadow=true;frontage130.add(m);return m;
+  }
+  const gutterY130=(x,z)=>h(x,z)+T.MathUtils.lerp(.12,.157,T.MathUtils.clamp((x-linear130(road130,z))/(linear130(drain130,z)-linear130(road130,z)),0,1));
+  const gutter130=surface130('Balkonhaus · flache Pflasterrinne',run130(road130,drain130),sett130,.12,gutterY130);
+  const walk130=surface130('Balkonhaus · durchgehender Gehweg',run130(drain130,outer130),pavement130,.157);
+  const pasture130=[...outer130,[80.35,16.0],[88.3,12.5],[96.2,5.25],[101.8,-7.3],[106.8,-21.5],[105.81,-31.85],[96.25,-34.85]];
+  surface130('Balkonhaus · begrünte Vorfläche',pasture130,grass130,.157);
+  // One flush iron inlet is recessed at the position seen in frame 46.
+  // Its position and dimensions are visual estimates, not utility mapping.
+  const ironZ130=-7.20,ironX130=linear130(road130,ironZ130)+.28;
+  const drainPart130=new T.Group();drainPart130.name='Balkonhaus · bündiger Gussrost';frontage130.add(drainPart130);
+  const ironY130=gutterY130(ironX130,ironZ130)+.008;
+  drainPart130.position.set(ironX130,ironY130,ironZ130);
+  drainPart130.rotation.set(Math.atan2(gutterY130(ironX130,ironZ130+.1)-gutterY130(ironX130,ironZ130-.1),.2)*-1,-.245,
+    Math.atan2(gutterY130(ironX130+.1,ironZ130)-gutterY130(ironX130-.1,ironZ130),.2));
+  function b130(group,name,mat,x,y,z,w,H,D){
+   const m=new T.Mesh(new T.BoxGeometry(w,H,D),mat);m.name=name;m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m;
+  }
+  b130(drainPart130,'Gussrost · dunkle Schlitze',rock130,0,-.004,0,.354,.015,.466);
+  for(const z of [-.227,.227])b130(drainPart130,'Gussrost · Rahmen',rail130,0,.004,z,.38,.023,.039);
+  for(const x of [-.17,.17])b130(drainPart130,'Gussrost · Rahmen',rail130,x,.004,0,.037,.023,.455);
+  for(let i=0;i<8;i++)b130(drainPart130,'Gussrost · Einzelrippe',rail130,0,.008,(i-3.5)*.053,.327,.019,.016);
+  frontage130.userData.w130={road:road130,drain:drain130,walk:outer130};
+
   pavement([bachSouth36,...eastSouth.slice(5)],[[69.70,24.68],...eastVerge.slice(5)],.157,pavers);
-  edgeWall([...eastSouth.slice(0,4),bachNorth36],.12,.157,curb);
   edgeWall([bachSouth36,...eastSouth.slice(5)],.12,.157,curb);
   const bach36=new T.Group();bach36.name='Bachstraße · offene Einmündung';streetGroup.add(bach36);
   const northBach36=[bachNorth36,[76.30,17.20],[79.2,19.65],[82.4,20.72],[86.6,22.07],
@@ -16782,6 +16827,49 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const wireFence=new T.InstancedMesh(new T.BoxGeometry(1,1,1),greyGreen,rails19.length);
   for(let i=0;i<rails19.length;i++)wireFence.setMatrixAt(i,rails19[i]);
   wireFence.name='Hauptstraße · Gitterzaun';wireFence.receiveShadow=true;streetGroup.add(wireFence);
+  // Reuse the pre-existing wire panels. Seat them on a narrow mortar plinth
+  // and add the individually shaped conifers seen behind them in 45–46.
+  wireFence.castShadow=true;
+  const pos130=[],uv130=[];
+  for(let i=1;i<meshLine.length;i++){
+   const [ax,az]=meshLine[i-1],[bx,bz]=meshLine[i],dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz),n=Math.ceil(L/.32);
+   const p=(u,v,o)=>{const x=ax+dx*u+v,z=az+dz*u;return [x,h(x,z)+o,z];};
+   const face=(a,b,c,d)=>{for(const r of [a,b,c,b,d,c]){pos130.push(...r);uv130.push((Math.abs(dx)<Math.abs(dz)?r[2]:r[0])/.9,r[1]/.9);}};
+   for(let j=0;j<n;j++){
+    const a=j/n,b=(j+1)/n;
+    for(const v of [-.062,.062])face(p(a,v,.105),p(b,v,.105),p(a,v,.245),p(b,v,.245));
+    face(p(a,-.062,.245),p(b,-.062,.245),p(a,.062,.245),p(b,.062,.245));
+   }
+  }
+  const plinth130=new T.BufferGeometry();plinth130.setAttribute('position',new T.Float32BufferAttribute(pos130,3));plinth130.setAttribute('uv',new T.Float32BufferAttribute(uv130,2));plinth130.computeVertexNormals();
+  const pl130=new T.Mesh(plinth130,kerb130);pl130.name='Balkonhaus · niedriger Sockel unter dem Gitter';pl130.castShadow=pl130.receiveShadow=true;frontage130.add(pl130);
+
+  const hedge130=new T.Group();hedge130.name='Balkonhaus · Reihe einzeln geformter Koniferen';frontage130.add(hedge130);
+  const rng130=(s)=>{const v=Math.sin(s*173.318+63.195)*43758.5453;return v-Math.floor(v);};
+  const greens130=[0x3f5829,0x4c652d,0x526d32,0x5e7339,0x4c602a].map(x=>new T.Color(x));
+  const fline130=meshLine.slice().reverse();
+  const trunk130=new T.MeshStandardMaterial({color:0x6a6149,roughness:.95});
+  const n130=17,k130=110;
+  const sprigs130=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({color:0xffffff,roughness:.93}),n130*k130);
+  const sprigPose130=new T.Object3D();
+  for(let i=0;i<n130;i++){
+   const z=-13.25+i*.99+.16*rng130(i+1),x=linear130(fline130,z)+.67+(.14*rng130(i+4)),y=h(x,z)+.156;
+   const H=2.37+.83*rng130(i+11)+(i>5&&i<14?.3:0),R=.52+.16*rng130(i+900);
+   const s=new T.Mesh(new T.CylinderGeometry(.026,.06,H*.91,7),trunk130);s.position.set(x,y+H*.435,z);s.rotation.z=.02*(rng130(i+71)-.5);s.castShadow=true;hedge130.add(s);
+   for(let j=0;j<k130;j++){
+    const k=i*k130+j,t=(j+.53)/k130,a=j*2.399963+i*.83;
+    const ring=R*(1-t*.91)**.69*(.76+.28*rng130(k+14));
+    const dy=.10+H*t,rx=Math.cos(a)*ring,rz=Math.sin(a)*ring,S=.097+.078*rng130(k+300)+.13*(1-t);
+    sprigPose130.position.set(x+rx,y+dy,z+rz);
+    sprigPose130.rotation.set(.7*rng130(3*k),a,(rng130(k+900)-.5)*.69);
+    sprigPose130.scale.set(S*(1+.44*rng130(k+1)),S*(1.17+.59*rng130(k+18)),S*(.82+.41*rng130(k+211)));
+    sprigPose130.updateMatrix();sprigs130.setMatrixAt(k,sprigPose130.matrix);
+    sprigs130.setColorAt(k,greens130[Math.floor(rng130(k+30)*greens130.length)].clone().multiplyScalar(.69+.26*t+.23*rng130(k+81)));
+   }
+  }
+  sprigs130.name='Balkonhaus · einzelne grüne Zweiggruppen';sprigs130.castShadow=true;sprigs130.receiveShadow=true;sprigs130.computeBoundingSphere();hedge130.add(sprigs130);
+  frontage130.userData.w130.hedge=n130;
+
 
   // DOP20 + DGM1 profile separate the uphill track from the low southern annex.
   // Continuous grass bank prevents the coarse aerial slope becoming a bright oversized patch.
@@ -16811,9 +16899,6 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
    grain22.position.set(x,h(x,z)+.142,z);grain22.rotation.set(.013*i,.75*i,.017*i);grain22.scale.set(.025+i%4*.014,.014+i%3*.009,.020+i%5*.011);grain22.updateMatrix();loose22.setMatrixAt(i,grain22.matrix);
   }
   loose22.receiveShadow=true;streetGroup.add(loose22);
-  const pavingSide=[[87.26,-33.5],[84.3,-20.4],[79.25,-.6],[75.4,13.3]];
-  const pavingOuter=pavingSide.map(([x,z])=>[x-.56,z-.10]);
-  pavement(pavingSide,pavingOuter,.124,walkStone);
   // The earlier screen panels crossed the mapped entry. Aug 2023 shows
   // a low open metal fence set back, on the outside of the north road edge.
   const fence36=new T.Group();fence36.name='Bachstraße · hofseitiger Metallzaun';streetGroup.add(fence36);
@@ -18330,6 +18415,13 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const x=88.67,z=-71.85,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(83.4,y+1.65,-73.95);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('balconyWalk130View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=75.7,z=12.4,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?83:59;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.83,z);controls.target.set(83.2,y+2.68,-13.7);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('balconyHouse129View').onclick=()=>{

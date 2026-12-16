@@ -53,3 +53,6 @@ Die Grüninsel und das Baumbeet haben eigene Materialien, maßstäbliche Texturk
 
 ## Version 1.29: Balkonhaus an der Hauptstraße
 Am Haus südlich des Kirchhofs zeigt der neue Kamerapunkt die nachgebildeten sichtbaren Teile: ein weißes Balkongeländer, dunkle Träger, ein kleines Vordach und ein vertieftes Fenster über der Hecke. Orientierung und Hauptdach stammen aus LoD2, die sichtbaren Fassadendetails aus [KartaView 1571501/44](https://kartaview.org/details/1571501/44) und [1571501/45](https://kartaview.org/details/1571501/45) (2019, © Grab und Beitragende, CC BY-SA 4.0). Einzelmaße sind geschätzt. Nicht sichtbare Öffnungen wurden nicht ergänzt.
+
+## Version 1.30: Gehweg am Balkonhaus
+Am Balkonhaus teilen sich Fahrbahn, flache Pflasterrinne und breiter Gehweg bündige Kanten. Das Pflaster liegt neben der Straße statt als Streifen auf dem Asphalt. Dazu kommen ein Gussrost, der Sockel des vorhandenen Gitterzauns und eine Reihe einzeln modellierter Koniferen. Die sichtbaren Formen orientieren sich an [KartaView 1571501/45](https://kartaview.org/details/1571501/45) und [1571501/46](https://kartaview.org/details/1571501/46) (2019, © Grab und Beitragende, CC BY-SA 4.0); Maße und Pflanzformen sind Annäherungen.

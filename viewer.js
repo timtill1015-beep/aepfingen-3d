@@ -3113,22 +3113,115 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
  }
  const court=[[4.60,-332.92],[10.45,-340.01],[15.11,-345.02],[23.87,-347.91],[25.08,-346.70],[32.40,-338.63],[46.58,-351.50],[48.13,-348.84],[37.25,-335.95],[23.30,-332.62],[15.44,-332.46],[11.28,-330.71],[9.13,-328.62]];
  const cg=new T.Mesh(terrainCover(court,.026,(x,z)=>[x*.67,z*.67]),paving);cg.name='Gasthof · befahrbarer Hof mit durchgehendem Pflaster';cg.receiveShadow=true;q.add(cg);
- let seed=990271;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),std(0xffffff,.91),4700),o=new T.Object3D();
- const greens=[0x4f6338,0x5e733f,0x476036,0x617c45,0x435d2d,0x6a8149].map(c=>new T.Color(c));let j=0;
- function set(p,r,k){if(j>=leaves.count)return;o.position.copy(p);o.rotation.set(rand()*6,rand()*6,rand()*6);o.scale.set(r*(1+rand()*.36),r*(.58+rand()*.28),r*.86);o.updateMatrix();leaves.setMatrixAt(j,o.matrix);leaves.setColorAt(j++,greens[k%greens.length]);}
- for(let i=0;i<2350;i++){
-  const u=3.12+rand()*1.94,t=rand(),y=ground(S,u)+.31+t*7.42,d=.05+rand()*.46;
-  if(u>4.46&&t>.68)continue;
-  set(S.at(u,y,d),.052+.094*rand(),i);
- }
- for(const [x,z,r,H,s] of [[30.43,-340.96,1.11,4.0,1.03],[31.78,-340.28,1.06,2.78,1.03],[33.07,-339.94,.83,2.42,.82]]){
-  const y=h(x,z);
-  for(let k=0;k<700;k++){const a=rand()*6.283,t=2*rand()-1,b=Math.cbrt(rand()),f=Math.sqrt(1-t*t)*b;
-   set(V(x+r*Math.cos(a)*f,y+H*(.49+t*b*.49),z+s*Math.sin(a)*f),.088+.13*rand(),k);
+ // The climbing plant is shaped in the same facade coordinates as the bay:
+ // the stems and their offshoots touch the wall; no floating world-space blobs.
+ const geom={vine:[[],[]],leaves:[[],[]],soil:[[],[]],yard:[[],[]],curb:[[],[]]};
+ let s103=7101135;const r=()=>{s103=(Math.imul(s103,1664525)+1013904223)>>>0;return s103/4294967296};
+ const grassColors=[0x3e5128,0x597241,0x466333,0x5c7738,0x69783c,0x394b21].map(c=>new T.Color(c)),stemColor=new T.Color(0x73684b);
+ const quad103=(key,c,a,b,d,e)=>{tri103(key,c,a,b,d);tri103(key,c,a,d,e)};
+ function tri103(key,c,a,b,d){const [p,col]=geom[key];for(const k of [a,b,d]){p.push(k.x,k.y,k.z);col.push(c.r,c.g,c.b)}}
+ function twig(a,b,A,B){
+  const n=b.clone().sub(a).normalize(),u=n.clone().cross(V(.47,0,.81)).normalize(),v=n.clone().cross(u);
+  for(let i=0;i<5;i++){
+   const k=i*Math.PI*.4,l=(i+1)*Math.PI*.4,at=(c,d,f)=>c.clone().addScaledVector(u,Math.cos(d)*f).addScaledVector(v,Math.sin(d)*f);
+   quad103('vine',stemColor,at(a,k,A),at(a,l,A),at(b,l,B),at(b,k,B));
   }
  }
- leaves.count=j;leaves.name='Hofgiebel · anliegender Efeu und einzelne Büsche';leaves.receiveShadow=true;q.add(leaves);
+ const lobes=[[0,-.55],[-.44,-.15],[-.57,.14],[-.29,.17],[-.29,.46],[0,.69],[.30,.42],[.28,.19],[.55,.14],[.46,-.17]];
+ let ivyCount=0,shrubs103=0;
+ function leaf103(p,H,angle,wall,tint){
+  const base=wall?V(S.u,.13,S.v).normalize():V(Math.cos(angle),r()*.47-.21,Math.sin(angle)).normalize(),
+   normal=wall?V(S.n[0],.28,S.n[1]).normalize():V((r()-.5)*.81,1,(r()-.5)*.81).normalize();
+  const turn=wall?angle:r()*2.9,U=base.clone().applyAxisAngle(normal,turn),W=normal.clone().cross(U);
+  const mid=p.clone().addScaledVector(normal,H*.13),c=tint.clone().multiplyScalar(.73+r()*.42),d=c.clone().multiplyScalar(.79+.14*r());
+  const P=lobes.map(([a,b],i)=>p.clone().addScaledVector(U,a*H).addScaledVector(W,b*H).addScaledVector(normal,Math.sin(i*1.77)*H*.072));
+  for(let i=0;i<P.length;i++)tri103('leaves',i<P.length/2?c:d,mid,P[i],P[(i+1)%P.length]);ivyCount+=wall?1:0;shrubs103+=wall?0:1;
+ }
+ const atS=(u,d,offset)=>{const a=S.at(u,0,d);a.y=h(a.x,a.z)+offset;return a;};
+ const bedUV=[[3.54,.12],[6.76,.17],[7.38,.55],[7.75,1.19],[7.55,1.92],[6.74,2.52],[5.60,2.84],[4.54,2.68],[3.58,2.05],[3.20,1.12]];
+ const bed103=bedUV.map(([u,d])=>XZ(atS(u,d,0)));
+ const plantSoil=new T.Mesh(terrainCover(bed103,.067,(x,z)=>[x*.89,z*.89]),std(0x514735,.98));plantSoil.name='Erkerbeet · erdiger Boden bis zur Pflasterkante';plantSoil.receiveShadow=true;q.add(plantSoil);
+ for(let i=1;i<bedUV.length;i++){
+  const [u,d]=bedUV[i-1],[a,b]=bedUV[i],segments=Math.ceil(Math.hypot(u-a,d-b)/.173);
+  for(let j=0;j<segments;j++){
+   const t=(j+.06)/segments,v=(j+.95)/segments,c0=u+(a-u)*t,c1=u+(a-u)*v,e0=d+(b-d)*t,e1=d+(b-d)*v,
+    outU=(b-d)*.086/Math.hypot(u-a,d-b),outD=(u-a)*.086/Math.hypot(u-a,d-b);
+   const p=atS(c0,e0,.108),q=atS(c1,e1,.108),s=atS(c1+outU,e1+outD,.109),t1=atS(c0+outU,e0+outD,.108);
+   const col=new T.Color(0xa69b85).multiplyScalar(.75+r()*.24);
+   quad103('curb',col,p,q,s,t1);quad103('curb',col,t1,s,atS(c1+outU,e1+outD,.028),atS(c0+outU,e0+outD,.028));
+  }
+ }
+ const baseY=ground(S,5.08);
+ for(let i=0;i<9;i++){
+  const uu=4.21+i*.23,reach=(i<2?5.83:i>5?5.70:7.18)+r()*.54,dx=i<3?-.63:i>6?.47:.12,steps=23;
+  let A=S.at(uu,baseY-.06,.12);
+  for(let j=1;j<=steps;j++){
+   const t=j/steps,u=uu+dx*t+Math.sin(j*.52+i)*.13,bayOffset=u>4.75&&u<7.2?.99:0;
+   const d=.12+bayOffset*Math.min(1,t*3.1)+Math.sin(j*.44+i)*.078,y=baseY+t*reach;
+   const B=S.at(u,y,d);twig(A,B,(1-t)*.029+.006,(1-t)*.027+.004);
+   for(let f=0;f<3;f++){
+    const side=(f%2?1:-1),h0=.18+r()*.30,u2=u+side*(.10+r()*.38),p=S.at(u2,y+.08+r()*.27,d+.04+r()*.10);
+    twig(B,p,.007,.002);
+    for(let w=0;w<11;w++){
+     const a=r()*6.283,D=Math.sqrt(r())*.34;
+     leaf103(S.at(u2+D*Math.cos(a),p.y+D*Math.sin(a),d+.09+r()*.18),.102+r()*.113,(r()-.5)*4.12,true,grassColors[(j+w+i)%grassColors.length]);
+    }
+   }A=B;
+  }
+ }
+ // Three branching shrubs and lower runners at the foot of the climber.
+ for(const [u,d,H,R] of [[5.02,1.42,3.55,1.12],[6.23,1.77,2.93,1.02],[4.13,1.20,2.54,.88]]){
+  const root=atS(u,d,-.068);
+  for(let i=0;i<21;i++){
+   const a=i*2.399963,dr=(.29+r()*.66)*R,y=H*(.51+r()*.46),B=atS(u+Math.cos(a)*dr,d+Math.sin(a)*dr,y),M=root.clone().lerp(B,.53).add(V(0,-.14,0));
+   twig(root,M,.028,.017);twig(M,B,.017,.005);
+   for(let j=0;j<5;j++){
+    const phi=a+(j-2)*.82,dr=.20+r()*.35,at=M.clone().lerp(B,.28+j*.129),end=at.clone().add(V(Math.cos(phi)*dr,.12+r()*.38,Math.sin(phi)*dr));
+    twig(at,end,.009,.002);
+    for(let k=0;k<18;k++){
+     const phi2=r()*6.283,t=r(),p=at.clone().lerp(end,t).add(V(Math.cos(phi2)*.25*r(),(r()-.43)*.49,Math.sin(phi2)*.29*r()));
+     leaf103(p,.116+r()*.141,phi2,false,grassColors[(i+j+k)%grassColors.length]);
+    }
+   }
+  }
+ }
+ for(let i=0;i<420;i++){
+  const u=3.63+r()*3.49,d=.49+r()*1.89;leaf103(atS(u,d,.12+r()*.20),.084+r()*.12,r()*6,false,grassColors[i%grassColors.length]);
+ }
+ function inside103(x,z,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit}
+ // Lay paving in staggered courses. Boundary and planter checks keep the
+ // old terrain-following surface as mortar, without floating edge bricks.
+ const rim=[[11.2,-333.55],[14.5,-335.65],[25.80,-346.65],[31.91,-338.34],[37.18,-335.89],[30.40,-331.98],[21.0,-331.76],[15.41,-331.96]];
+ // A cut edge course ends the paving along the approach so the staggered
+ // rows do not leave a sawtooth against the asphalt.
+ const apronLine=rim.slice(0,3);
+ for(let i=1;i<apronLine.length;i++){
+  const [a,b]=[apronLine[i-1],apronLine[i]],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),steps=Math.ceil(L/.242);
+  const aT=(u,d)=>{const X=a[0]+dx*u-dz/L*d,Z=a[1]+dz*u+dx/L*d;return V(X,h(X,Z)+.073,Z);};
+  for(let j=0;j<steps;j++){
+   const k=(j+.028)/steps,l=(j+.967)/steps,col=new T.Color(0x9f9583).multiplyScalar(.78+.18*r());
+   quad103('curb',col,aT(k,-.035),aT(l,-.035),aT(l,.174),aT(k,.174));
+  }
+ }
+ const invS=(u,d)=>XZ(S.at(u,0,d));
+ const pavingPalette=[0x9d9281,0x9d9480,0x988b78,0xa59a86,0x998e7c,0xa09784,0x9a9283].map(c=>new T.Color(c));
+ let stone103=0;
+ for(let j=0;j<116;j++)for(let i=0;i<101;i++){
+  const u=-2.3+i*.197+(j%2)*.0985,d=.16+j*.118;
+  const vertices=[[u+.006,d+.005],[u+.184,d+.005],[u+.184,d+.108],[u+.006,d+.108]].map(a=>invS(...a));
+  if(!vertices.every(([x,z])=>inside103(x,z,rim)&&!inside103(x,z,bed103)))continue;
+  const [a,b,c,e]=vertices.map(([x,z],k)=>V(x,h(x,z)+.062+(k%2)*.001,z)),m=a.clone().lerp(c,.5).add(V(0,.006,0));
+  const color=pavingPalette[Math.floor(r()*pavingPalette.length)].clone().multiplyScalar(.84+r()*.13);
+  for(const [k,l] of [[a,b],[b,c],[c,e],[e,a]])tri103('yard',color,k,l,m);
+  stone103++;
+ }
+ for(const [k,name] of [['vine','Erker · anliegende Ranken und verzweigte Strauchtriebe'],['leaves','Erker · einzelne Efeu- und Strauchblätter'],['curb','Erkerbeet · einzeln geformte Einfassungssteine'],['yard','Adler-Hof · versetzt verlegtes Einzelpflaster']]){
+  const [p,c]=geom[k],g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();
+  const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,roughness:.94,side:T.DoubleSide,vertexColors:true}));
+  m.name=name;m.castShadow=k==='leaves'||k==='vine';m.receiveShadow=true;q.add(m);
+ }
+ q.userData.erker103={ivyCount,shrubs103,stone103,bed:bed103,leader:XZ(S.at(5.43,0,1.49)),plate:[22.74,-338.64]};
  q.userData.h99={holeCount:holes.length,holes,bay,frontDoor:porchU,court:[[13.04,-335.48],[20.79,-340.45],[32.63,-336.33]],sign:'GASTHOF',ornamentFaces:ornaments.length/3};
 }
 
@@ -15244,6 +15337,13 @@ bachVerges45({T,scene,h,terrainCover});
   const narrow=innerWidth<innerHeight,x=near?7.04:narrow?10.50:13.12,z=near?-344.42:narrow?-349.95:-350.79,y=h(x,z);
   camera.fov=narrow?(near?82:82):(near?63:63);camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+(near?2.16:4.84),z);controls.target.set(near?31.84:35.47,near?16.10:17.13,near?-346.47:-355.09);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('adlerErker103View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=17.22,z=-339.43;
+  camera.fov=narrow?83:60;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,h(x,z)+2.22,z);controls.target.set(27.5,15.14,-342.74);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('roterGasthof99View').onclick=()=>roter99Camera(false);

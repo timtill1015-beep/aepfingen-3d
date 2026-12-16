@@ -407,13 +407,14 @@ for(let i=1;i<garden42.length;i++){
 }
 console.log('Kerb 42:',hits,'width samples; both historical ray points hit terrain, not kerb.');
 const {checkBridgeSeams43}=await import('./check-bridge-seams.mjs');
-checkBridgeSeams43(lib,lastRender.scene,data);
-const approach43=lastRender.scene.getObjectByName('Brückenzufahrten · Luftbild');
-assert(approach43.visible&&approach43.children.length===4,'four model approaches visible over aerial image');
-checkBridgeSeams43(lib,lastRender.scene,data,{approaches:approach43.children,report:false});
-els.get('photo').onclick();
-assert.equal(approach43.visible,false);
-els.get('photo').onclick();
+const approach44=lastRender.scene.getObjectByName('Brückenzufahrten · durchgehend');
+assert(approach44.visible&&approach44.children.length===5,'four approaches and one reused asphalt transition');
+const {checkBridgeCorridor44}=await import('./check-bridge-corridor.mjs');
+for(let q=0;q<2;q++){
+ checkBridgeSeams43(lib,lastRender.scene,data,{approaches:approach44.children,report:q===0});
+ checkBridgeCorridor44(lib,lastRender.scene,data);
+ els.get('photo').onclick();
+}
 for(const id of ['bachBridgeView','northBridgeView']){
  els.get(id).onclick();frame(performance.now());
  assert.equal(els.get('flight').hidden,false);

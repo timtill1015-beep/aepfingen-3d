@@ -226,8 +226,15 @@ async function run(renderer){
  const joinedBridgeNames43=new Set(['Bachstraße','Hintere Straße']);
  const roadEnds43=new Map(),modeledBridges43=new Set();
  const endKey43=([x,z])=>x.toFixed(5)+','+z.toFixed(5);
+ const bridgeApproaches44=new T.Group();
+ bridgeApproaches44.name='Brückenzufahrten · durchgehend';scene.add(bridgeApproaches44);
+ const bridgeKey44=new Set(roads.filter(r=>r.bridge&&joinedBridgeNames43.has(r.name)).flatMap(r=>[endKey43(xy(r.points[0])),endKey43(xy(r.points.at(-1)))]));
+ // The NW Bachstraße transition cuts the old wide hand-modelled surface
+ // once, then tapers into the exact modeled road section.
+ const bachCut44=[[111.84842,32.32000],[108.83897,37.65343]];
+ const bachWest44=endKey43(xy([9.8571477,48.1542656]));
  function drapedRoads35(items){
-  const pos=[],rgb=[];
+  const regular={pos:[],rgb:[]},near=new Map();
   for(const item of items){
    const points=(item.points??[]).map(xy),line=[];
    for(const p of points)if(!line.length||Math.hypot(p[0]-line.at(-1)[0],p[1]-line.at(-1)[1])>.008)line.push(p);
@@ -249,8 +256,13 @@ async function run(renderer){
     if(!roadEnds43.has(k))roadEnds43.set(k,[]);
     roadEnds43.get(k).push({name:item.name,rib:crossSections[i]});
    }
+   const west=endKey43(line[0])===bachWest44&&item.name==='Bachstraße';
+   const approach=joinedBridgeNames43.has(item.name)&&[line[0],line.at(-1)].some(p=>bridgeKey44.has(endKey43(p)));
+   const bucket=approach?{pos:[],rgb:[]}:regular;
+   if(approach)near.set(item,bucket);
+   const {pos,rgb}=bucket;
    for(let i=1;i<crossSections.length;i++){
-    const [a,b]=crossSections[i-1],[c,d]=crossSections[i];
+    const [a,b]=west&&i===1?bachCut44:crossSections[i-1],[c,d]=crossSections[i];
     for(const tri of [[a,c,b],[b,c,d]]){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
      for(let q=0;q<p.length;q+=3){pos.push(p[q],p[q+1],p[q+2]);rgb.push(tone.r,tone.g,tone.b);}
@@ -258,40 +270,17 @@ async function run(renderer){
     }
    }
   }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();geo.computeBoundingSphere();
-  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96}));
-  mesh.name='Straßen · an Geländedreiecke angepasst';
-  mesh.receiveShadow=true;roadGroup.add(mesh);
+  const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96});
+  function add({pos,rgb},name,group){
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();geo.computeBoundingSphere();
+   const mesh=new T.Mesh(geo,mat);mesh.name=name;mesh.receiveShadow=true;group.add(mesh);
+  }
+  add(regular,'Straßen · an Geländedreiecke angepasst',roadGroup);
+  for(const [item,bucket] of near)add(bucket,item.name+' · Brückenzufahrt',bridgeApproaches44);
  }
  drapedRoads35(roads.filter(r=>!r.bridge));
- // The atlas normally hides generic roads to show the aerial image. Keep
- // only short, terrain-matched approaches visible there so the bridge does
- // not appear to end in grass. Sink their far ends under the image drape.
- const bridgeApproaches43=new T.Group();bridgeApproaches43.name="Brückenzufahrten · Luftbild";bridgeApproaches43.visible=false;scene.add(bridgeApproaches43);
- for(const item of roads.filter(r=>r.bridge&&joinedBridgeNames43.has(r.name))){
-  for(const p of [item.points[0],item.points.at(-1)]){
-   const approach=roads.find(r=>!r.bridge&&r.name===item.name&&
-    [r.points[0],r.points.at(-1)].some(q=>q[0]===p[0]&&q[1]===p[1]));
-   if(!approach)continue;
-   const a=xy(p),rib=roadEnds43.get(endKey43(a))?.find(e=>e.name===item.name)?.rib;
-   const same=approach.points[0][0]===p[0]&&approach.points[0][1]===p[1];
-   const b=xy(same?approach.points[1]:approach.points.at(-2)),dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
-   if(!rib||L<.01)continue;
-   const span=Math.min(16,L*.98),far=rib.map(([x,z])=>[x+dx*span/L,z+dz*span/L]);
-   const g=terrainCover([rib[0],far[0],far[1],rib[1]],roadLift35+.006,()=>[0,0]);
-   const v=g.attributes.position;
-   for(let j=0;j<v.count;j++){
-    const d=((v.getX(j)-a[0])*dx+(v.getZ(j)-a[1])*dz)/L;
-    v.setY(j,v.getY(j)-.006*Math.max(0,1-d/span)-.022*T.MathUtils.smoothstep(d,.8*span,span));
-   }
-   g.computeVertexNormals();
-   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:asphalt,side:T.DoubleSide,roughness:.96}));
-   mesh.receiveShadow=true;bridgeApproaches43.add(mesh);
-  }
- }
-
 
  // Two checked crossings share the exact approach edges. Each strip is
  // clipped to the terrain grid before it is lifted, so the shared edge also
@@ -344,6 +333,139 @@ async function run(renderer){
  }
  surface(roads.filter(r=>r.bridge&&!joinedBridge43(r)),aerialBridges,'road');
  surface(waterways,hydro,'water',.87);surface(tracks,railGroup,'rail');
+// Street View August 2023 / DOP20, reconstructed visual dimensions, not surveyed.
+function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
+ const group=new T.Group();group.name='Bachstraße · Geländer und Geranienkästen';scene.add(group);
+ const pieces={sill:[],steel:[],box:[],leaf:[],flower:[]}, V=(x,y,z)=>new T.Vector3(x,y,z);
+ const specs={
+  sill:[new T.BoxGeometry(1,1,1),{color:0x858078,roughness:.95}],
+  steel:[new T.CylinderGeometry(1,1,1,8),{color:0xb4b9b8,roughness:.39,metalness:.55}],
+  box:[new T.BoxGeometry(1,1,1),{color:0x40342e,roughness:.85}],
+  leaf:[new T.IcosahedronGeometry(1,0),{color:0x718758,roughness:1}],
+  flower:[new T.IcosahedronGeometry(1,0),{color:0xc03949,roughness:1}]
+ };
+ const dummy=new T.Object3D(),up=V(0,1,0),rand=(k)=>{const a=Math.sin(k*91.743+34.211)*43758.5453;return a-Math.floor(a);};
+ for(const [side,[a,b]] of Object.entries({north:[[120.47,38.65],[126.33,41.69]],south:[[115.92,42.66],[122.18,45.92]]})){
+  const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l,angle=-Math.atan2(dz,dx);
+  const midX=(a[0]+b[0])/2,midZ=(a[1]+b[1])/2;
+  const [ys,ye]=[a,b].map(([x,z])=>roadY(x+nx*(side==='north'?.25:-.25),z+nz*(side==='north'?.25:-.25))+.055);
+  const point=(t,off=0,raise=0)=>V(a[0]+dx*t+nx*off,ys+(ye-ys)*t+raise,a[1]+dz*t+nz*off);
+  function beam(kind,t1,t2,height,w,d,off=0){
+   const o=point((t1+t2)*.5,off,height);dummy.position.copy(o);dummy.rotation.set(0,angle,0);dummy.scale.set((t2-t1)*l,w,d);dummy.updateMatrix();pieces[kind].push({m:dummy.matrix.clone()});
+  }
+  function tube(p,q,r){
+   const v=q.clone().sub(p);dummy.position.copy(p).addScaledVector(v,.5);dummy.quaternion.setFromUnitVectors(up,v.clone().normalize());dummy.scale.set(r,v.length(),r);dummy.updateMatrix();pieces.steel.push({m:dummy.matrix.clone()});
+  }
+  const spans=Math.ceil(l/1.26);
+  for(let i=0;i<spans;i++)beam('sill',i/spans,(i+1)/spans,-.025,.16,.22);
+  for(let i=0;i<=spans;i++)tube(point(i/spans,.0,.04),point(i/spans,.0,.91),.023);
+  for(const [height,r] of [[.92,.028],[.59,.019],[.27,.019]])tube(point(0,0,height),point(1,0,height),r);
+  const offset=side==='north'?-.10:.10;
+  for(const t of [.4,.59]){
+   beam('box',t-.057,t+.057,.73,.19,.23,offset);
+   for(let j=0;j<20;j++){
+    const seed=j+Math.floor(t*100)+(side==='north'?0:90);
+    const tt=t+(rand(seed)-.5)*.11,off=offset+(rand(seed+201)-.5)*.23;
+    const c=point(tt,off,.83+rand(seed+700)*.11);
+    for(const kind of j%2===0?['leaf','flower']:['leaf']){
+     dummy.position.copy(c);if(kind==='flower')dummy.position.y+=.05;
+     dummy.rotation.set(0,rand(seed+322)*6,0);
+     const k=kind==='flower'?.046:.086;dummy.scale.set(k*1.12,k,k);dummy.updateMatrix();
+     pieces[kind].push({m:dummy.matrix.clone(),colour:kind==='flower'?new T.Color().setHSL(.94+rand(seed+271)*.07,.6,.40+rand(seed+260)*.19):null});
+    }
+   }
+  }
+ }
+ for(const [key,items] of Object.entries(pieces)){
+  const [g,opt]=specs[key];
+  const mat=new T.MeshStandardMaterial(key==='flower'?{...opt,color:0xffffff}:opt);
+  const mesh=new T.InstancedMesh(g,mat,items.length);mesh.name='Bachstraße · '+key;mesh.receiveShadow=key==='sill';
+  items.forEach(({m,colour},i)=>{mesh.setMatrixAt(i,m);if(colour)mesh.setColorAt(i,colour);});
+  mesh.computeBoundingSphere();group.add(mesh);
+ }
+ return group;
+}
+
+ // Lane and transverse rail positions come from different reference layers.
+ // Rebuild the narrow walkable margins between them, rather than floating
+ // rails outside the draped OSM carriageway.
+ function bridgeMargins44(name, lines){
+  const deck=aerialBridges.getObjectByName('Brücke · '+name);
+  if(!deck)return ()=>undefined;
+  const walk=new T.MeshStandardMaterial({color:name==='Bachstraße'?0x777269:0xa8a496,side:T.DoubleSide,roughness:.96});
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  const top=(x,z)=>{ray.ray.origin.set(x,100,z);return ray.intersectObject(deck,false)[0]?.point.y;};
+  const item=roads.find(r=>r.bridge&&r.name===name),[a,b]=item.points.map(xy);
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,nx=-dz,nz=dx;
+  const center=(x,z)=>T.MathUtils.clamp((x-a[0])*dx+(z-a[1])*dz,0,L);
+  const cuts=[],marginVerts=[];
+  for(const [p,q] of lines){
+   const mx=(p[0]+q[0])*.5,mz=(p[1]+q[1])*.5,d=(mx-a[0])*nx+(mz-a[1])*nz;
+   const side=Math.sign(d)||1,positions=[];
+   const n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.38);
+   const inner=(x,z)=>{const u=center(x,z);return [a[0]+dx*u+nx*side*2.35,a[1]+dz*u+nz*side*2.35]}; 
+   const y=(x,z)=>{const [u,v]=inner(x,z),t=center(x,z);return top(u,v)??top(a[0]+dx*t,a[1]+dz*t)??h(x,z)+.04;};
+   for(let j=0;j<=n;j++){
+    const t=j/n,x=T.MathUtils.lerp(p[0],q[0],t),z=T.MathUtils.lerp(p[1],q[1],t);
+    const [u,v]=inner(x,z),Y=y(x,z),root=Math.max(Y, h(x,z)+.045);
+    const delta=Math.min(.025,root-Y);
+    const taper=T.MathUtils.smoothstep(Math.min(t,1-t),0,.19);
+    const edgeX=x+nx*side*.17,edgeZ=z+nz*side*.17;
+    cuts.push({x,z,y:Y+delta}); 
+    const row=[[u,Y-.005,v],[edgeX,Y+delta+.043*taper,edgeZ],[edgeX,Y-.105*taper,edgeZ]];
+    if(j){
+     const prev=positions.at(-1),geo=marginVerts;
+     geo.push(...prev[0],...row[0],...prev[1],...prev[1],...row[0],...row[1],
+              ...prev[1],...row[1],...prev[2],...prev[2],...row[1],...row[2]);
+    }
+    positions.push(row);
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(marginVerts,3));
+  geo.computeVertexNormals();const mesh=new T.Mesh(geo,walk);mesh.name=name+' · Brückenrand und Seitenblende';
+  mesh.receiveShadow=true;scene.add(mesh);
+  return (x,z)=>{
+   const nearest=cuts.reduce((p,q)=>!p||Math.hypot(q.x-x,q.z-z)<Math.hypot(p.x-x,p.z-z)?q:p,null);
+   return top(x,z)??(nearest&&Math.hypot(nearest.x-x,nearest.z-z)<1?nearest.y:h(x,z)+.035);
+  };
+ }
+ const bachEdges44=[[[120.47,38.65],[126.33,41.69]],[[115.92,42.66],[122.18,45.92]]];
+ const northEdges44=[[[166.65,-112.54],[176.62,-112.42]],[[169.97,-106.15],[179,-106.10]]];
+ const bachHeight44=bridgeMargins44('Bachstraße',bachEdges44);
+ const northHeight44=bridgeMargins44('Hintere Straße',northEdges44);
+ bachBridgeDetail44({T,scene,h,roadY:bachHeight44});
+ function northBridgeDetail44(){
+  const g=new T.Group();g.name='Hintere Straße · verzinkte Saubachgeländer';scene.add(g);
+  const metal=[],stone=[],paint=[];
+  for(const [[x,z],[u,v]] of northEdges44){
+   const L=Math.hypot(u-x,v-z), angle=-Math.atan2(v-z,u-x);
+   const ya=northHeight44(x,z),yb=northHeight44(u,v);
+   const at=t=>[T.MathUtils.lerp(x,u,t),T.MathUtils.lerp(ya,yb,t),T.MathUtils.lerp(z,v,t)];
+   const box=(out,t,H,sx,sy,sz,pitch=0)=>{const [X,Y,Z]=at(t);out.push([X,Y+H,Z,sx,sy,sz,angle,pitch]);};
+   const n=Math.ceil(L/.29),p=Math.ceil(L/1.72),pitch=Math.atan2(yb-ya,L),long=Math.hypot(L,yb-ya);
+   box(stone,.5,.005,long,.18,.23,pitch);
+   box(metal,.5,.98,long,.055,.061,pitch);
+   box(metal,.5,.192,long,.036,.038,pitch);
+   for(let i=0;i<=p;i++)box(metal,i/p,.55,.072,.91,.072);
+   for(let i=1;i<n;i++)box(metal,i/n,.58,.022,.78,.023);
+  }
+  const scenery=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0)),deck=aerialBridges.getObjectByName('Brücke · Hintere Straße');
+  for(let x=162.5;x<=186;x+=1.75){
+   const z=-107.07;scenery.ray.origin.set(x,100,z);
+   const candidates=[deck,...bridgeApproaches44.children.filter(m=>m.name.startsWith('Hintere Straße'))].filter(Boolean);
+   const y=scenery.intersectObjects(candidates,false)[0]?.point.y;
+   if(Number.isFinite(y))paint.push([x,y+.012,z,.70,.003,.095,0]);
+  }
+  const geom=new T.BoxGeometry(1,1,1),obj=new T.Object3D();
+  for(const [data,material] of [[metal,{color:0xb1baba,metalness:.48,roughness:.43}],[stone,{color:0xc2bdb0,roughness:.96}],[paint,{color:0xe9e5db,roughness:.86}]]){
+   if(!data.length)continue;
+   const mesh=new T.InstancedMesh(geom,new T.MeshStandardMaterial(material),data.length);
+   for(const [i,[x,y,z,sx,sy,sz,r,pitch=0]] of data.entries()){obj.position.set(x,y,z);obj.scale.set(sx,sy,sz);obj.rotation.set(0,r,pitch,"YZX");obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);}
+   mesh.receiveShadow=true;mesh.computeBoundingSphere();g.add(mesh);
+  }
+ }
+ northBridgeDetail44();
  $('water').hidden=!waterways.length;$('water').onclick=()=>{hydro.visible=!hydro.visible;$('water').setAttribute('aria-pressed',String(hydro.visible));};
  const photoButton=$('photo');
  let nearPhotos=[];
@@ -361,7 +483,7 @@ async function run(renderer){
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
    const imageMaterial=new T.MeshBasicMaterial({map:tex,toneMapped:false});
    let photoOn35=false;
-   const apply=(enabled)=>{photoOn35=enabled;for(const tile of terrainTiles35.children)tile.material=enabled?imageMaterial:groundMat;for(const n of nearPhotos)n.visible=enabled;roadGroup.visible=!enabled;bridgeApproaches43.visible=enabled;railGroup.visible=!enabled;photoButton.setAttribute('aria-pressed',String(enabled));photoButton.textContent=enabled?'▣ Luftbild an':'▧ Luftbild aus';};
+   const apply=(enabled)=>{photoOn35=enabled;for(const tile of terrainTiles35.children)tile.material=enabled?imageMaterial:groundMat;for(const n of nearPhotos)n.visible=enabled;roadGroup.visible=!enabled;railGroup.visible=!enabled;photoButton.setAttribute('aria-pressed',String(enabled));photoButton.textContent=enabled?'▣ Luftbild an':'▧ Luftbild aus';};
    photoButton.disabled=false;photoButton.onclick=()=>apply(!photoOn35);apply(true);
   },undefined,()=>{photoButton.textContent='Luftbild nicht geladen';});
  }else{photoButton.hidden=true;}
@@ -1682,16 +1804,35 @@ async function run(renderer){
   edgeWall([bachSouth36,...eastSouth.slice(5)],.12,.157,curb);
   const bach36=new T.Group();bach36.name='Bachstraße · offene Einmündung';streetGroup.add(bach36);
   const northBach36=[bachNorth36,[76.30,17.20],[79.2,19.65],[82.4,20.72],[86.6,22.07],
-    [92.9,24.77],[99.62,27.50],[104.42,28.82],[114.65,33.64]];
+    [92.9,24.77],[99.62,27.50],[104.42,28.82],bachCut44[0]];
   const southBach36=[bachSouth36,[74.15,26.80],[80.10,28.09],[86.30,28.90],[92.10,30.31],
-    [99.29,33.75],[105.16,35.88],[114.35,40.31]];
+    [99.29,33.75],[105.16,35.88],bachCut44[1]];
   const lane36=[...northBach36,...southBach36.slice().reverse(),eastSouth[4]];
   const bachMat36=streetMaterial('asphalt_04',3.65,.57,0xc3bdb0);
   const bg36=terrainCover(lane36,.12,(x,z)=>[x/3.65,-z/3.65]);
   const laneMesh36=new T.Mesh(bg36,bachMat36);laneMesh36.name='Bachstraße · Asphalt bis zur Hauptstraße';laneMesh36.receiveShadow=true;bach36.add(laneMesh36);
+  const end44=roadEnds43.get(bachWest44)?.find(e=>e.name==='Bachstraße')?.rib;
+  if(end44){
+   const [n0,s0]=bachCut44,[n1,s1]=end44;
+   const mix=(p,q,t)=>[T.MathUtils.lerp(p[0],q[0],t),T.MathUtils.lerp(p[1],q[1],t)];
+   const dist=([x,z],[a,b])=>Math.abs((b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0]))/Math.hypot(b[0]-a[0],b[1]-a[1]);
+   const pos=[],uv=[];
+   for(let i=0;i<16;i++){
+    const a=mix(n0,n1,i/16),b=mix(s0,s1,i/16),c=mix(n0,n1,(i+1)/16),d=mix(s0,s1,(i+1)/16);
+    const g=terrainCover([a,c,d,b],0,(x,z)=>[x/3.65,-z/3.65]),v=g.attributes.position.array;
+    for(let k=0;k<v.length;k+=3){
+     const x=v[k],z=v[k+2],aa=dist([x,z],bachCut44),bb=dist([x,z],end44);
+     const t=T.MathUtils.smoothstep(aa/(aa+bb),0,1);
+     pos.push(x,v[k+1]+T.MathUtils.lerp(.12,roadLift35,t),z);uv.push(x/3.65,-z/3.65);
+    }
+    g.dispose();
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+   const mesh=new T.Mesh(g,bachMat36);mesh.receiveShadow=true;mesh.name='Bachstraße · Fahrbahn bis ans Brückendeck';bridgeApproaches44.add(mesh);
+  }
   const edgeGreen36=[[74.2,27.2],[80.10,28.09],[86.30,28.90],[89.60,29.72],[87.45,30.83],[83.60,30.17],[81.72,31.23],[79.05,31.97],[76.20,31.21]];
   groundPoly(edgeGreen36,.12,streetMaterial('grass_path_2',2.12,.55,0x899166));
-  groundPoly([[98.98,27.23],[104.81,8.52],[114.60,13.07],[122.12,18.18],[122.65,35.05],[114.65,33.64],[104.42,28.82],[99.62,27.50]],
+  groundPoly([[98.98,27.23],[104.81,8.52],[114.60,13.07],[122.12,18.18],[122.65,35.05],bachCut44[0],[104.42,28.82],[99.62,27.50]],
     .12,streetMaterial('asphalt_02',3.15,.52,0xc6c0b3));
   const deck36=new T.Group();deck36.name='Bachstraße · runder Schachtdeckel';bach36.add(deck36);
   const coverX36=94.4,coverZ36=29.1;

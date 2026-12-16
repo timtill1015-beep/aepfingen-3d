@@ -172,3 +172,18 @@ teilen benachbarte Wassersegmente ihre Kanten.
 Das LGL-Luftbild (August 2025) belegt Lage und sichtbare Randstrukturen, ist
 aber keine Vermessung von Deckhöhe oder Geländer. Die zwei neuen Sprungpunkte
 zeigen die Anschlüsse aus Straßenhöhe.
+
+
+## 0.44: Ganze Zufahrten und sichtbare Brückendetails
+
+Die beiden Brücken behalten die Zufahrten als dreidimensionale, dem Straßenverlauf
+folgende Fahrbahn in beiden Ansichtsmodi. Am Westende der Bachstraße endet der
+alte Detailasphalt in einem gemeinsamen Querschnitt. Ein durchgehender Streifen
+mit gleichem Material verbindet ihn höhenstetig mit dem Deck.
+
+Straßenreferenzen August 2023: [Bachstraße](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15430,9.85710&heading=118&pitch=-6),
+[Hintere Straße](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15560,9.85770&heading=92&pitch=-6).
+Rekonstruiert sind runde Rohre und Geranienkästen an der Bachstraße sowie
+senkrechte Metallstäbe, Sockel und südseitige Striche an der Hinteren Straße.
+Die Abmessungen sind aus Bild und Geodaten angenähert, nicht vor Ort vermessen.
+Keine Street-View-Bilder werden als Texturen oder Assets verwendet.

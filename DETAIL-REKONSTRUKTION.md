@@ -709,3 +709,14 @@ Unmittelbar gegenüber vom Balkonhaus: LoD2-Gebäude DEBW_001000c21vK und DEBW_0
 ### 1.13 · Weißer Giebel, Gewächshaus und alter Hof
 
 [Straßenpanorama vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15857%2C9.85480&heading=195&pitch=6): beiger Putz, braune Klappläden, niedriges rotes Eingangsdach und großes, teilweise geöffnetes Scheunentor. Seitenschwenk zeigt einen weißen Giebel mit blauem Spitzfenster und kleinem Geländer sowie ein niedriges Gewächshaus im Gartenbereich. LGL LoD2 DEBW_001000c21vE Straßenwand 1/4 und c21vM Giebelseite 3/5. 11 ausgeschnittene Öffnungen, Tor aus einzelnen Brettern, Vordach mit Stützen und Vortreppe, 36 bewegungslos gerahmte transparente Rechteckscheiben plus zwei Dreiecksgläser am Gewächshaus. Gewächshausposition und Maße sind aus den Blickwinkeln rekonstruiert und nicht vermessen; Vegetation in Lage/Farbe angenähert. Keine Fahrzeuge oder Personen aus der Referenz übernommen.
+
+### 1.14 · Westliche Hauptstraße: Fahrbahn, Pflasterkante und Hofzufahrten
+
+Beide Straßenseiten folgen jetzt der Geometrie der tatsächlich gerenderten
+Asphaltkante statt einer separat extrapolierten Linie. Das Bett des
+Kleinpflasters überlappt den Asphalt um 32 mm im Modell. Der frühere Rand
+am Einmündungsanlauf liegt ebenfalls an derselben Kante. Das Randband ist
+jetzt 86 statt 52 Meter lang je Seite; vier weitere Vorplatzanschlüsse sind
+dreidimensional modelliert. Breiten und Zufahrtsgrenzen bleiben Annäherungen
+an [Street View, Hauptstraße 10, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15857%2C9.85480&heading=116&pitch=-11).
+Die Millimeterangabe ist eine Überlappung im Modell, keine Vermessung vor Ort.

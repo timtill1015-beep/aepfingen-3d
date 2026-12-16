@@ -33,8 +33,8 @@ const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 const q=scene.getObjectByName('Hauptstraße · westlicher Gehweg und Hofanschlüsse');assert.ok(q);
 const f=q.userData.h110,V=(...a)=>new T.Vector3(...a),ray=new T.Raycaster();
 const R=(objects,[x,z])=>{ray.set(V(x,80,z),V(0,-1,0));return ray.intersectObjects(objects,false)[0]?.point.y;};
-assert.equal(f.metres,52);assert.ok(f.numSetts>=3800);assert.equal(f.grates.length,2);
-assert.equal(q.children.filter(x=>x.name.includes('verbreiterte Hofzufahrt')).length,6);
+assert.equal(f.metres,86);assert.ok(f.numSetts>=6400);assert.equal(f.grates.length,2);
+assert.equal(q.children.filter(x=>x.name.includes('verbreiterte Hofzufahrt')).length,10);
 for(const {samples,names} of f.covered)for(const probe of samples)assert.ok(Number.isFinite(R(names.map(n=>q.getObjectByName(n)),probe)),probe.join(','));
 const old=q.parent.children.filter(x=>x.name.includes('durchgehender Gehweg um Ecke'));
 for(const {previous,off} of f.ends){
@@ -46,4 +46,11 @@ for(const dim of [[1280,850],[390,844]])for(const button of ['hauptWest110View',
  const c=lastRender.camera;c.updateMatrixWorld(true);
  const projected=V(-23,10,-423).project(c);assert.ok(Math.abs(projected.x)<.7&&Math.abs(projected.y)<.75&&projected.z>0&&projected.z<1,button);
 }
+const road=[scene.getObjectByName('Hauptstraße · Asphalt bis zu den Wohnhäusern'),scene.getObjectByName('Straßen · an Geländedreiecke angepasst')];
+for(const samples of f.edges)for(const [inside,join,sett] of samples){
+ const a=R(road,inside),b=R(q.children,join),c=R(q.children,sett);
+ assert.ok([a,b,c].every(Number.isFinite),'broken asphalt-to-sett overlap '+join.join(','));
+ assert.ok(Math.abs(a-b)<.11,'asphalt / sett lip too high at '+join.join(','));
+}
+console.log(f.edges.map(e=>e.length), 'actual asphalt join samples',JSON.stringify(f.edges[0].filter((_,i)=>i%20===0)));
 console.log(f.metres,'m per side;',f.numSetts,'stones;',f.covered.reduce((n,x)=>n+x.samples.length,0),'continuous surface probes');

@@ -363,6 +363,9 @@ async function run(renderer){
   return {P,main,s,n,east,corners,hull};
  }
  const junction107=hauptJunction107();
+ // Capture the same physical cross sections used to draw way 81.
+ let hauptRibs114=[];
+
 
 
  const joinedBridgeNames43=new Set(['Bachstraße','Hintere Straße','Ulmer Straße']);
@@ -456,6 +459,10 @@ async function run(renderer){
      const isNode=p=>Math.hypot(p[0]-berblinger85.P[0],p[1]-berblinger85.P[1])<.01;
      if(isNode(line[i]))after=item===roads[80]?berblinger85.side:berblinger85.mainN;
      if(isNode(line[i-1])&&item===roads[82])before=berblinger85.mainS;
+    }
+    if(item===roads[81]){
+     if(!hauptRibs114.length)hauptRibs114.push(before);
+     hauptRibs114.push(after);
     }
     const [a,b]=before,[c,d]=after;
     const breiteMouth64=item===roads[77]&&i===1;
@@ -910,12 +917,26 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   }
   // Hull follows each side counterclockwise, so the outside of each arc is on its right.
   const main=F.main,u=main.U,N=main.N;
+  const ribs114=hauptRibs114.slice().reverse().map(pair=>[pair[1],pair[0]]);
+  const stations114=[0];
+  for(let i=1;i<ribs114.length;i++)stations114.push(stations114.at(-1)+L(mix(...ribs114[i-1],.5),mix(...ribs114[i],.5)));
+  function line114(side,s,offset=0){
+   const next=stations114.findIndex(v=>s<=v);
+   const i=next<0?ribs114.length-2:Math.max(0,next-1);
+   const a=ribs114[i],b=ribs114[i+1],t=(s-stations114[i])/(stations114[i+1]-stations114[i]),A=mix(a[side],b[side],t),B=mix(a[1-side],b[1-side],t);
+   return plus(A,norm(B,A),offset);
+  }
+  const starter114=[...new Set([18,32,48,...stations114.filter(v=>v>0&&v<48)])].sort((a,b)=>a-b);
   for(const [i,c] of F.corners.entries()){
    const line=c.inner.slice();
-   if(c.a===81)line.unshift(...[48,32,18].map(s=>plus(main.rib[0],u,s)));
-   if(c.b===81)line.push(...[18,32,48].map(s=>plus(main.rib[1],u,s)));
+   if(c.a===81)line.unshift(...starter114.slice().reverse().map(s=>line114(0,s)));
+   if(c.b===81)line.push(...starter114.map(s=>line114(1,s)));
    walk('Einmündung · durchgehender Gehweg um Ecke '+(i+1),line,c.a===81||c.b===81?1.18:.86,c.a===285);
   }
+  // Seal the sub-curb area with the exact edge, also on the older approach.
+  const approach114=[0,.25,...starter114,48.025].sort((a,b)=>a-b).filter((v,i,a)=>i===0||v>a[i-1]);
+  for(const side of [0,1])drape('Hauptstraße · Fuge unter dem Bord '+side,asphalt,
+   [...approach114.map(s=>line114(side,s,-.035)),...approach114.map(s=>line114(side,s,.158)).reverse()],.046);
   // Continue the existing 1.07 sidewalk ribs, replacing the hard stop with
   // a near-flush strip of small setts and the wider paved driveways next to it.
   function hauptGehweg110(){
@@ -933,22 +954,16 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flatMap(v=>v.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(pts.flatMap(v=>[v.x*.66,v.z*.66]),2));if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
     const o=new T.Mesh(g,m);o.name=n;o.receiveShadow=true;G.add(o);
    }
-   const len=52, U=main.U, W=main.N, west=norm(xy(roads[81].points[4]),xy(roads[81].points[3]));
+   const len=86,edges=[];
    for(const side of [0,1]){
-    const sign=side===0?1:-1,start=plus(main.rib[side],U,48),out=plus([0,0],W,sign);
-    const drive=side===0?[[8,14],[30.8,36.4],[44.5,50]]:[[2.7,7.9],[16.4,22.0],[40.2,45.4]];
-    const mixDir=t=>norm([0,0],mix(U,west,T.MathUtils.smoothstep(t,0,6)));
-    const path=[start];for(let j=1;j<=len*2;j++)path.push(plus(path.at(-1),mixDir((j-.5)/2),.5));
-    const at=(u,d)=>{
-     const i=Math.max(0,Math.min(path.length-2,Math.floor(u*2))),v=path[i],c=mix(v,path[i+1],2*u-i),D=mixDir(u);
-     // Keep the existing edge direction at the splice.
-     return plus(c,[-D[1],D[0]],sign*d);
-    };
+    const start=line114(side,48),drive=side===0?[[8,14],[30.8,36.4],[44.5,50],[57,63],[71.5,79]]:[[2.7,7.9],[16.4,22.0],[40.2,45.4],[54,59],[69,82]];
+    const at=(u,d)=>line114(side,48+u,d);
     const blend=u=>Math.max(...drive.map(([a,b])=>T.MathUtils.smoothstep(u,a-.64,a)*T.MathUtils.smoothstep(-u,-b-.70,-b)));
     const width=u=>T.MathUtils.lerp(1.18,.79+(.42*blend(u)),T.MathUtils.smoothstep(u,0,8));
     const settsWidth=u=>T.MathUtils.lerp(.46,.51,T.MathUtils.smoothstep(u,1,7));
-    const lin=Array.from({length:len*2+1},(_,i)=>i/2);
-    const R=lin.map(u=>at(u,0)),M0=lin.map(u=>at(u,settsWidth(u))),B=lin.map(u=>at(u,width(u)));
+    const lin=[...new Set([...Array.from({length:len*2+1},(_,i)=>i/2),...stations114.map(s=>s-48).filter(u=>u>0&&u<len)])].sort((a,b)=>a-b);
+    const R=[at(-.035,-.032),...lin.map(u=>at(u,-.032))],M0=[at(-.035,settsWidth(0)),...lin.map(u=>at(u,settsWidth(u)))],B=lin.map(u=>at(u,width(u)));
+    edges.push(lin.filter((_,i)=>i%2===0).map(u=>[at(u,-.072),at(u,-.012),at(u,.16)]));
     const bank=surf('Hauptstraße West · durchgehendes Randbett '+side,stone,R,M0,.057);
     const walk=surf('Hauptstraße West · Gehweg ohne Unterbrechung '+side,walkMat,M0,B,.057);
     // Setts taper into the former raised kerbstone then become almost level with asphalt.
@@ -968,8 +983,8 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
      quad(binding,p(at(a,-.009),.039),p(at(b,-.009),.039),p(at(b,0),inset(b)),p(at(a,0),inset(a)));
     }
     for(const [j,[a,b]] of drive.entries()){
-     const depth=[1.43,1.67,1.03][j],sample=Array.from({length:18},(_,i)=>T.MathUtils.lerp(a,b,i/17));
-     surf('Hauptstraße West · verbreiterte Hofzufahrt '+side+'/'+j, j===2?tar:walkMat,
+     const depth=[1.43,1.67,1.03,1.26,1.94][j],sample=Array.from({length:18},(_,i)=>T.MathUtils.lerp(a,b,i/17));
+     surf('Hauptstraße West · verbreiterte Hofzufahrt '+side+'/'+j, j===2||j===4?tar:walkMat,
       sample.map(t=>at(t,width(t)-.005)),sample.map(t=>at(t,width(t)+depth*T.MathUtils.smoothstep(t,a,a+.88)*T.MathUtils.smoothstep(-t,-b,-b+.82))),.059);
     }
     const u=side===0?12.40:17.24;
@@ -979,11 +994,11 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     for(let k=0;k<10;k++){const a=u-.193+k*.039;plate('Hauptstraße West · einzelne Rippe des Gussrosts',grate,a,a+.020,.066,.336,.084);}
     grates.push(at(u,.19));
     covered.push({names:[bank.name,walk.name],samples:lin.filter((u,j)=>j>0&&j%3===0).flatMap(u=>[at(u,.16),at(u,width(u)-.072)])});
-    ends.push({point:at(0,.20),off:at(.09,.20),previous:plus(at(0,.20),U,-.09),start,outer:plus(start,out,1.18)});
+    ends.push({point:at(0,.20),off:at(.09,.20),previous:at(-.09,.20),start,outer:at(0,1.18)});
    }
    localMesh('Hauptstraße West · einzeln geformte Kleinpflastersteine',M,pavers,tones);
    localMesh('Hauptstraße West · flacher Übergang vom alten Bord',S110(0x9d9383,.88,0),binding);
-   G.userData.h110={covered,ends,grates,metres:len,numSetts:pavers.length/12};
+   G.userData.h110={covered,ends,grates,metres:len,numSetts:pavers.length/12,edges,stations:stations114};
   }
   hauptGehweg110();
 
@@ -16762,6 +16777,16 @@ bachVerges45({T,scene,h,terrainCover});
   camera.position.set(x,h(x,z)+(above?21:2.35),z);controls.target.set(above?-23.3:-24.2,above?9.8:10.46,above?-424.0:-425.1);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ const rand114Camera=above=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=above?-29:-59.9,z=above?-412:-438.3;
+  camera.fov=narrow?84:60;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,h(x,z)+(above?21:2.05),z);
+  controls.target.set(above?-54:-31,above?9.8:10.15,above?-430:-425);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('hauptRand114View').onclick=()=>rand114Camera(false);
+ $('hauptRandOben114View').onclick=()=>rand114Camera(true);
  $('hauptWest110View').onclick=()=>hauptGehweg110Camera(false);
  $('hauptWestOben110View').onclick=()=>hauptGehweg110Camera(true);
  $('hauptDach109View').onclick=()=>hauptDach109Camera(false);

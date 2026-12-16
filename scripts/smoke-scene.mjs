@@ -232,3 +232,39 @@ for(const [name,x0,x1,z0,z1] of checks38){
 }
 assert.equal(lastRender.scene.getObjectByName('Scheune · 26 Rinnenhalter').count,26);
 console.log('0.38: Fassaden- und Raumgrenzen, Rinnenhalter und Materialkanten geprüft.');
+els.get('northView').onclick();
+frame(performance.now());
+const ne39=lastRender.scene.getObjectByName('Hintere Straße · ebene Einmündung');
+const nr39=lastRender.scene.getObjectByName('Hauptstraße Nord · Fahrbahn');
+assert(ne39&&nr39);
+let count39=0;
+for(let j=1;j<30;j++){
+ const t=j/30,x=110.2+2.5*t,z=-111.1-7.4*t;
+ for(const d of [-.03,0,.03]){
+  const h=trace34(x+d,z,[ne39,nr39]);assert(Number.isFinite(h),`Hole: ${x+d},${z}`);
+  const marks=lastRender.scene.getObjectsByProperty('isMesh',true).filter(m=>m.name.startsWith('Hintere Straße · Gehweg '));
+  assert(!Number.isFinite(trace34(x+d,z,marks)),`Raised sidewalk across mouth: ${x+d},${z}`);
+  count39++;
+ }
+ const a=trace34(x,z,[ne39]),b=trace34(x,z,[nr39]);
+ if(Number.isFinite(a)&&Number.isFinite(b))assert(Math.abs(a-b)<.00001);
+}
+console.log('Hintere Straße: '+count39+' mouth probes passed.');
+const nf=lastRender.scene.getObjectByName('Hintere Straße · geländefolgender Lattenzaun');
+const slats=nf.getObjectByName('Hintere Straße · 50 Holzlatten');
+const plinth=nf.getObjectByName('Hintere Straße · dunkler Zaunsockel');
+assert.equal(slats.count,50);
+assert(plinth.geometry.attributes.position.count>=200);
+const mm=new lib.Matrix4(),q=new lib.Vector3();
+for(let i=0;i<slats.count;i++){
+ slats.getMatrixAt(i,mm);q.setFromMatrixPosition(mm);
+ const p=plinth.geometry.attributes.position;
+ const j=Math.round((q.x-.4)/12.4*(p.count/4-1))*4;
+ assert(Math.abs(q.y-.44-p.getY(j+1))<.055,'vertical slat must meet plinth');
+}
+console.log('PASS 50 slats graded to plinth');
+const dorm39=lastRender.scene.getObjectByName('Südliche Dachgaube');
+assert(dorm39&&dorm39.children.filter(o=>o.geometry?.type==='ExtrudeGeometry').length===2);
+const gaubeStart=new lib.Vector3(0,.18,.09);dorm39.localToWorld(gaubeStart);
+const surroundingRoof=trace34(gaubeStart.x,gaubeStart.z,lastRender.scene.children.filter(m=>m.isMesh&&m.userData.owners));
+assert(Number.isFinite(surroundingRoof)&&gaubeStart.y>surroundingRoof+.07,'Dachgaubenfenster steckt in der LoD2-Dachfläche');

@@ -133,3 +133,11 @@ Die Karte und das Straßenmodell sind zwei Genauigkeitsstufen. LoD2 und DGM besc
 - Hofscheune: offene Dachrinne, Endkappen und einzelne Halter; Profil rekonstruiert, keine Vermessung.
 - Touch: laufende Flugsteuerung behält den richtigen Finger, bis dieser loslässt. Synthetischer Mehrfingertest: `node scripts/check-mobile.mjs viewer.js`.
 - Veröffentlichung: `node scripts/check-release.mjs .` prüft die statischen Referenzen; mit `--url` auch die ausgelieferten Dateien.
+
+### 0.39 · Einmündung Hintere Straße
+
+- Bordstein und angehobener Gehweg enden jetzt an beiden Ecken, statt quer über die offene Einmündung zu laufen. Beide Fahrbahnen schließen an derselben Höhenkante an. Die DGM-Höhen bleiben unverändert.
+- Geländefolgender Holzzaun: 50 einzelne senkrechte Latten und Pfosten, mit dunklem Sockel und geneigten Querstreben. Vorlage: KartaView 1577017/819 vom 05.07.2019. Kein Tor ergänzt, kein Anspruch auf aktuellen Vermessungsstand.
+- Das Modell des Balkons hat offene seitliche Geländer und Stützen bis ins Gelände. Lage und Dachkörper bleiben unverändert; die feinen Profile sind Annäherungen.
+- Ergänzt: 87 Prüfpunkte in der Einmündung und 50 Lattenanschlüsse.
+- Dieselbe Aufnahme zeigt die dreiteilige Gaube. Sie sitzt jetzt über der gemessenen LoD2-Dachfläche statt darin. Die amtliche Dachform bleibt erhalten.

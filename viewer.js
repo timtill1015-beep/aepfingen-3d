@@ -1024,14 +1024,34 @@ async function run(renderer){
   // Hauptstraße / Hintere Straße: northward continuation tied to the previous section.
   const westNorth=[[96.9,-99.7],[98.1,-104.4],[100.8,-113.9],[102.8,-120.7],[104.2,-125.9],[107.6,-135.4],[110.8,-145.9]];
   const eastNorth=[[106.4,-98.6],[107.65,-103.7],[110.2,-111.1],[112.7,-118.5],[114.3,-123.9],[117.55,-133.7],[120.6,-144.25]];
+  const northRoad39=streetGroup.children.length;
   pavement(westNorth,eastNorth,.12,asphalt3);
+  streetGroup.children[northRoad39].name='Hauptstraße Nord · Fahrbahn';
   const westFoot=westNorth.map(([x,z],i)=>[x-(i<2?1.64:1.55),z-.11]);
   const eastFoot=eastNorth.map(([x,z],i)=>[x+(i===2?1.45:1.72),z+.12]);
   pavement(westNorth,westFoot,.187,walkStone);
   edgeWall(westNorth,.12,.187,curb);
-  pavement(eastNorth,eastFoot,.153,pavers);
-  edgeWall(eastNorth,.12,.153,curb);
-  groundPoly([[110.2,-111.1],[112.7,-118.5],[117.2,-116.7],[130,-114.9],[149,-113.8],[154,-113.2],[154,-107.5],[145,-107.6],[130,-108.65],[117,-108.6]],.126,asphalt3);
+  // Both carriageways share the exact DOP20-derived mouth edge and lift.
+  // Stop the raised east sidewalk at each corner rather than bridging the street.
+  const northJunction39=streetGroup.children.length;
+  groundPoly([eastNorth[2],eastNorth[3],[117.2,-116.7],[130,-114.9],[149,-113.8],[154,-113.2],[154,-107.5],[145,-107.6],[130,-108.65],[117,-108.6]],.12,asphalt3);
+  streetGroup.children[northJunction39].name='Hintere Straße · ebene Einmündung';
+  const northInside39=[eastNorth[3],[117.2,-116.7]];
+  const southInside39=[eastNorth[2],[117,-108.6]];
+  // Short corner returns; no assertion that a full sidewalk runs down the side road.
+  // The return polygons are separate from the north/south through-sidewalks.
+  for(const [inner,outer,label] of [
+   [eastNorth.slice(0,3),[...eastFoot.slice(0,2),[111.04,-109.55]],'Süd'],
+   [eastNorth.slice(3),[[114.30,-119.12],...eastFoot.slice(4)],'Nord'],
+   [northInside39,[[114.30,-119.12],[117.18,-118.00]],'Eckrücklauf Nord'],
+   [southInside39,[[111.04,-109.55],[116.70,-107.18]],'Eckrücklauf Süd'],
+  ]){
+   const start=streetGroup.children.length;
+   pavement(inner,outer,.153,pavers);
+   streetGroup.children[start].name='Hintere Straße · Gehweg '+label;
+   edgeWall(inner,.12,.153,curb);
+   streetGroup.children[start+1].name='Hintere Straße · Bord '+label;
+  }
   // Distinct driveway surfaces and curb returns at the junction, read in DOP20 and KartaView #51/#53.
   const courtStone=streetMaterial('concrete_pavers',2.24,.58,0xb7b2a7);
   const granite=streetMaterial('rock_wall_02',1.31,.53,0xab9f90);
@@ -1070,25 +1090,103 @@ async function run(renderer){
    piece(home,new T.BoxGeometry(w+.22,.086,.30),sill,x,y-ht*.535,.19);
   }
   const balconyDeck=piece(home,new T.BoxGeometry(4.05,.20,1.24),sill,8.0,3.54,.61);
-  const balconyRail=new T.InstancedMesh(new T.CylinderGeometry(.019,.019,1,6),red,34);
+  balconyDeck.name='Hintere Straße · Balkonplatte';
+  // Detail the existing railing envelope as open ironwork, not as the old
+  // opaque side boxes. Exact rod sections and fasteners are approximations.
+  const balconyRail=new T.InstancedMesh(new T.CylinderGeometry(.019,.019,1,6),red,52);
+  balconyRail.name='Hintere Straße · offenes Balkongeländer';
   const bm=new T.Object3D();
-  for(let i=0;i<34;i++){bm.position.set(6.11+i*.116,4.06,1.20);bm.scale.set(1,.83,1);bm.rotation.z=(i%2?.13:-.13);bm.updateMatrix();balconyRail.setMatrixAt(i,bm.matrix);}
-  home.add(balconyRail);
-  for(const x of [6.05,9.95]){
-   piece(home,new T.BoxGeometry(.061,.82,1.23),red,x,4.10,.61);
-   piece(home,new T.CylinderGeometry(.064,.064,3.53,8),red,x,1.75,1.08);
+  function railBar39(i,x,z,tilt){
+   bm.position.set(x,4.06,z);bm.scale.set(1,.83,1);bm.rotation.set(0,0,tilt);
+   bm.updateMatrix();balconyRail.setMatrixAt(i,bm.matrix);
   }
-  piece(home,new T.BoxGeometry(3.92,.045,.045),red,8.0,4.51,1.22);
-  const dormer=new T.Group();dormer.name='Südliche Dachgaube';dormer.position.set(7.85,8.55,-1.92);home.add(dormer);
-  piece(dormer,new T.BoxGeometry(2.94,1.17,1.34),sill,0,0,-.52);
-  piece(dormer,new T.BoxGeometry(2.1,.79,.07),glass2,0,-.02,.185);
-  for(const x of [-.35,.35])piece(dormer,new T.BoxGeometry(.061,.84,.095),sill,x,-.02,.218);
-  const dormRoof=piece(dormer,new T.BoxGeometry(3.16,.14,1.82),brick,0,.68,-.58);dormRoof.rotation.x=.21;
+  for(let i=0;i<34;i++)railBar39(i,6.11+i*.116,1.20,i%2?.13:-.13);
+  for(const [side,x] of [[0,6.05],[1,9.95]]){
+   for(let i=0;i<9;i++)railBar39(34+side*9+i,x,.16+i*.113,0);
+   for(const y of [3.65,4.50])piece(home,new T.BoxGeometry(.046,.044,1.20),red,x,y,.61);
+   for(const z of [.055,1.20])piece(home,new T.BoxGeometry(.052,.88,.052),red,x,4.07,z);
+   // Each existing support returns into its own ground height.
+   const s=new T.Vector3(x,0,1.08).applyAxisAngle(new T.Vector3(0,1,0),home.rotation.y).add(home.position);
+   const foot=Math.min(3.35,h(s.x,s.z)-home.position.y-.035);
+   piece(home,new T.CylinderGeometry(.064,.064,3.54-foot,8),red,x,(3.54+foot)*.5,1.08);
+  }
+  home.add(balconyRail);
+  for(const y of [3.65,4.50])piece(home,new T.BoxGeometry(3.91,.045,.045),red,8.0,y,1.20);
+  // The KartaView photo shows a projecting shed dormer with three lights.
+  // Local LoD2 at the front is y=8.93, rising to 9.95 at the rear;
+  // the old box was under the tile plane and only a brown sliver showed.
+  const dormer=new T.Group();dormer.name='Südliche Dachgaube';dormer.position.set(7.85,8.93,-1.7);home.add(dormer);
+  const dormTrim=new T.MeshStandardMaterial({color:0x68392c,roughness:.79});
+  const dormTiles=streetMaterial('roof_tiles_14',1.45,.62,0x76504a);
+  const dormCheek=streetMaterial('plastered_wall',1.8,.37,0xf1e8d5);
+  for(const x of [-1.33,1.33]){
+   const outline=new T.Shape();
+   outline.moveTo(0,-.12);outline.lineTo(1.59,.88);outline.lineTo(1.59,1.51);outline.lineTo(0,1.20);outline.closePath();
+   const cheek=new T.Mesh(new T.ExtrudeGeometry(outline,{depth:.13,bevelEnabled:false}),dormCheek);
+   cheek.rotation.y=Math.PI/2;cheek.position.x=x-.065;dormer.add(cheek);
+   piece(dormer,new T.BoxGeometry(.22,1.19,.18),dormTrim,x,.59,.041);
+  }
+  piece(dormer,new T.BoxGeometry(2.46,.21,.21),dormTrim,0,.098,.054);
+  piece(dormer,new T.BoxGeometry(2.46,.23,.22),dormTrim,0,1.10,.055);
+  const sashWidth=.71;
+  for(let i=-1;i<=1;i++){
+   const x=i*.76;
+   piece(dormer,new T.BoxGeometry(sashWidth,.77,.038),glass2,x,.60,.028);
+   for(const g of [-1,1]){
+    piece(dormer,new T.BoxGeometry(.051,.84,.095),sill,x+g*.355,.60,.087);
+    piece(dormer,new T.BoxGeometry(.76,.051,.095),sill,x,.60+g*.403,.087);
+   }
+   piece(dormer,new T.BoxGeometry(.71,.036,.088),sill,x,.46,.085);
+  }
+  piece(dormer,new T.BoxGeometry(2.47,.062,.27),sill,0,.168,.085);
+  const dormRoof=piece(dormer,new T.BoxGeometry(3.12,.12,1.81),dormTiles,0,1.405,-.78);dormRoof.rotation.x=.186;
+  piece(dormer,new T.BoxGeometry(3.13,.098,.082),dormTrim,0,1.21,.102);
+  // KartaView 1577017/819 (05.07.2019): timber pickets above a continuous
+  // dark plinth. Keep the existing alignment; the photo does not locate a gate.
+  const northFence39=new T.Group();northFence39.name='Hintere Straße · geländefolgender Lattenzaun';home.add(northFence39);
+  home.updateWorldMatrix(true,false);
+  const fenceGrade39=(x,z)=>{
+   const p=home.localToWorld(new T.Vector3(x,0,z));
+   return h(p.x,p.z)-p.y;
+  };
+  const fenceZ39=2.52, fenceStart39=.40, fenceEnd39=12.80;
   const cutFence=new T.InstancedMesh(new T.BoxGeometry(.088,.88,.065),oak,50),fenceTmp=new T.Object3D();
-  for(let i=0;i<50;i++){fenceTmp.position.set(.56+i*.247,.56,2.52);fenceTmp.scale.set(1,.99+Math.sin(i*3.4)*.035,1);fenceTmp.updateMatrix();cutFence.setMatrixAt(i,fenceTmp.matrix);}
-  home.add(cutFence);
-  for(const y of [.29,.82])piece(home,new T.BoxGeometry(12.4,.06,.044),oak,6.6,y,2.49);
-  for(const x of [.48,3.58,6.72,9.8,12.76])piece(home,new T.BoxGeometry(.14,.99,.14),oak,x,.58,2.53);
+  cutFence.name='Hintere Straße · 50 Holzlatten';
+  for(let i=0;i<50;i++){
+   const x=.56+i*.247;
+   fenceTmp.position.set(x,fenceGrade39(x,fenceZ39)+.60,fenceZ39);
+   fenceTmp.scale.set(1,.99+Math.sin(i*3.4)*.035,1);fenceTmp.updateMatrix();cutFence.setMatrixAt(i,fenceTmp.matrix);
+  }
+  northFence39.add(cutFence);
+  const fencePositions39=[],fenceIndices39=[];
+  const baseDepth39=.18,steps39=Math.ceil((fenceEnd39-fenceStart39)/.22);
+  for(let i=0;i<=steps39;i++){
+   const x=T.MathUtils.lerp(fenceStart39,fenceEnd39,i/steps39);
+   const a=fenceZ39-baseDepth39/2,b=fenceZ39+baseDepth39/2;
+   const ya=fenceGrade39(x,a),yb=fenceGrade39(x,b);
+   fencePositions39.push(x,ya-.09,a,x,ya+.16,a,x,yb+.16,b,x,yb-.09,b);
+   if(i){
+    const j=(i-1)*4,k=i*4;
+    for(let n=0;n<3;n++)fenceIndices39.push(j+n,j+n+1,k+n+1,j+n,k+n+1,k+n);
+   }
+  }
+  const last39=steps39*4;
+  fenceIndices39.push(0,3,2,0,2,1,last39,last39+1,last39+2,last39,last39+2,last39+3);
+  const baseGeo39=new T.BufferGeometry();
+  baseGeo39.setAttribute('position',new T.Float32BufferAttribute(fencePositions39,3));
+  baseGeo39.setIndex(fenceIndices39);baseGeo39.computeVertexNormals();
+  const base39=new T.Mesh(baseGeo39,new T.MeshStandardMaterial({color:0x585852,roughness:.98}));
+  base39.name='Hintere Straße · dunkler Zaunsockel';northFence39.add(base39);
+  const posts39=[.48,3.58,6.72,9.8,12.76];
+  for(const x of posts39)piece(northFence39,new T.BoxGeometry(.14,.99,.14),oak,x,fenceGrade39(x,2.53)+.61,2.53);
+  for(let i=1;i<posts39.length;i++){
+   const x0=posts39[i-1],x1=posts39[i],y0=fenceGrade39(x0,2.49),y1=fenceGrade39(x1,2.49);
+   for(const y of [.35,.85]){
+    const rail=piece(northFence39,new T.BoxGeometry(Math.hypot(x1-x0,y1-y0),.06,.044),oak,(x0+x1)/2,y+(y0+y1)/2,2.49);
+    rail.rotation.z=Math.atan2(y1-y0,x1-x0);
+   }
+  }
+  bakeStaticDetails(northFence39);
   home.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   // Continue the road profile south from the Kirchhof instead of dropping back to an aerial decal.
   const westSouth=[[81.1,-33.5],[78.4,-22.3],[73.1,-1.7],[69.8,10.8],[66.4,17.1],[58.3,25.9],[50.1,34.4],[40.6,42.4],[31.7,51.4],[20.6,61.25],[9.1,72.4]];

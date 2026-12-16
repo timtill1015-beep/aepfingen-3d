@@ -10,7 +10,7 @@ const touch=matchMedia('(pointer:coarse)').matches;const churchPhoto='./data/st-
 function openPanel(visible){$('panel').hidden=!visible;$('options').setAttribute('aria-expanded',String(visible));}
 $('options').onclick=()=>openPanel($('panel').hidden);
 try {
-  const renderer=new T.WebGLRenderer({antialias:true});
+  const renderer=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
   $('map').append(renderer.domElement);
   renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.45:1.75));
   await run(renderer);
@@ -110,7 +110,7 @@ async function run(renderer){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  sun.castShadow=true;sun.shadow.mapSize.set(touch?1024:2048,touch?1024:2048);sun.shadow.camera.left=-53;sun.shadow.camera.right=53;sun.shadow.camera.top=52;sun.shadow.camera.bottom=-50;sun.shadow.camera.near=10;sun.shadow.camera.far=235;
  sun.shadow.bias=-.00015;sun.shadow.normalBias=.12;sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
- const camera=new T.PerspectiveCamera(54,1,.25,16000);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.515;controls.maxDistance=6500;
+ const camera=new T.PerspectiveCamera(54,1,.23,6000);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.515;controls.maxDistance=6500;
  const midX=(left+right)*.5,midZ=(top+bottom)*.5,span=Math.max(right-left,bottom-top);
  function reset(){stopFlight();camera.fov=54;camera.updateProjectionMatrix();const y=h(0,0);controls.target.set(0,y,0);camera.position.set(span*.30,y+span*.43,span*.36);controls.update();}
 
@@ -1158,26 +1158,54 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
 
 
  $('water').hidden=!waterways.length;$('water').onclick=()=>{hydro.visible=!hydro.visible;$('water').setAttribute('aria-pressed',String(hydro.visible));};
+ // Composite aerial imagery on the actual terrain material, never on a second sheet of triangles.
  const photoButton=$('photo');
- let nearPhotos=[];
- if(orthophoto)for(const [url,box] of [[photoDetail,[9.85495,48.15473,9.85727,48.15565]],[photoNorth,[9.85625,48.15529,9.85800,48.15625]],[photoSouth,[9.8555,48.1539,9.8572,48.15474]]]){
-   new T.TextureLoader().load(url,tex=>{
-    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-    const [xa,zb]=xy([box[0],box[3]]),[xb,za]=xy([box[2],box[1]]);
-    const g=terrainCover([[xa,zb],[xb,zb],[xb,za],[xa,za]],.032,(x,z)=>[(x-xa)/(xb-xa),1-(z-zb)/(za-zb)]);
-    const m=new T.MeshStandardMaterial({map:tex,transparent:true,roughness:1,depthWrite:false,color:0xdfdfdf});
-    const nearPhoto=new T.Mesh(g,m);nearPhoto.receiveShadow=true;nearPhoto.renderOrder=url===photoNorth?2:1;nearPhoto.visible=photoButton.getAttribute('aria-pressed')==='true';scene.add(nearPhoto);nearPhotos.push(nearPhoto);
-   },undefined,()=>console.warn('Nah-Luftbild nicht geladen'));
- }
  if(orthophoto){
-  new T.TextureLoader().load(orthophoto,tex=>{
+  const photoBoxes=[
+   [photoDetail,[9.85495,48.15473,9.85727,48.15565]],
+   [photoSouth,[9.8555,48.1539,9.8572,48.15474]],
+   [photoNorth,[9.85625,48.15529,9.85800,48.15625]]
+  ];
+  const loader=new T.TextureLoader(), prepare=tex=>{
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-   const imageMaterial=new T.MeshBasicMaterial({map:tex,toneMapped:false});
+  };
+  loader.load(orthophoto,tex=>{
+   prepare(tex);
+   const img=new T.MeshBasicMaterial({map:tex,toneMapped:false,depthTest:true,depthWrite:true});
+   const patch=photoBoxes.map(([url,box])=>{
+    const [xa,zb]=xy([box[0],box[3]]),[xb,za]=xy([box[2],box[1]]);
+    const boxUv=new T.Vector4((xa-left)/(right-left),1-(za-top)/(bottom-top),(xb-left)/(right-left),1-(zb-top)/(bottom-top));
+    return {url,tex:{value:tex},rect:{value:boxUv},active:{value:0}};
+   });
+   img.name='Luftbild · eine einzige Geländeschicht';
+   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-124';
+   img.onBeforeCompile=shader=>{
+    const decl=patch.map((p,i)=>{
+     shader.uniforms['orthoPatch'+i]=p.tex;shader.uniforms['orthoRect'+i]=p.rect;shader.uniforms['orthoActive'+i]=p.active;
+     return 'uniform sampler2D orthoPatch'+i+'; uniform vec4 orthoRect'+i+'; uniform float orthoActive'+i+';';
+    }).join('\n');
+    const over=patch.map((_,i)=>`if(orthoActive${i}>.5 && all(greaterThanEqual(vMapUv,orthoRect${i}.xy)) && all(lessThanEqual(vMapUv,orthoRect${i}.zw))){
+      vec2 uvPatch=(vMapUv-orthoRect${i}.xy)/(orthoRect${i}.zw-orthoRect${i}.xy);
+      vec4 cPatch=texture2D(orthoPatch${i},uvPatch);
+      diffuseColor.rgb=mix(diffuseColor.rgb,cPatch.rgb,cPatch.a);
+     }`).join('\n');
+    shader.fragmentShader=shader.fragmentShader
+     .replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+decl)
+     .replace('#include <map_fragment>','#include <map_fragment>\n'+over);
+   };
+   img.userData.layer124={patchCount:patch.length,kind:'single-ground-surface'};
+   for(const p of patch)loader.load(p.url,image=>{prepare(image);p.tex.value=image;p.active.value=1;},undefined,()=>console.warn('Nah-Luftbild nicht geladen: '+p.url));
    let photoOn35=false;
-   const apply=(enabled)=>{photoOn35=enabled;for(const tile of terrainTiles35.children)tile.material=enabled?imageMaterial:groundMat;for(const n of nearPhotos)n.visible=enabled;roadGroup.visible=!enabled;railGroup.visible=!enabled;photoButton.setAttribute('aria-pressed',String(enabled));photoButton.textContent=enabled?'▣ Luftbild an':'▧ Luftbild aus';};
+   const apply=enabled=>{
+    photoOn35=enabled;
+    for(const tile of terrainTiles35.children)tile.material=enabled?img:groundMat;
+    roadGroup.visible=!enabled;railGroup.visible=!enabled;
+    photoButton.setAttribute('aria-pressed',String(enabled));photoButton.textContent=enabled?'▣ Luftbild an':'▧ Luftbild aus';
+   };
    photoButton.disabled=false;photoButton.onclick=()=>apply(!photoOn35);apply(true);
   },undefined,()=>{photoButton.textContent='Luftbild nicht geladen';});
  }else{photoButton.hidden=true;}
+
  const walls=new T.MeshStandardMaterial({color:0xe9d9bc}),roofs=[0x865647,0x995f50,0x7d746a,0xa7735c,0x6d7068].map(color=>new T.MeshStandardMaterial({color}));const meshes=[];let estimated=0;
  for(const b of buildings){const pts=(b.points??[]).map(xy);if(pts.length<3)continue;
  if(b===buildings[1]&&b.points?.length===4&&b.points[0][0]===9.8529191)continue;
@@ -1220,6 +1248,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const owner=labels.push((name||'Gebäude')+' · LGL LoD2'+(height>0?' · '+height.toLocaleString('de-DE',{maximumFractionDigits:1})+' m':''))-1;
   const sampled=roofSamples[id]!==undefined,localRoof=sampled?new T.Color(roofSamples[id]):null;
   for(const [face,[kind,rawRings]] of parts.entries()){
+   if(id==='DEBW_001000c21pK'&&face===20)continue; // Exact duplicate of face 13.
    if(id==='DEBW_001000c21sp'&&[8,9].includes(face))continue;
    if(id==='DEBW_001000c21so'&&[10,11].includes(face))continue;
    if(id==='DEBW_001000c21qo'&&face===3)continue;
@@ -4189,7 +4218,7 @@ function schnellHalle123({T,scene,city,roads,xy,h,terrainCover,streetMaterial}){
  function side(s,d){
   const i=Math.max(0,Math.min(AA.length-2,segments.findIndex(v=>s<=v)-1));return flat(AA[i].at(s-segments[i],0,-d));
  }
- const span=segments.at(-1)-.18,start=28.984,cut=segments[2];
+ const span=segments.at(-1)-.18,start=29,cut=segments[2];
  const sample=[...new Set([start,cut-.085,cut+.085,span,...Array.from({length:73},(_,i)=>T.MathUtils.lerp(start,span,i/72))])].sort((a,b)=>a-b);
  const near=sample.map(s=>side(s,2.50)),far=sample.map(s=>side(s,3.56)),opposite=sample.map(s=>side(s,-2.50));
  surf('Schnellstraße · Asphalt bis an die Metallhalle',asphalt,[...near,...opposite.slice().reverse()],.062);
@@ -18941,7 +18970,9 @@ bachVerges45({T,scene,h,terrainCover});
    if(flight){$('heightAGL').textContent=Math.round(camera.position.y-h(camera.position.x,camera.position.z))+' m';$('heightMSL').textContent=Math.round(camera.position.y+base)+' m NHN';}
    if(!$('minimap').hidden)drawMap();
   }
-  const nearGround=camera.position.y-h(camera.position.x,camera.position.z)<28;
+  const agl124=camera.position.y-h(camera.position.x,camera.position.z);
+  const nearGround=agl124<28;
+  sun.shadow.intensity=1-T.MathUtils.smoothstep(agl124,48,160);
   const xEye=camera.position.x,zEye=camera.position.z;
   const nextShadow=nearGround&&xEye< -142&&zEye< -459?3:nearGround&&xEye>-45&&xEye<141
    ?(zEye>35?2:zEye>-24&&xEye>40?1:0):0;

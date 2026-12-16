@@ -443,7 +443,7 @@ const houses46=[
 checkCrossingAssets45(lib,lastRender.scene,houses46.map(([name,bounds])=>({name,bounds,minMeshes:1,minFaces:name.includes('(sp)')?14:20,minHeight:.7})));
 els.get('eastHouses46View').onclick();
 frame(performance.now());
-assert(Math.abs(lastRender.camera.position.x-248.3)<.01);
+assert(Math.abs(lastRender.camera.position.x-240.3)<.01&&Math.abs(lastRender.camera.position.z+108.4)<.01);
 
 checkCrossingAssets45(lib,lastRender.scene,[
  {name:'Hintere Straße · weiß-rotes Fachwerkgiebelhaus',bounds:[235,-104,245,-95],minMeshes:6,minHeight:7},

@@ -15292,6 +15292,38 @@ function bachVerges45({T,scene,h,terrainCover}) {
 bachVerges45({T,scene,h,terrainCover});
  if(loci['St. Blasius']){
   const asphalt3=streetMaterial('asphalt_04',4.4,.51,0xc0beb8);
+  // Repairs shade the asphalt itself. Separate near-coplanar strips used
+  // to look like holes and introduced another surface in the depth buffer.
+  const roadRepairs125=[
+   [[86.95,-49],[87.77,-53],[88.64,-56.2],[89.87,-61],[91.11,-66],[92.68,-72],[94.21,-78],[95.96,-84],[97.65,-90],[99.19,-95]],
+   [[11.18,80.34],[9.6,78.66],[8.93,77.13],[10.49,75.4],[12.35,73.43],[12.18,72.83]],
+   [[83.66,-30.7],[82.72,-27.48],[81.39,-22.87],[79.02,-15.0],[77.01,-8.97],[76.5,-7.41]]
+  ];
+  asphalt3.userData.repairs125=roadRepairs125;
+  asphalt3.customProgramCacheKey=()=> 'churchroad-integrated-repairs-125';
+  asphalt3.onBeforeCompile=shader=>{
+   const vector=([x,z])=>'vec2('+x.toFixed(3)+','+z.toFixed(3)+')';
+   const limits=roadRepairs125.map(line=>{
+    const lo=vector([Math.min(...line.map(p=>p[0]))-.14,Math.min(...line.map(p=>p[1]))-.14]);
+    const hi=vector([Math.max(...line.map(p=>p[0]))+.14,Math.max(...line.map(p=>p[1]))+.14]);
+    const segments=line.slice(1).map((b,i)=>'repairDist125=min(repairDist125,roadDist125(p125,'+vector(line[i])+','+vector(b)+'));');
+    return 'if(all(greaterThanEqual(p125,'+lo+')) && all(lessThanEqual(p125,'+hi+'))){'+segments.join('')+'}';
+   }).join('\n');
+   shader.fragmentShader=shader.fragmentShader
+    .replace('#include <map_pars_fragment>',`#include <map_pars_fragment>
+float roadDist125(vec2 p,vec2 a,vec2 b){
+ vec2 d=b-a; return length((p-a)-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));
+}
+`)
+    .replace('#include <map_fragment>',`#include <map_fragment>
+ vec2 p125=vMapUv*vec2(4.4,-4.4);
+ float footprint125=max(length(dFdx(p125)),length(dFdy(p125)));
+ float repairDist125=10000.;
+ ${limits}
+ float repair125=(1.-smoothstep(.006,.026,repairDist125))*(1.-smoothstep(.014,.10,footprint125));
+ diffuseColor.rgb*=1.-.13*repair125;
+`);
+  };
   const pavers=streetMaterial('concrete_pavers',1.8,.73,0xdedbd1);
   const stone=streetMaterial('rock_wall_02',2.2,.48,0xb4afa0);
   const curb=new T.MeshStandardMaterial({color:0x9f9e96,roughness:.94,side:T.DoubleSide,normalMap:pavers.normalMap,normalScale:new T.Vector2(.11,.11)});
@@ -16490,11 +16522,6 @@ bachVerges45({T,scene,h,terrainCover});
   const coverRim=new T.Mesh(new T.TorusGeometry(.322,.022,6,40),darkIron);coverRim.rotation.x=-Math.PI*.5;coverRim.position.y=.007;cover.add(coverRim);
   for(let i=-4;i<=4;i++)piece(cover,new T.BoxGeometry(2*Math.sqrt(.275**2-(i*.053)**2),.012,.012),darkIron,0,.012,i*.053);
 
-  // A single irregular asphalt join, rather than a repeating grid of cracks on the new surface.
-  const worn=new T.MeshStandardMaterial({color:0x42413a,roughness:.98,side:T.DoubleSide});
-  const seam=[[86.95,-49],[87.77,-53],[88.64,-56.2],[89.87,-61],[91.11,-66],[92.68,-72],[94.21,-78],[95.96,-84],[97.65,-90],[99.19,-95]];
-  const wide=seam.map(([x,z],i)=>[x+.033+(i%3)*.008,z-.013]);
-  pavement(seam,wide,.126,worn);
   // KartaView 1571501/38 and 1577017/804; approximate visual dimensions on LGL footprints.
   const carCourt=[[27.05,66.32],[37.98,56.27],[41.72,57.82],[39.86,61.78],[37.60,64.7],[34.6,70.7],[30.1,74.9],[25.4,74.2],[15.65,78.10],[14.12,77.59],[20.45,70.82]];
   groundPoly(carCourt,.149,streetMaterial('concrete_pavers',1.22,.55,0xe3ddd0));
@@ -16573,8 +16600,6 @@ bachVerges45({T,scene,h,terrainCover});
    const dash=piece(gCover,new T.BoxGeometry(.035,.011,.061),darkIron,.272*Math.cos(phi),.020,.272*Math.sin(phi));
    dash.rotation.y=-phi;
   }
-  const repaired=[[11.18,80.34],[9.6,78.66],[8.93,77.13],[10.49,75.4],[12.35,73.43],[12.18,72.83]];
-  pavement(repaired,repaired.map(([x,z],i)=>[x+.023+(i%3)*.008,z-.028]),.125,worn);
   // KartaView 1571501/46, 1577017/811: woven metal fence in front of the hedge.
   const meshLine=[[78.16,14.4],[80.52,6.85],[82.72,-2.62],[84.56,-11.1],[85.18,-13.21]];
   const greyGreen=new T.MeshStandardMaterial({color:0x465557,roughness:.88,metalness:.26});
@@ -16624,8 +16649,6 @@ bachVerges45({T,scene,h,terrainCover});
   const pavingSide=[[87.26,-33.5],[84.3,-20.4],[79.25,-.6],[75.4,13.3]];
   const pavingOuter=pavingSide.map(([x,z])=>[x-.56,z-.10]);
   pavement(pavingSide,pavingOuter,.124,walkStone);
-  const seam19=[[83.66,-30.7],[82.72,-27.48],[81.39,-22.87],[79.02,-15.0],[77.01,-8.97],[76.5,-7.41]];
-  pavement(seam19,seam19.map(([x,z],i)=>[x+.026+(i%3)*.008,z-.031]),.126,worn);
   // The earlier screen panels crossed the mapped entry. Aug 2023 shows
   // a low open metal fence set back, on the outside of the north road edge.
   const fence36=new T.Group();fence36.name='Bachstraße · hofseitiger Metallzaun';streetGroup.add(fence36);

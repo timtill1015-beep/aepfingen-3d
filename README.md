@@ -38,3 +38,6 @@ Die Kirche hat eine bodennahe, von Süden ausgerichtete Kameraposition. Auf der 
 
 ## Version 1.24: Überlagernde Flächen
 Das Ortsluftbild und drei Detailausschnitte werden direkt auf den Geländekacheln gemischt. Separate Bildflächen knapp über dem Terrain entfallen. Der logarithmische Tiefenpuffer verringert Flackern bei nah beieinanderliegenden Flächen insbesondere im Überflug. Außerdem wurden eine doppelte LoD2-Wandfläche und eine lokale Straßenüberlappung entfernt. Mit `node scripts/check-depth124.mjs` lassen sich beide Luftbild-Modi und die Schichtzuordnung prüfen.
+
+## Version 1.25: Fahrbahn vor St. Blasius
+Drei modellierte Asphalt-Reparaturspuren sind dezente Farbabstufungen innerhalb des Straßenmaterials statt eigener, leicht angehobener Flächen. Aus größerer Entfernung blenden sie aus. Gelände, Gehwege, Steinrinne und Abläufe bleiben unverändert. `node scripts/check-kirchstrasse125.mjs` prüft die Materialzuordnung und Fahrbahnabdeckung.

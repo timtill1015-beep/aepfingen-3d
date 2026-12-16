@@ -580,3 +580,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - [Straßenpanorama vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15750%2C9.85403&heading=296&pitch=0) und LGL DOP20. Der helle freistehende Bau am Wiesenrand wurde dem passenden OSM-Grundriss zugeordnet. Es gibt an dieser Stelle kein amtliches LoD2-Modell; Gebäudehöhe, flache Dachneigung und Details bleiben visuell angenähert.
 - Zwei tiefe ausgesparte Fenstergruppen mit getrennten hellen Sprossen, abgedunkelten seitlichen Feldern und Fensterbänken. Flaches Satteldach mit Profilrippen, First, Rinnen, Fallrohren und schmalem Kiesstreifen. Zwei niedrige Palettenstapel geben den Stand der Aufnahme wieder, keinen bestätigten heutigen Zustand.
 - Der generische OSM-Baukörper wird ersetzt, nicht überlagert. Beide Fenster und das durchgehende Dach wurden unabhängig geprüft.
+
+## 0.93 · Wohnhaus und Vorgarten an der Berblingerkurve
+
+- [Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15784%2C9.85439&heading=320&pitch=0), LGL DOP20, DGM und LoD2 `DEBW_001000c21vo`. Grundriss und Dachfirste stammen aus LoD2; die straßenseitige Traufe am Zwischenflügel wurde nach Foto angenähert. Der hohe Fenstersatz rechts gehört zum Walmdachflügel, nicht zu einem freistehenden Wintergarten.
+- Die Straßenfront hat acht echte Öffnungen mit Laibungen, braunen Rahmen, einem hellen Rollladen und drei hohen Fenstern unter dem Walmdach. Dazu kommen modellierte Ziegelreihen, Dachkanten, Rinnen, Fallrohre und ein schmaler Abzug. Nicht einsehbare Fassadendetails wurden nicht ergänzt.
+- Die geschwungene Kieszufahrt folgt dem Gelände. Hecke, junger Baum und Findling orientieren sich an der Momentaufnahme. Maße und Positionen dieser Details sind visuell geschätzt, nicht vermessen.
+- Sichtstrahlen prüfen alle acht Öffnungen. Vier Dach- und drei Untergrundproben sowie beide Blickpunkte im Quer- und Hochformat wurden getestet.

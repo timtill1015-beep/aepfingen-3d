@@ -547,3 +547,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Grauer Giebel mit Plattenfugen, heller unterer Fassadenbereich, Balkonbrüstung mit Kästen, acht Fenster-/Türöffnungen und zwei getrennte Garagentore. Das in der Referenz offene Tor hat tatsächliche Laibungen und einen einfachen Innenraum; Innenmaße sind nicht belegt. Keine Fahrzeuge oder Fassadenfotos übernommen.
 - Gehweg und Einfahrt sind am gleichen Geländemodell aufgebaut, mit abgesenktem Bord, heller Granitzeile, Kiesinsel, bepflanzter Einfassung, Baum, Laterne und zwei Deckeln. Die Pflanzenform ist angenähert.
 - Vier Kamerafälle (beide Ansichten im Quer- und Hochformat), 23 Pflaster-/Gehwegproben, zehn Bordanschlüsse und die volle Tiefe der offenen Garage werden separat geprüft.
+
+## 0.88 · Weißes Nachbarhaus und durchgehender Gehweg
+
+- [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15746%2C9.85388&heading=135&pitch=0); LGL LoD2 `DEBW_001000hbeZx` und `DEBW_001000hbeZw`, Geländemodell und OSM-Straßenachse #80. Die öffentlich sichtbare Front wurde individuell modelliert; exakte Maße und Innenräume sind nicht belegt.
+- Weißer Giebel, grauer Vorbau mit Blechabschluss und Fallrohr, teilweise geschlossene Rollläden, Terrasse mit einzelnen Geländerstäben sowie breites anthrazitfarbenes Tor links. Keine Logos, Bewohner, Fahrzeuge oder Fassadenbilder übernommen.
+- 3.392 einzeln modellierte Pflastersteine im Halbverband, Entwässerung und Pflanzstreifen. Knapp 31 Meter Gehweg schließen direkt an Version 0.87 an. Die im selben Panorama sichtbare PV-Fläche auf dem grauen Nachbarhaus ist in grober 32er-Teilung nachgebildet; dies ist keine Inventarangabe.
+- Prüftest: acht Ausschnitte, 23 Pflaster-/Gehwegproben, neun gemeinsame Nahtproben zum Nachbarabschnitt und zwei Ansichten im Quer- und Hochformat.

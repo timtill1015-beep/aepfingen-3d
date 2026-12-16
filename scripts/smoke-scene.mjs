@@ -103,7 +103,7 @@ frame(performance.now());
 assert(Math.abs(lastRender.camera.position.x-95.4)<.01);
 const churchGround32=lastRender.scene.getObjectByName('St. Blasius · zusammenhängende Bodenflächen');
 assert(churchGround32?.children.length>=8);
-for(const mesh of churchGround32.children){
+for(const mesh of churchGround32.children.filter(o=>o.isMesh)){
  assert(mesh.geometry.attributes.position.count>12,mesh.name);
  assert(mesh.geometry.attributes.position.array.every(Number.isFinite),mesh.name);
 }
@@ -369,3 +369,40 @@ for(const [x,y,seen] of [[-.40,34.10,false],[.4,34.10,false],[0,34.10,true],[1.5
  assert.equal(new lib.Raycaster(q,v).intersectObject(t41,false).length>0,seen,`tower opening at ${x} ${y}`);
 }
 console.log('PASS: clock height, two paired bell apertures with stone pier and visible slit.');
+const {checkCourt42}=await import('./check-court.mjs');
+const completeCourt42=checkCourt42(lib,lastRender.scene,data);
+assert(completeCourt42.samples.length>7500);
+const parcels42=lastRender.scene.getObjectByName('Kirchhof · parzellierte Bodenflächen');
+assert.equal(parcels42.children.length,5,'court finish should be separated by material');
+assert.equal(completeCourt42.samples.find(s=>s.x===64.25&&s.z===-52.75)?.surface,'St. Blasius · begrünte obere Terrasse');
+try{
+ parcels42.visible=false;
+ assert.throws(()=>checkCourt42(lib,lastRender.scene,data,{report:false}),/nur Standardgelände/);
+}finally{parcels42.visible=true;}
+console.log('PASS: checker fails again when the modeled ground finish is removed.');
+els.get('photo').onclick();
+try{
+ const noPhoto42=checkCourt42(lib,lastRender.scene,data,{report:false});
+ assert.equal(noPhoto42.samples.length,completeCourt42.samples.length);
+ assert.deepEqual(noPhoto42.counts,completeCourt42.counts,'no orthophoto dependency in explicit courtyard surfaces');
+}finally{els.get('photo').onclick();}
+console.log('PASS: identical courtyard finish coverage with orthophoto on and off.');
+const cap42=lastRender.scene.getObjectByName('Kirchhof · schmale Beeteinfassung am Lampenweg');
+assert(cap42&&cap42.material.color.getHex()===0x9f9e96);
+lastRender.scene.updateMatrixWorld(true);
+const ray42=new lib.Raycaster(new lib.Vector3(0,100,0),new lib.Vector3(0,-1,0));
+const ground42=lastRender.scene.getObjectByName('Gelände · nahtlose Kacheln');
+function has42(x,z,objs,recursive=false){ray42.ray.origin.set(x,100,z);return ray42.intersectObjects(objs,recursive).length>0;}
+for(const [x,z] of [[80.30,-62.50],[78.86,-64.28]]){ assert(!has42(x,z,[cap42]));assert(has42(x,z,[ground42],true)); }
+const garden42=[[57.5,-60.7],[61.4,-62.6],[68.5,-64.7],[75.4,-66.3],[79.5,-65.1],[81.2,-61.1]];
+let hits=0;
+for(let i=1;i<garden42.length;i++){
+ const [x0,z0]=garden42[i-1],[x1,z1]=garden42[i], dx=x1-x0,dz=z1-z0,d=Math.hypot(dx,dz),nx=-dz/d,nz=dx/d;
+ for(const f of [.15,.3,.5,.7,.85]){
+  for(const [w,ok] of [[-.03,false],[.03,true],[.09,true],[.15,true],[.21,false]]){
+   assert.equal(has42(x0+dx*f+nx*w,z0+dz*f+nz*w,[cap42]),ok,`segment ${i} f ${f} width ${w}`);
+   hits++;
+  }
+ }
+}
+console.log('Kerb 42:',hits,'width samples; both historical ray points hit terrain, not kerb.');

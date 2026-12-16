@@ -719,7 +719,22 @@ async function run(renderer){
   groundPoly([...frontApron,[104.8,-74.8],[103.2,-68],[101.7,-61.3],[99.9,-56.1]],.154,pavers);
   const garden=[[57.5,-60.7],[61.4,-62.6],[68.5,-64.7],[75.4,-66.3],[79.5,-65.1],[81.2,-61.1]];
   edgeWall(garden,.045,.30,stone);
-  groundPoly([...garden,[81.42,-61.14],[79.72,-65.16],[75.43,-66.05],[68.6,-64.48],[61.51,-62.39],[57.66,-60.51]],.30,curb);
+  // Keep the cap on one side of the control line through both bends; the old
+  // hand-drawn return line crossed it, triangulating lawn as a grey slab.
+  const gardenKerbWidth=.18; // visual estimate, metres
+  const gardenNormals=garden.slice(1).map(([x,z],i)=>{
+   const dx=x-garden[i][0],dz=z-garden[i][1],d=Math.hypot(dx,dz);
+   return [-dz/d,dx/d];
+  });
+  const gardenReturn=garden.map(([x,z],i)=>{
+   const a=gardenNormals[Math.max(i-1,0)],b=gardenNormals[Math.min(i,gardenNormals.length-1)];
+   const scale=gardenKerbWidth/(1+a[0]*b[0]+a[1]*b[1]);
+   return [x+(a[0]+b[0])*scale,z+(a[1]+b[1])*scale];
+  });
+  groundPoly([...garden,...gardenReturn.slice().reverse()],.30,curb).name='Kirchhof · schmale Beeteinfassung am Lampenweg';
+  edgeWall(gardenReturn,.045,.30,stone);
+  edgeWall([garden[0],gardenReturn[0]],.045,.30,stone);
+  edgeWall([garden.at(-1),gardenReturn.at(-1)],.045,.30,stone);
   // The actual lawn and planting colours come from the rectified DOP20 below, not an opaque grass rectangle.
   function piece(group,geometry,mat,x,y,z){const obj=new T.Mesh(geometry,mat);obj.position.set(x,y,z);group.add(obj);return obj;}
   // KartaView 1571501 #49/#50: photo-visible raised edge on the church side.
@@ -1007,10 +1022,14 @@ async function run(renderer){
   const courtGrass24=streetMaterial('grass_path_2',2.24,.47,0x939871);
   const chapelStone24=streetMaterial('concrete_pavers',1.64,.52,0xc0ad95);
   const chapelGravel24=streetMaterial('rock_wall_02',1.33,.50,0xaba38b);
-  const terracePoly24=[[53.6,-53.3],[57.38,-56.76],[63.42,-57.12],[68.55,-55.05],[72.31,-53.0],
-    [77.15,-52.73],[79.61,-51.64],[80.43,-55.95],[81.86,-61.66],[83.19,-66.95],[84.24,-70.60],[83.3,-71.94],
+  // DOP20 grass perimeter on the south forecourt. The former diagonal ran
+  // through the middle of the meadow and exposed the generic heightfield.
+  const terracePoly24=[[53.63,-52.58],[53.06,-51.45],[54.02,-50.50],[56.69,-49.17],
+    [61.86,-48.04],[67.40,-48.04],[71.04,-49.36],[74.09,-51.07],[77.15,-51.90],
+    [79.61,-51.64],[80.43,-55.95],[81.86,-61.66],[83.19,-66.95],[84.24,-70.60],[83.3,-71.94],
     [84.73,-75.12],[85.85,-76.38],[86.96,-80.68],[88.06,-84.97],[88.88,-88.52],[85.32,-89.87],[79.0,-93.45],
-    [69.18,-89.93],[63.13,-82.49],[58.33,-76.7],[54.35,-69.98],[51.8,-60.52]];
+    [69.18,-89.93],[63.13,-82.49],[58.33,-76.7],[54.35,-69.98],[58.22,-63.38],
+    [56.31,-60.73],[54.59,-56.56]];
   const tg24=terrainCover(terracePoly24,.078,(x,z)=>[x/2.24,-z/2.24]);
   const tone24=[],p24=tg24.attributes.position;
   for(let i=0;i<p24.count;i++){
@@ -1019,6 +1038,57 @@ async function run(renderer){
   }
   tg24.setAttribute('color',new T.Float32BufferAttribute(tone24,3));courtGrass24.vertexColors=true;
   const lawn24=new T.Mesh(tg24,courtGrass24);lawn24.receiveShadow=true;lawn24.name='St. Blasius · begrünte obere Terrasse';streetGroup.add(lawn24);
+  // Parcel out the remaining exposed heightfield. Every material uses the
+  // SAME clipped terrain triangles and low base lift so road, path, step,
+  // bed and wall details above it keep their separate geometry and grades.
+  const wholeCourt42=[[31.5,-47],[31.7,-68.5],[35.8,-73.5],[34.4,-83.3],[33,-89.3],
+    [43,-90.1],[54.5,-90.1],[63,-94.5],[64,-101],[77,-100.5],[89,-99.1],[94.7,-100.04],
+    [91.1,-89.7],[87.15,-75.5],[84.25,-62.8],[81.9,-51.3],[77,-47.0]];
+  const garden42=[[34.18,-85.20],[35.81,-88.19],[38.51,-88.66],[41.39,-87.52],[43.67,-86],[46.15,-85.47],
+    [47.86,-86.15],[50.08,-88.43],[52.07,-88.31],[52.34,-85.20],[50.11,-82.23],[48.19,-80.45],
+    [46.88,-78.49],[44.47,-77.49],[42.27,-76.91],[40.19,-78.03],[37.91,-79.26],[35.24,-81.39]];
+  const northGravel42=[[60.4,-94],[63.5,-101.4],[76.5,-102],[80.5,-97.5],[77.8,-91.5],
+    [70.8,-90.6],[66.5,-90.0]];
+  const northWalk42=[[38.4,-89.9],[44.2,-90.4],[50.3,-90.75],[58.2,-90.8],[61.3,-92.1],[62.5,-91.2],
+    [59,-89.5],[51.8,-89.5],[44.7,-88.85],[38.4,-88.4]];
+  const westHard42=[[30.6,-47],[30.4,-71],[36.2,-72.6],[44.1,-70.3],[48.6,-68.9],[53.7,-67.35],
+    [53.3,-63.4],[51.6,-62.5],[52,-57.7],[54.5,-51.2],[54.7,-46.5]];
+  const under42=new T.Group();under42.name='Kirchhof · parzellierte Bodenflächen';grade32.add(under42);
+  const materials42=[
+   ['Wiese',courtGrass24.clone()],
+   ['Baum- und Gartenboden',streetMaterial('grass_path_2',2.24,.47,0x858760)],
+   ['Kieszufahrt',streetMaterial('rock_wall_02',1.80,.38,0xc0b29d)],
+   ['Weg am Nordrand',streetMaterial('concrete_pavers',1.68,.56,0xc4b49e)],
+   ['Westplatz und Zugang',streetMaterial('asphalt_04',3.3,.51,0xbcb2a4)],
+  ];
+  materials42[0][1].vertexColors=false;
+  const byParcel42=materials42.map(()=>[]);
+  const parcel42=(x,z)=>contains28(x,z,northWalk42)?3:contains28(x,z,northGravel42)?2:
+   contains28(x,z,garden42)?1:contains28(x,z,westHard42)?4:0;
+  const terrain42=terrainCover(wholeCourt42,.046,()=>[0,0]),p42=terrain42.attributes.position;
+  function paint42(a,b,c,depth){
+   const ia=parcel42(a[0],a[2]),ib=parcel42(b[0],b[2]),ic=parcel42(c[0],c[2]);
+   const center=parcel42((a[0]+b[0]+c[0])/3,(a[2]+b[2]+c[2])/3);
+   if(depth>0&&(ia!==ib||ib!==ic||ic!==center)){
+    const half=(p,q)=>p.map((v,i)=>(v+q[i])*.5),ab=half(a,b),bc=half(b,c),ca=half(c,a);
+    paint42(a,ab,ca,depth-1);paint42(ab,b,bc,depth-1);paint42(ca,bc,c,depth-1);paint42(ab,bc,ca,depth-1);return;
+   }
+   byParcel42[center].push(...a,...b,...c);
+  }
+  for(let i=0;i<p42.count;i+=3){
+   const v=j=>[p42.getX(j),p42.getY(j),p42.getZ(j)];
+   paint42(v(i),v(i+1),v(i+2),3);
+  }
+  for(let i=0;i<byParcel42.length;i++){
+   const ps=byParcel42[i],uv=[],[label,mat]=materials42[i],unit=mat.userData.meters||1;
+   if(!ps.length)continue;
+   for(let j=0;j<ps.length;j+=3)uv.push(ps[j]/unit,-ps[j+2]/unit);
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ps,3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+   const m=new T.Mesh(g,mat);m.name='Kirchhofgrund · '+label;m.userData.courtSurface=true;m.receiveShadow=true;under42.add(m);
+  }
+  terrain42.dispose();
+
   // Repair the toe strip behind the existing footway without projecting the aerial strip or rail shadow.
   const toe24=sidewalkBack.slice(0,7);
   const toeBack24=[[79.89,-51.4],[80.79,-56.09],[82.29,-61.75],[83.55,-67.00],[84.95,-71.2],[86.07,-76.55],[87.41,-80.95],[88.62,-85.15],[89.35,-88.41],[90.84,-89.78]];

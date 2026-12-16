@@ -153,3 +153,9 @@ Die Karte und das Straßenmodell sind zwei Genauigkeitsstufen. LoD2 und DGM besc
 - Turmkrone neu nach der Südwestansicht von Kauk0r aus 2008: geneigte Giebel statt grober Stufen, räumliche Steinaufsätze, ein geschlossenes Kreuzdach. Vier Öffnungen für die paarigen Schallfenster, Quadratuhren mit goldenen Marken und südlicher Blendbogenfries. Die sichtbaren Formen sind nach Vorlage modelliert; genaue Abmessungen, verdeckte Seiten und Firsthöhe bleiben Annäherungen.
 - Hof: gemeinsame Höhen an Asphalt, Pflaster und Wiesenrand, geschlossene Beeteinfassungen, durchgehender Gehweg bis zur Türschwelle, abgestufter Bord an der Nordzufahrt ohne neue Geländelöcher. Kein Umbau der bestehenden Treppenstufen oder Baumstandorte.
 - Prüfungen: 318 Dreierproben an Westplatz/Wiesenrand, 390 Querschnittspunkte an der Nordzufahrt und 171 Proben vor dem Portal zusätzlich zu den bestehenden Streckentests. Die Abweichung ist die Modellnaht und kein Abgleich mit vor Ort gemessenen Zentimeterkoordinaten.
+
+### 0.42 · Durchgehender Kirchhofboden
+
+- Die graue Südfläche war generischer Geländeuntergrund, kein fehlendes Geländedreieck. Laut DOP20 ist dort Wiese. Rasenkante dem Luftbild angeglichen und den untersuchten Hofbereich in fünf separate Modelloberflächen auf denselben Dreiecken aufgeteilt. Die alten vermessungsnahen Stufen, Bordprofile und Wege darüber bleiben erhalten.
+- Die blasse Dreiecksfläche am Lampenweg stammte von einer sich kreuzenden Beeteinfassung. Ersetzt durch einen schmalen geschlossenen Modellstreifen.
+- 0,5-m-Raster: 8.864 Außenpunkte im abgegrenzten Hof- und Nahbereich, 1.464 Punkte unter amtlichen Dächern ausgenommen; kein fehlender Grund und kein nur generischer Untergrund, auch ohne Luftbild. Das gezielte Ausschalten der Modellflächen lässt den Test fehlschlagen. Grenzen und Materialwechsel aus Luftbild erschlossen, keine Zentimetervermessung.

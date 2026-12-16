@@ -363,54 +363,190 @@ async function run(renderer){
   const clockFace=new T.MeshStandardMaterial({color:0x2d3530,roughness:.72}), gilt=new T.MeshStandardMaterial({color:0xc2a767,roughness:.61});
   const doorMat=new T.MeshStandardMaterial({color:0x4d4438,roughness:.9});
   const box=(x,y,z,wx,hy,dz,mat=plaster,rotation=0)=>{const a=new T.Mesh(new T.BoxGeometry(wx,hy,dz),mat);a.position.set(x,y,z);a.rotation.y=rotation;churchGroup.add(a);return a;};
-  function dial(x,y,z,rot){
-   const g=new T.Group();g.rotation.y=rot;g.position.set(x,y,z);churchGroup.add(g);
-   const disk=new T.Mesh(new T.CircleGeometry(1.02,36),clockFace);g.add(disk);
-   const brim=new T.Mesh(new T.RingGeometry(1,1.065,48),gilt);brim.position.z=.013;g.add(brim);
+  // Kauk0r's south-west photograph (2008): dark square clock plates with
+  // gold numerals at gable bases. Fine dimensions and clock time are modelled.
+  function dial(x,y,z,rot,side){
+   const g=new T.Group();g.name='St. Blasius · quadratisches Zifferblatt '+side;
+   g.rotation.y=rot;g.position.set(x,y,z);churchGroup.add(g);
+   const detail=(w,h,d,x,y,z,mat,roll=0)=>{
+    const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z);m.rotation.z=roll;g.add(m);return m;
+   };
+   const border=1.89,half=border/2-.022;
+   detail(border,border,.072,0,0,.03,clockFace);
+   for(const v of [-1,1]){
+    detail(border,.034,.014,0,v*half,.071,gilt);
+    detail(.034,border,.014,v*half,0,.071,gilt);
+   }
+   for(const r of [.628,.863]){
+    const rim=new T.Mesh(new T.RingGeometry(r-.012,r+.011,56),gilt);
+    rim.position.z=.071;g.add(rim);
+   }
+   // Roman-hour marks are drawn from small solid strokes, not from photo text.
+   const hours=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'];
    for(let i=0;i<12;i++){
-    const a=i*Math.PI/6,mark=new T.Mesh(new T.BoxGeometry(i%3===0?.12:.07,i%3===0?.22:.14,.015),gilt);
-    mark.position.set(Math.sin(a)*.83,Math.cos(a)*.83,.022);mark.rotation.z=-a;g.add(mark);
+    const a=i*Math.PI/6,dx=Math.sin(a),dy=Math.cos(a),r=.745;
+    const label=new T.Group();label.position.set(dx*r,dy*r,.075);
+    label.rotation.z=-a;g.add(label);
+    const text=hours[i],dw=.042,seg=(x1,y1,x2,y2)=>{
+     const h=Math.hypot(x2-x1,y2-y1);
+     const m=new T.Mesh(new T.BoxGeometry(.012,h,.009),gilt);
+     m.position.set((x1+x2)/2,(y1+y2)/2,0);
+     m.rotation.z=Math.atan2(-(x2-x1),y2-y1);
+     label.add(m);
+    };
+    [...text].forEach((ch,j)=>{
+     const b=(j-(text.length-1)/2)*dw,t=.078;
+     if(ch==='I')seg(b,-t/2,b,t/2);
+     if(ch==='V'){seg(b-.015,t/2,b,-t/2);seg(b+.015,t/2,b,-t/2);}
+     if(ch==='X'){seg(b-.015,t/2,b+.015,-t/2);seg(b+.015,t/2,b-.015,-t/2);}
+    });
    }
-   for(const [a,sz] of [[-.61,.52],[1.5,.76]]){
-    const hand=new T.Mesh(new T.BoxGeometry(.061,sz,.022),gilt);hand.rotation.z=a;hand.position.set(-Math.sin(a)*sz*.28,Math.cos(a)*sz*.28,.032);g.add(hand);
+   for(const [a,length,w] of [[1.13,.53,.056],[-2.62,.73,.041]]){
+    detail(w,length,.023,Math.sin(a)*(length*.5-.045),Math.cos(a)*(length*.5-.045),.092,gilt,-a);
+    const tip=new T.Mesh(new T.ConeGeometry(w*.75,.13,4),gilt);
+    tip.position.set(Math.sin(a)*(length-.044),Math.cos(a)*(length-.044),.092);tip.rotation.z=-a;g.add(tip);
    }
+   const pin=new T.Mesh(new T.SphereGeometry(.067,10,7),gilt);
+   pin.scale.z=.35;pin.position.z=.107;g.add(pin);
+   bakeStaticDetails(g);
   }
-  function arched(x,y,z,width,height,rot=0){
-   const arch=(w,h)=>{const r=w/2,a=new T.Shape();a.moveTo(-r,0);a.lineTo(r,0);a.lineTo(r,h-r);a.absarc(0,h-r,r,0,Math.PI,false);a.lineTo(-r,0);return a;};
-   const g=new T.Group();g.position.set(x,y,z);g.rotation.y=rot;churchGroup.add(g);
-   const shade=new T.Mesh(new T.ShapeGeometry(arch(width+.18,height+.12)),frameMat);g.add(shade);
-   const ledge=new T.Mesh(new T.BoxGeometry(width+.21,.09,.19),frameMat);ledge.position.set(0,.01,.054);g.add(ledge);
-   const glass=new T.Mesh(new T.ShapeGeometry(arch(width,height)),pane);glass.position.set(0,.045,.02);g.add(glass);
-   const mullion=new T.Mesh(new T.BoxGeometry(.046,height-width*.35,.035),dark);mullion.position.set(0,(height-width*.35)/2,.038);g.add(mullion);
-   if(height>2)for(const y of [.91,1.74,2.61,3.45]){const lead=new T.Mesh(new T.BoxGeometry(width*.93,.023,.023),dark);lead.position.set(0,y,.034);g.add(lead);}
-  }
-  // Model only the photo-visible clock faces and a stylized stepped outline.
+  // Existing plan and body height are retained. The photographed openings
+  // are negative space in the plaster, with short stone returns and dark backs.
   const west=-Math.PI/2;
   const xl=49.95,xr=54.76,zc=-72.68,zt=-75.41,zb=-69.97,xc=(xl+xr)/2, low=36.35,ridge=39.15;
-  box(xc,(13.63+low)/2,(zt+zb)/2,xr-xl,low-13.63,zb-zt,plaster).name='St. Blasius · eindeutiger Turmkörper';
-  dial(xl-.025,34.2,-72.6,west);dial(52.62,33.95,zb+.025,0);
-  arched(xl-.026,30.2,-72.6,1.15,1.8,west);
-  arched(52.62,30.0,zb+.026,1.11,1.84,0);
-  for(const [y,zz] of [[19.65,-72.6],[23.25,-72.55],[27.2,-72.55]])box(xl-.022,y,zz,.07,.87,.19,dark);
-  // Twin stepped gables and dark pitched roof panels. The photo documents the silhouette;
-  // the crossing roof geometry visible from above is a reconstruction.
-  const towerSlate=new T.MeshStandardMaterial({color:0x413b36,roughness:.89,side:T.DoubleSide});
-  function towerTriangles(points,mat){
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));g.computeVertexNormals();
-   const m=new T.Mesh(g,mat);churchGroup.add(m);
+  const towerBody=new T.Group();towerBody.name='St. Blasius · eindeutiger Turmkörper';churchGroup.add(towerBody);
+  const towerStone=new T.MeshStandardMaterial({color:0xb8ae96,roughness:.89});
+  const bellBlack=new T.MeshStandardMaterial({color:0x252822,roughness:.94});
+  const towerTimber=new T.MeshStandardMaterial({color:0x453c32,roughness:.94});
+  const shellDepth=.24;
+  function bellArc(path,x,y,w,h,curve){
+   path.moveTo(x-w/2,y);path.lineTo(x+w/2,y);path.lineTo(x+w/2,y+h-curve);
+   path.quadraticCurveTo(x,y+h+curve,x-w/2,y+h-curve);
+   path.closePath();
   }
-  for(const z of [zt,zb]) towerTriangles([[xl,low,z],[xr,low,z],[xc,ridge,z]],new T.MeshStandardMaterial({color:0xe6e1d3,side:T.DoubleSide}));
-  for(const side of [xl,xr]){
-   towerTriangles([[side,low,zt],[side,ridge,zc],[side,low,zb]],new T.MeshStandardMaterial({color:0xe6e1d3,side:T.DoubleSide}));
-   for(let i=0;i<6;i++)box(side,low+.48*(i+.48),zc,.18,.48,5.36-i*.87,plaster);
+  const slotsWest=[[-.39,29.89,.15,.71,.04],[.46,30.23,.16,.76,.04],[-.12,26.67,.17,.80,.04],[-.19,20.72,.17,.86,.04],[.08,16.75,.12,.65,.03]];
+  const slotsSouth=[[.20,30.78,.30,.96,.08],[.1,26.93,.137,.74,.032],[.23,23.60,.16,.72,.035],[.33,20.12,.17,.80,.04]];
+  const westBell=[[-.40,33.30,.52,1.53,.22],[.40,33.30,.52,1.53,.22]];
+  const southBell=[[-.40,33.39,.53,1.49,.22],[.40,33.39,.53,1.49,.22]];
+  function towerWall(x,z,rot,w,openings,bells,name){
+   const g=new T.Group();g.name='Turmwand · '+name;g.position.set(x,0,z);g.rotation.y=rot;towerBody.add(g);
+   const wall=new T.Shape();wall.moveTo(-w/2,13.63);wall.lineTo(w/2,13.63);wall.lineTo(w/2,low);wall.lineTo(-w/2,low);wall.closePath();
+   for(const p of [...openings,...bells]){
+    const hole=new T.Path();bellArc(hole,...p);wall.holes.push(hole);
+   }
+   // The adjoining front walls already meet at the perimeter. Remove the
+   // extrusion plates on those edges (which would sit exactly on their faces);
+   // retain all recessed reveal surfaces around the photographed openings.
+   const solid=new T.ExtrudeGeometry(wall,{depth:shellDepth,bevelEnabled:false,curveSegments:12});
+   const pp=solid.getAttribute('position'),nn=solid.getAttribute('normal'),uu=solid.getAttribute('uv');
+   const pos=[],nrm=[],uv=[];
+   for(let j=0;j<pp.count;j+=3){
+    const same=(axis,k)=>[0,1,2].every(i=>Math.abs((axis==='x'?pp.getX(j+i):pp.getY(j+i))-k)<1e-5);
+    if(same('x',w/2)||same('x',-w/2)||same('y',low)||same('y',13.63))continue;
+    for(let i=j;i<j+3;i++){
+     pos.push(pp.getX(i),pp.getY(i),pp.getZ(i));nrm.push(nn.getX(i),nn.getY(i),nn.getZ(i));uv.push(uu.getX(i),uu.getY(i));
+    }
+   }
+   solid.dispose();
+   const shell=new T.BufferGeometry();
+   shell.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   shell.setAttribute('normal',new T.Float32BufferAttribute(nrm,3));
+   shell.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   const wallMesh=new T.Mesh(shell,plaster);
+   wallMesh.name='Turmputz mit Öffnungen';wallMesh.position.z=-shellDepth;wallMesh.castShadow=true;wallMesh.receiveShadow=true;g.add(wallMesh);
+   for(const [ox,oy,ow,oh,oc] of openings){
+    const backing=new T.Shape();bellArc(backing,ox,oy,ow,oh,oc);
+    const m=new T.Mesh(new T.ShapeGeometry(backing,9),bellBlack);
+    m.position.z=-shellDepth-.007;m.name='Tiefe Lichtöffnung';g.add(m);
+   }
+   for(const [ox,oy,ow,oh,oc] of bells){
+    const backing=new T.Shape();bellArc(backing,ox,oy,ow,oh,oc);
+    const m=new T.Mesh(new T.ShapeGeometry(backing,12),bellBlack);
+    m.position.z=-shellDepth-.007;g.add(m);
+    const surround=new T.Shape();bellArc(surround,ox,oy-.052,ow+.16,oh+.145,oc+.035);
+    const inset=new T.Path();bellArc(inset,ox,oy,ow,oh,oc);surround.holes.push(inset);
+    const lip=new T.Mesh(new T.ExtrudeGeometry(surround,{depth:.054,bevelEnabled:false,curveSegments:12}),towerStone);
+    lip.name='Steinerne Einfassung der Schallöffnung';lip.castShadow=true;g.add(lip);
+    const shelf=new T.Mesh(new T.BoxGeometry(ow+.18,.089,.147),towerStone);
+    shelf.position.set(ox,oy-.043,.035);shelf.castShadow=true;g.add(shelf);
+    for(let i=0;i<6;i++){
+     const louver=new T.Mesh(new T.BoxGeometry(ow-.035,.039,.090),towerTimber);
+     louver.position.set(ox,oy+.15+i*.182,-.159);
+     louver.rotation.x=-.30;g.add(louver);
+    }
+   }
+   return g;
   }
-  for(const z of [zt,zb])for(let i=0;i<6;i++)box(xc,low+.48*(i+.47),z,4.81-i*.77,.47,.16,plaster);
-  const roofPair=(a,b,c,d)=>towerTriangles([a,b,c,a,c,d],towerSlate);
-  roofPair([xl,low,zt],[xc,ridge,zt],[xc,ridge,zb],[xl,low,zb]);
-  roofPair([xc,ridge,zt],[xr,low,zt],[xr,low,zb],[xc,ridge,zb]);
-  roofPair([xl,low,zt],[xr,low,zt],[xr,ridge,zc],[xl,ridge,zc]);
-  roofPair([xl,ridge,zc],[xr,ridge,zc],[xr,low,zb],[xl,low,zb]);
-  for(const z of [zt,zb])box(xc,ridge+.19,z,.155,.48,.16,plaster);
+  towerWall(xl,(zb+zt)/2,west,zb-zt,slotsWest,westBell,'West – paarige Schallöffnungen');
+  const towerSouth=towerWall(xc,zb,0,xr-xl,slotsSouth,southBell,'Süd – paarige Schallöffnungen');
+  towerWall(xr,(zb+zt)/2,Math.PI/2,zb-zt,[],[],'Ost');
+  towerWall(xc,zt,Math.PI,xr-xl,[],[],'Nord');
+  const southPanel=new T.Shape(),pY=26.10,topY=29.20,pW=3.82,span=pW/7;
+  southPanel.moveTo(-pW/2,pY);southPanel.lineTo(pW/2,pY);southPanel.lineTo(pW/2,topY-.19);
+  for(let i=0;i<7;i++){
+   const k=pW/2-i*span;
+   southPanel.quadraticCurveTo(k-span*.50,topY+.19,k-span,topY-.19);
+  }
+  southPanel.closePath();
+  const panelSlit=new T.Path();bellArc(panelSlit,...slotsSouth[1]);southPanel.holes.push(panelSlit);
+  const panelMesh=new T.Mesh(new T.ExtrudeGeometry(southPanel,{depth:.135,bevelEnabled:false,curveSegments:8}),plaster);
+  panelMesh.name='Südlicher Blendbogenfries mit sieben Bögen';panelMesh.castShadow=true;panelMesh.receiveShadow=true;towerSouth.add(panelMesh);
+  dial(xl-.037,36.69,zc,west,'West');
+  dial(xc,36.69,zb+.037,0,'Süd');
+  // Kauk0r's south-west view shows sloping masonry gables, not steps.
+  // The footprint stays fitted to the tower body; the ridge and stone details
+  // are estimated. North/east retain simple gable planes without photo claims.
+  const crown41=new T.Group();crown41.name='St. Blasius · Turmkrone';churchGroup.add(crown41);
+  const slate41=streetMaterial('roof_tiles_14',1.72,.47,0x423a33);slate41.side=T.DoubleSide;
+  const gable41=plaster.clone();gable41.side=T.DoubleSide;
+  const coping41=new T.MeshStandardMaterial({color:0x9c9486,roughness:.88});
+  const cap41=new T.MeshStandardMaterial({color:0x46423a,roughness:.81});
+  const peak41=ridge+.60;
+  const midpoint41=[xc,peak41,zc];
+  const sections41=[
+   {a:[xl,low,zb],m:[xc,peak41,zb],b:[xr,low,zb],out:[0,0,1],pinnacles:[0,.24,.50,.74,1]},
+   {a:[xl,low,zt],m:[xl,peak41,zc],b:[xl,low,zb],out:[-1,0,0],pinnacles:[0,.26,.50,.77,1]},
+   {a:[xr,low,zt],m:[xc,peak41,zt],b:[xl,low,zt],out:[0,0,-1],pinnacles:[]},
+   {a:[xr,low,zb],m:[xr,peak41,zc],b:[xr,low,zt],out:[1,0,0],pinnacles:[]}
+  ];
+  const vec41=p=>new T.Vector3(...p);
+  const mesh41=(label,pts,mat)=>{
+   const g=new T.BufferGeometry(),uv=[];
+   for(const [x,y,z] of pts)uv.push(mat===slate41?x/1.72:(Math.abs(pts[1][0]-pts[0][0])>.01?x:z)/1.72,mat===slate41?-z/1.72:y/1.72);
+   g.setAttribute('position',new T.Float32BufferAttribute(pts.flat(),3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+   const m=new T.Mesh(g,mat);m.name=label;m.castShadow=true;m.receiveShadow=true;crown41.add(m);
+  };
+  const beam41=(a,b,w,depth,mat)=>{
+   const d=b.clone().sub(a);
+   const m=new T.Mesh(new T.BoxGeometry(w,d.length(),depth),mat);
+   m.position.copy(a).lerp(b,.5);
+   m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
+   m.castShadow=true;m.receiveShadow=true;crown41.add(m);
+  };
+  const used41=[];
+  for(const {a,m,b,out,pinnacles} of sections41){
+   mesh41('Geneigter Giebel', [a,b,m],gable41);
+   // One watertight roof: eight triangles from the gables to the crossing
+   // centre. No full-size intersecting planes behind the roof valleys.
+   mesh41('Kreuzdach · Dachfelder',[a,m,midpoint41,m,b,midpoint41],slate41);
+   if(!pinnacles.length)continue;
+   const outward=vec41(out),A=vec41(a),M=vec41(m),B=vec41(b);
+   for(const [s,t] of [[A,M],[M,B]])beam41(s.clone().addScaledVector(outward,.055),t.clone().addScaledVector(outward,.055),.105,.25,coping41);
+   for(const t of pinnacles){
+    const p=t<=.5?A.clone().lerp(M,t*2):M.clone().lerp(B,(t-.5)*2);
+    if(used41.some(q=>q.distanceTo(p)<.12))continue;
+    used41.push(p.clone());
+    p.addScaledVector(outward,.10);
+    const top=t===.5?.57:t===0||t===1?.36:.29;
+    const h=t===.5?1.67:t===0||t===1?.88:1.04;
+    const stone=new T.Mesh(new T.BoxGeometry(.185,h,.183),gable41);
+    stone.position.set(p.x,p.y+top-h*.5,p.z);stone.castShadow=true;stone.receiveShadow=true;crown41.add(stone);
+    const cap=new T.Mesh(new T.BoxGeometry(.224,.10,.219),cap41);
+    cap.position.set(p.x,p.y+top+.023,p.z);cap.castShadow=true;crown41.add(cap);
+   }
+  }
   // Kauk0r's 2008 south view: annex with a chamfer, dark hipped tile roof,
   // paired doors under a transom and two groups of three narrow windows.
   // Plan uses the original LGL wall vertices; fine dimensions are reconstructed.
@@ -544,7 +680,7 @@ async function run(renderer){
   curb.userData.meters=1.8;
   function groundPoly(points,start,mat){
    const meters=mat.userData.meters||1;
-   streetGroup.add(new T.Mesh(terrainCover(points,start,(x,z)=>[x/meters,-z/meters]),mat));
+   const surface=new T.Mesh(terrainCover(points,start,(x,z)=>[x/meters,-z/meters]),mat);streetGroup.add(surface);return surface;
   }
   function edgeWall(line,baseHeight,cap,material){
    const pos=[],uv=[];const m=material.userData.meters||1;let u=0;
@@ -567,7 +703,7 @@ async function run(renderer){
   const northWest=[[83.3,-50.6],[85,-56.1],[86.6,-62.2],[88.3,-68.5],[89.7,-74.7],[91.7,-83.3],[93.4,-89.3],[96.9,-99.7]];
   const eastRoad=[[90.3,-43.1],[92.5,-50.2],[94.2,-56.1],[95.7,-61.7],[97.5,-68.1],[99.1,-74.2],[101.1,-82.3],[102.8,-88.5],[106.4,-98.6]];
   const roadBoundary=[...westRoad,...northWest.slice(1),...eastRoad.slice().reverse(),[87.2,-33.5],[81.1,-33.5],[81.4,-38.9],[78.9,-40.3],[71,-40.85],[60,-40.8],[43,-40.5],[28,-40.7]];
-  groundPoly(roadBoundary,.12,asphalt3);
+  groundPoly(roadBoundary,.12,asphalt3).name='Hauptstraße · Fahrbahn am Kirchhof';
   const pavement=(p,q,offset,mat)=>groundPoly([...p,...q.slice().reverse()],offset,mat);
   const curbRise=.205;
   const westStart33=[westRoad[0],[32,-46]],westStartInner33=[frontEdge[0],[32,-47.5]];
@@ -604,10 +740,32 @@ async function run(renderer){
    const mesh=new T.Mesh(geo,mat);mesh.name=name;mesh.receiveShadow=true;grade32.add(mesh);return mesh;
   }
   const gutterBase32=.132,walkBase32=.183;
-  patch32('Kirchhof · Steinrinne Hauptstraße',[...sidewalkRoad,...gutterInner32.slice().reverse()],gutterBase32,graniteGutter32);
-  patch32('Kirchhof · äußerer Gehweg',[...gutterInner32,...sidewalkBack.slice().reverse()],walkBase32,walkStone);
-  edgeWall(sidewalkRoad,.12,gutterBase32,curb);
-  edgeWall(gutterInner32,gutterBase32,walkBase32,curb);
+  // DOP20 shows a continuous carriage entry along the north side.
+  // Fade the walking strip down through the opening, reusing actual terrain
+  // triangles on both sides. The precise curb profile is not surveyed.
+  const northEntryEdge32=[[89.64,-88.46],[91.3,-88.06],[91.1,-89.7],[92.39,-93.41],[93.60,-96.89]];
+  const ramp41=z=>T.MathUtils.smoothstep(-z,89.35,91.25)*(1-T.MathUtils.smoothstep(-z,96.9,99.05));
+  const laneAt41=(x,z)=>h(x,z)+.12;
+  const walkAt41=(x,z)=>h(x,z)+T.MathUtils.lerp(walkBase32,.136,ramp41(z));
+  const gutterAt41=(x,z)=>h(x,z)+T.MathUtils.lerp(gutterBase32,.127,ramp41(z));
+  patch32('Kirchhof · Steinrinne Hauptstraße',[...sidewalkRoad,...gutterInner32.slice().reverse()],gutterBase32,graniteGutter32,gutterAt41);
+  patch32('Kirchhof · äußerer Gehweg',[...gutterInner32,...sidewalkBack.slice().reverse()],walkBase32,walkStone,walkAt41);
+  function curbSection41(line,lo,hi){
+   const ps=[],uv=[];
+   for(let j=1;j<line.length;j++){
+    const [xa,za]=line[j-1],[xb,zb]=line[j],l=Math.hypot(xb-xa,zb-za),n=Math.ceil(l/.16);
+    for(let i=0;i<n;i++)for(const [q,up] of [[i,0],[i+1,0],[i,1],[i+1,0],[i+1,1],[i,1]]){
+     const x=T.MathUtils.lerp(xa,xb,q/n),z=T.MathUtils.lerp(za,zb,q/n),y=(up?hi:lo)(x,z);
+     ps.push(x,y,z);uv.push(q*l/n,y-h(x,z));
+    }
+   }
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(ps,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   geo.computeVertexNormals();
+   const mesh=new T.Mesh(geo,curb);mesh.name='Kirchhof · an der Zufahrt abgesenkter Bord';mesh.receiveShadow=true;streetGroup.add(mesh);
+  }
+  curbSection41(sidewalkRoad,laneAt41,gutterAt41);
+  curbSection41(gutterInner32,gutterAt41,walkAt41);
   // Schulstraße Street View, May 2022: flush joint to street, pale block
   // paving on the left and asphalt to the church door on the right.
   const west33=new T.Group();west33.name='St. Blasius · Westplatz';streetGroup.add(west33);
@@ -615,15 +773,34 @@ async function run(renderer){
   const walks33=[[47.74,-67.75],[49.48,-68.11],[51.37,-68.24],[53.65,-67.55]];
   const paving33=[[32,-46],[36,-46.1],...split33,[46.17,-69.93],[39.59,-70.17],[35.21,-69.37],
     [33.21,-66.43],[33.05,-61.16],[32.51,-54.4]];
+  // DOP20 hardstanding runs all the way across the porch front, the 2008
+  // south photo shows the same continuous approach. Use one edge for both
+  // triangulated meshes, instead of laying a new polygon over the lawn.
+  const portalEdge41=[[53.66,-64.15],[55.21,-64.25],[57.37,-64.44],
+    [57.74,-63.38],[57.21,-61.94],[55.67,-61.28],[54.12,-61.01]];
   const asphalt33=[...split33,[...walks33[1]],[...walks33[2]],[...walks33[3]],
-    [53.25,-64.20],[52.19,-60.03],[52.79,-54.43],[54.75,-50.35],[55,-46.35],[49,-46.15]];
+    ...portalEdge41,[52.19,-60.03],[52.79,-54.43],[54.75,-50.35],[55,-46.35],[49,-46.15]];
   const yardY33=(x,z)=>h(x,z)+.12+.085*T.MathUtils.smoothstep(-z,46.42,52.8);
+  // At the doorway ease the final fraction of the existing grade to the
+  // modeled stone threshold; away from the door the DGM grade is unchanged.
+  const portalY41=(x,z)=>T.MathUtils.lerp(yardY33(x,z),14.72,
+    1-T.MathUtils.smoothstep(Math.hypot((x-54.76)*.92,z+64.12),.29,1.10));
   const pale33=streetMaterial('concrete_pavers',1.68,.73,0xdecdaf);
   const warmAsh33=streetMaterial('asphalt_04',3.3,.59,0xcdc0ae);
   const verges33=streetMaterial('rock_wall_02',1.53,.61,0xafab9f);
   patch32('Westplatz · helles Betonpflaster',paving33,.12,pale33,yardY33);
-  patch32('Westplatz · asphaltierter Kirchzugang',asphalt33,.12,warmAsh33,yardY33);
-  const boundary33=[[55,-46.35],[54.75,-50.35],[52.79,-54.43],[52.19,-60.03],[53.25,-64.20],[53.65,-67.55]];
+  patch32('Westplatz · asphaltierter Kirchzugang',asphalt33,.12,warmAsh33,portalY41);
+  const boundary33=[[55,-46.35],[54.75,-50.35],[52.79,-54.43],[52.19,-60.03],
+    ...portalEdge41.slice().reverse(),[53.65,-67.55]];
+  function vergeY41(x,z){
+   let distance=Infinity;
+   for(let i=1;i<boundary33.length;i++){
+    const [a,b]=boundary33[i-1],[u,v]=boundary33[i],dx=u-a,dz=v-b;
+    const t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1);
+    distance=Math.min(distance,Math.hypot(x-a-dx*t,z-b-dz*t));
+   }
+   return portalY41(x,z)+.16*T.MathUtils.smoothstep(distance,0,3.8);
+  }
   const bulb33=[[34.1,-54.33],[36.2,-54.23],[39.30,-54.54],[40.72,-55.53],[40.31,-58.72],
     [38.53,-60.23],[35.90,-60.11],[34.30,-58.88]];
   const island33=[[41.00,-65.94],[42.15,-65.14],[44.12,-64.99],[45.61,-65.42],[46.03,-66.11],
@@ -631,19 +808,45 @@ async function run(renderer){
   const soil33=streetMaterial('grass_path_2',1.35,.63,0x84806b);
   const rightSoil33=streetMaterial('grass_path_2',2.24,.52,0xa0a175);
   patch32('Westplatz · Randstreifen der Kirchenwiese',
-    [...boundary33,[54.4,-66.9],[56.82,-66.51],[56.90,-62.12],[56.25,-58.2],[57.18,-54.22],[58.11,-51.11],[58.09,-46.35]],
-    .12,rightSoil33,(x,z)=>yardY33(x,z)+.16*T.MathUtils.smoothstep(x,53,57.8));
+    [...boundary33,[54.4,-66.9],[56.82,-66.51],[58.67,-65.20],[58.66,-62.50],
+     [56.25,-58.2],[57.18,-54.22],[58.11,-51.11],[58.09,-46.35]],
+    .12,rightSoil33,vergeY41);
   for(const [j,poly] of [bulb33,island33].entries()){
    const lift=j===0?.178:.105;
    patch32(j===0?'Westplatz · Pflanzbeet am Nachbarhaus':'Westplatz · kleine Pflanzinsel',poly,.12,soil33,(x,z)=>yardY33(x,z)+lift);
-   for(let i=0;i<poly.length;i++){
-    const [xa,za]=poly[i],[xb,zb]=poly[(i+1)%poly.length],l=Math.hypot(xb-xa,zb-za),nx=(zb-za)/l,nz=-(xb-xa)/l,n=Math.ceil(l/.45);
+   // Continuous stone coping around the photographed beds; miter corners
+   // of the existing outline instead of leaving open joints between boxes.
+   const vertices=poly.map(([x,z])=>new T.Vector2(x,z));
+   const ccw=!T.ShapeUtils.isClockWise(vertices);
+   const outer=vertices.map((p,i)=>{
+    const a=vertices[(i+vertices.length-1)%vertices.length],b=vertices[(i+1)%vertices.length];
+    const d=p.clone().sub(a).normalize(),e=b.clone().sub(p).normalize();
+    const m=new T.Vector2(d.y+e.y,-d.x-e.x).multiplyScalar((ccw?1:-1)*.095/Math.max(.45,1+d.dot(e)));
+    return p.clone().add(m);
+   });
+   const pos=[],uv=[];
+   for(let i=0;i<vertices.length;i++){
+    const a=vertices[i],b=vertices[(i+1)%vertices.length],c=outer[i],d=outer[(i+1)%vertices.length];
+    const l=a.distanceTo(b),n=Math.ceil(l/.12);
     for(let k=0;k<n;k++){
-     const t=(k+.5)/n,x=T.MathUtils.lerp(xa,xb,t),z=T.MathUtils.lerp(za,zb,t);
-     const block=piece(west33,new T.BoxGeometry(l/n-.008,lift+.10,.109),verges33,x+nx*.036,yardY33(x,z)+(lift-.09)*.5,z+nz*.036);
-     block.rotation.y=-Math.atan2(zb-za,xb-xa);block.castShadow=true;block.receiveShadow=true;
+     const points=[];
+     for(const q of [k/n,(k+1)/n]){
+      const ins=a.clone().lerp(b,q),out=c.clone().lerp(d,q);
+      points.push([ins.x,yardY33(ins.x,ins.y)+lift+.012,ins.y,q*l,0],
+       [out.x,yardY33(out.x,out.y)+lift+.012,out.y,q*l,.095],
+       [out.x,yardY33(out.x,out.y)-.035,out.y,q*l,.14+lift]);
+     }
+     for(const idx of [0,1,3,1,4,3,1,2,4,2,5,4]){
+      const [x,y,z,u,v]=points[idx];pos.push(x,y,z);uv.push(u/1.53,v/1.53);
+     }
     }
    }
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+   const coping=new T.Mesh(geo,verges33);coping.name='Westplatz · geschlossener Beetrand '+(j+1);
+   coping.castShadow=true;coping.receiveShadow=true;west33.add(coping);
+
   }
   // Light edge line on the street. Every piece fits the measured grade.
   const line33=[[32,-46],[36,-46.1],[43,-46.1],[49,-46.15],[55,-46.35]];
@@ -685,7 +888,7 @@ async function run(renderer){
   // ending in a pointed gravel island. The exact landing height is shared below.
   const churchWalkNorth32=[[53.80,-71.14],[56.91,-69.28],[65.1,-69.83],[72.31,-70.36],[75.97,-70.15],[77.83,-69.84]];
   const churchWalkSouth32=[[54.15,-67.23],[59.55,-66.70],[65.67,-67.03],[72.49,-67.78],[76.29,-68.77],[77.24,-68.93]];
-  const northEntryEdge32=[[89.64,-88.46],[91.3,-88.06],[91.1,-89.7],[92.39,-93.41],[93.60,-96.89]];
+
   const parishEdge=[[79.85,-51.7,.54],[80.6,-55.95,.58],[82.05,-61.7,.61],[83.45,-66.95,.71],[84.51,-70.67,.62]];
   const northEdge=[[86.0,-76.25,.33],[87.2,-80.6,.38],[88.3,-84.95,.39],[89.22,-88.35,.27]];
   const wallBody=streetMaterial('rock_wall_02',2.45,.64,0xaaa18c);
@@ -913,7 +1116,11 @@ async function run(renderer){
   patch32('Kirchhof · nördliche Zufahrt',
     [...northEntryEdge32,[91.4,-97.55],[85.4,-97.74],[79.71,-97.06],[72.88,-96.01],[67.15,-95.31],[62.52,-93.53],
       [65.6,-90.83],[68.93,-90.76],[73.65,-90.73],[76.36,-90.59],[79.9,-90.45],[83.38,-90.14],[87.48,-89.35]],curbRise,asphalt3,
-      (x,z)=>h(x,z)+T.MathUtils.lerp(curbRise,walkBase32,T.MathUtils.smoothstep(x,89.9,93.6)));
+      (x,z)=>T.MathUtils.lerp(h(x,z)+curbRise,walkAt41(x,z),T.MathUtils.smoothstep(x,89.9,93.6)));
+  // Seal the small in-between wedge at the west edge of the footway.
+  const infill41=[[91.1,-89.7],[92.39,-93.41],[93.60,-96.89],[93.78,-96.89],[92.61,-93.37],[91.23,-89.69]];
+  patch32('Kirchhof · bündige Fuge zur nördlichen Zufahrt',infill41,.146,walkStone,
+     (x,z)=>walkAt41(x,z)-.002);
   patch32('Kirchhof · nördlicher Grünsaum',
     [[78.70,-98.23],[85.52,-98.92],[89.27,-99.58],[92.9,-98.15],[93.60,-96.89],[91.4,-97.55],[85.4,-97.74],[79.71,-97.06]],.193,courtGrass24.clone());
   // Small scattered stone edging visible at the path and garden embankment.
@@ -1653,7 +1860,7 @@ async function run(renderer){
   // Lower plantings are illustrative, following the overall placement in the 2008 picture.
   const greenery=new T.Group();greenery.name='Kirchhof · individuelle Vegetation';streetGroup.add(greenery);
   const patches=[[43.8,-77.3,9.4,3.8,0x537031,211,5200],[62.8,-85.1,6.6,2.4,0x55713f,627,3900],
-   [35.55,-56.21,1.98,.61,0x8b7b3b,3300,1860],[37.18,-55.54,1.67,.61,0x958644,3301,1450],[39.05,-56.63,1.83,.63,0x9a8b41,3302,1580],[39.02,-59.13,.77,.85,0x657040,3303,1230],[43.78,-66.28,.72,1.08,0x556a35,3304,1030],[44.98,-66.55,.62,.65,0x6a7645,3305,720],[44.3,-63.9,3.2,2.25,0x4c652e,301,2300],[51.8,-61.8,1.30,.72,0x485c34,76,730],
+   [35.55,-56.21,1.98,.61,0x8b7b3b,3300,1860],[37.18,-55.54,1.67,.61,0x958644,3301,1450],[39.05,-56.63,1.83,.63,0x9a8b41,3302,1580],[39.02,-59.13,.77,.85,0x657040,3303,1230],[43.78,-66.28,.72,1.08,0x556a35,3304,1030],[44.98,-66.55,.62,.65,0x6a7645,3305,720],[44.3,-63.9,3.2,2.25,0x4c652e,301,2300],
    [77.0,-65.50,1.19,.88,0x5c7949,900,930],[78.45,-66.9,1.35,1.14,0x536d40,838,930],[78.55,-69.02,.92,.72,0x587048,946,790],[82.25,-76.30,.55,.49,0x5d7140,805,640],
    [58.0,-64.7,1.42,.84,0x51673e,171,800],[69.8,-65.1,2.24,1.14,0x6a4940,381,1280],
    [76.8,-64.8,1.52,1.1,0x576a36,733,970],[78.3,-62.2,1.26,.78,0x626e39,183,850],

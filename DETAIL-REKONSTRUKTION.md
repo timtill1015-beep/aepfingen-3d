@@ -147,3 +147,9 @@ Die Karte und das Straßenmodell sind zwei Genauigkeitsstufen. LoD2 und DGM besc
 - Entfernt die überlappende LoD2-Turmhülle im Bereich mit eigenem Turm. Die sichtbare Form des Stufengiebels bleibt; die Öffnungen/Uhren sitzen an der eigentlichen Turmwand. Der Anschluss des Kirchenschiffs bleibt geschlossen.
 - Rekonstruiert den kleinen Eingangs-Vorbau anhand der Südansicht von Kauk0r (2008): abgewalmtes Dach und Rinne, zurückgesetztes Doppeltor mit Oberlicht, beidseitige schmale Fenster mit Laibung. Der fehlende Wandstreifen hinter dem neuen Dach ist geschlossen. Feinmaße sind Annäherungen.
 - Neuer Sprungpunkt **Kircheneingang**. Geometrieprüfungen prüfen Turmdoppelung, Öffnungen und den Anschluss des Vorbaus.
+
+### 0.41 · St. Blasius und Kirchhof
+
+- Turmkrone neu nach der Südwestansicht von Kauk0r aus 2008: geneigte Giebel statt grober Stufen, räumliche Steinaufsätze, ein geschlossenes Kreuzdach. Vier Öffnungen für die paarigen Schallfenster, Quadratuhren mit goldenen Marken und südlicher Blendbogenfries. Die sichtbaren Formen sind nach Vorlage modelliert; genaue Abmessungen, verdeckte Seiten und Firsthöhe bleiben Annäherungen.
+- Hof: gemeinsame Höhen an Asphalt, Pflaster und Wiesenrand, geschlossene Beeteinfassungen, durchgehender Gehweg bis zur Türschwelle, abgestufter Bord an der Nordzufahrt ohne neue Geländelöcher. Kein Umbau der bestehenden Treppenstufen oder Baumstandorte.
+- Prüfungen: 318 Dreierproben an Westplatz/Wiesenrand, 390 Querschnittspunkte an der Nordzufahrt und 171 Proben vor dem Portal zusätzlich zu den bestehenden Streckentests. Die Abweichung ist die Modellnaht und kein Abgleich mit vor Ort gemessenen Zentimeterkoordinaten.

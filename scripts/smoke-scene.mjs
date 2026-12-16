@@ -304,3 +304,68 @@ assert(infill40&&infill40.point.z>=-68&&infill40.point.z<=-67.45,'no gap between
 els.get('churchPortalView').onclick();
 frame(performance.now());
 assert(Math.abs(lastRender.camera.position.x-45.4)<.01&&els.get('flight').hidden===false);
+const {checkWestplatz}=await import('./check-westplatz.mjs');
+checkWestplatz(lib,lastRender.scene);
+const northLane41=lastRender.scene.getObjectByName('Hauptstraße · Fahrbahn am Kirchhof');
+const northWalk41=lastRender.scene.getObjectByName('Kirchhof · äußerer Gehweg');
+const northDrain41=lastRender.scene.getObjectByName('Kirchhof · Steinrinne Hauptstraße');
+const northDrive41=lastRender.scene.getObjectByName('Kirchhof · nördliche Zufahrt');
+const northSeam41=lastRender.scene.getObjectByName('Kirchhof · bündige Fuge zur nördlichen Zufahrt');
+const northMeshes41=[northLane41,northWalk41,northDrain41,northDrive41,northSeam41];
+assert(northMeshes41.every(Boolean));
+let rampSamples41=0;
+for(const z of [-92,-93,-94,-95,-96]){
+ let prev=null;
+ for(let i=0;i<78;i++){
+  const x=89.1+i*.083;
+  const y=trace34(x,z,northMeshes41);
+  assert(Number.isFinite(y),`Zufahrtslücke bei ${x.toFixed(2)},${z}`);
+  if(prev!==null)assert(Math.abs(y-prev)<.11,`Sprung in der Zufahrt bei ${x.toFixed(2)},${z}`);
+  prev=y;rampSamples41++;
+ }
+}
+console.log('Kirchhofzufahrt:',rampSamples41,'Querschnittspunkte geprüft.');
+const crown41=lastRender.scene.getObjectByName('St. Blasius · Turmkrone');
+assert(crown41);
+const roof41=crown41.children.filter(x=>x.name==='Kreuzdach · Dachfelder');
+assert.equal(roof41.length,4);
+const box41=new lib.Box3().setFromObject(crown41);
+assert(box41.max.y>40&&box41.max.y<41);
+assert.equal(roof41.reduce((a,b)=>a+b.geometry.attributes.position.count,0),24);
+const portalAsphalt41=lastRender.scene.getObjectByName('Westplatz · asphaltierter Kirchzugang');
+const portalGrass41=lastRender.scene.getObjectByName('Westplatz · Randstreifen der Kirchenwiese');
+const portalSill41=lastRender.scene.getObjectByName('Vorbau · Schwelle am Doppeltor');
+assert(portalAsphalt41&&portalGrass41&&portalSill41);
+lastRender.scene.updateMatrixWorld(true);
+const portalPath41=[[50.3,-59.6],[52.1,-60.65],[53.65,-61.1],[54.62,-61.85],[54.77,-62.91],[54.80,-63.98]];
+let portalPins41=0;
+for(const d of [-.50,0,.50]){
+ let prev=null;
+ for(let i=1;i<portalPath41.length;i++){
+  const [a,b]=portalPath41[i-1],[u,v]=portalPath41[i],n=Math.ceil(Math.hypot(u-a,v-b)/.14);
+  for(let k=0;k<=n;k++){
+   const x=a+(u-a)*k/n+d,z=b+(v-b)*k/n,asphalt=trace34(x,z,[portalAsphalt41]),
+    turf=trace34(x,z,[portalGrass41]),sill=trace34(x,z,[portalSill41]);
+   const y=Number.isFinite(sill)?Math.max(sill,asphalt):asphalt;
+   assert(Number.isFinite(asphalt),'approach has an asphalt gap');
+   assert(!Number.isFinite(turf)||turf<y-.002,'grass overlaps the paved door approach');
+   assert(prev===null||Math.abs(y-prev)<.04,'threshold approach jumps');
+   prev=y;portalPins41++;
+  }
+ }
+}
+const thresholdPoint41=portalSill41.getWorldPosition(new lib.Vector3());
+const pavementHeight41=trace34(thresholdPoint41.x,thresholdPoint41.z,[portalAsphalt41]);
+const thresholdHeight41=trace34(thresholdPoint41.x,thresholdPoint41.z,[portalSill41]);
+assert(Math.abs(thresholdHeight41-pavementHeight41)<.015,'threshold is not attached to paving');
+console.log('PASS portal: '+portalPins41+' approach probes, threshold mismatch '+((thresholdHeight41-pavementHeight41)*1000).toFixed(1)+' mm.');
+const clock41=lastRender.scene.getObjectByName('St. Blasius · quadratisches Zifferblatt Süd');
+assert(clock41&&Math.abs(clock41.position.y-36.69)<.00001);
+const s41=lastRender.scene.getObjectByName('Turmwand · Süd – paarige Schallöffnungen');
+s41.updateWorldMatrix(true,true);
+const t41=s41.getObjectByName('Turmputz mit Öffnungen');
+for(const [x,y,seen] of [[-.40,34.10,false],[.4,34.10,false],[0,34.10,true],[1.56,33.80,true],[.10,27.28,false]]){
+ const q=s41.localToWorld(new lib.Vector3(x,y,1)),v=s41.localToWorld(new lib.Vector3(x,y,0)).sub(q).normalize();
+ assert.equal(new lib.Raycaster(q,v).intersectObject(t41,false).length>0,seen,`tower opening at ${x} ${y}`);
+}
+console.log('PASS: clock height, two paired bell apertures with stone pier and visible slit.');

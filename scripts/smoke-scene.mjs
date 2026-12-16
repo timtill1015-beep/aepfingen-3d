@@ -219,3 +219,16 @@ console.log('PASS: echte Three.js-Geometrie aufgebaut; Street-View-Sprungpunkt, 
 
 const {checkRoutes}=await import('./check-routes.mjs');
 checkRoutes(lib,lastRender.scene);
+const checks38=[
+ ['Bachstraße · weißes Haus · Straßenseite',84,94,29,32],
+ ['Bachstraße · Zinkfallrohr',96,98,35,38],
+ ['Bachstraße · heller Saum an der Grünzunge',74,86,26,30],
+ ['Hof · schmale Wiesenkante',62,77,-18,-16],
+];
+for(const [name,x0,x1,z0,z1] of checks38){
+ const obj=lastRender.scene.getObjectByName(name);assert(obj,name);
+ obj.updateWorldMatrix(true,true);const b=new lib.Box3().setFromObject(obj);
+ assert(!b.isEmpty()&&b.min.x>=x0&&b.max.x<=x1&&b.min.z>=z0&&b.max.z<=z1,name+' außerhalb des erwarteten Bereichs');
+}
+assert.equal(lastRender.scene.getObjectByName('Scheune · 26 Rinnenhalter').count,26);
+console.log('0.38: Fassaden- und Raumgrenzen, Rinnenhalter und Materialkanten geprüft.');

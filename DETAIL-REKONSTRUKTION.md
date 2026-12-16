@@ -123,3 +123,13 @@ Die Karte und das Straßenmodell sind zwei Genauigkeitsstufen. LoD2 und DGM besc
 - Der durchgehende Querschnitt fand am oberen Treppenabgang einen Sprung von rund 28 cm sowie einen fehlenden Wegstreifen am Kurvenanschluss. Das Kopfstück verlängert, die oberen Wangen zum Weg hin abgesenkt und den Bogen zum Kirchweg verbreitert. Aufgang, Podest und Weg bleiben einzelne 3D-Flächen; keine Änderungen an den geodätischen Höhen oder der Kirche.
 - `node scripts/smoke-scene.mjs`: in etwa 12-cm-Abständen auf Mitte und beiden Seiten. 438 Punkte Kirchhof, 270 Hofzufahrt, 900 Bachstraße, drei Baumbeete. Kontrollfehler (fehlender Anschluss, fehlender Hofasphalt, Zaun auf Fahrbahn, Baum außerhalb des Beets) lösen den Test aus und werden sofort zurückgesetzt. Geometrieprüfung, keine Vermessung oder Barrierefreiheitszusage.
 - Der feine Untergrund stammt aus LGL DGM1. DGM025 ist als zusätzlicher Höhenabgleich verfügbar, wurde für 0.37 aber noch nicht angewandt; Trittstufen und Mauer sind weiterhin separat rekonstruiert.
+
+### 0.38 · Kirchhof, Bachstraße und Hauptstraße
+
+- Kirchhof: Geländeflanken folgen der echten Dreieckskante am Podest und Weg; die überflüssige Wand an der gemeinsamen Anschlusskante entfällt. Bestandshöhen beibehalten.
+- Drei Nahbäume mit unterschiedlichen Kronen und einzelnen räumlich geknickten Blättern. Baumbeete und Standorte unverändert. Arten und Kronenformen sind Rekonstruktion.
+- Gegenüber vom Backsteingiebel: helle Putzflächen, Zinkrinne und gebogenes Fallrohr nach August-2023-Ansicht. Verdeckt liegende Öffnungen nicht ergänzt.
+- Bachstraße und Hofzufahrt: schmale modellierte Materialkanten nach Luftbild; Steinabmessungen geschätzt. Die amtlichen Dachkörper und Fahrbahnhöhen bleiben bestehen.
+- Hofscheune: offene Dachrinne, Endkappen und einzelne Halter; Profil rekonstruiert, keine Vermessung.
+- Touch: laufende Flugsteuerung behält den richtigen Finger, bis dieser loslässt. Synthetischer Mehrfingertest: `node scripts/check-mobile.mjs viewer.js`.
+- Veröffentlichung: `node scripts/check-release.mjs .` prüft die statischen Referenzen; mit `--url` auch die ausgelieferten Dateien.

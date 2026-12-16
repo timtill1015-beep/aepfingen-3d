@@ -248,6 +248,12 @@ async function run(renderer){
  // coarse/DGM1 triangles as the street-detail overlays. Bridges are separate.
  const roadLift35=.035;
  let breiteRims67=null;
+ const breiteWestPavement82=[
+  [-101.091,-179.455],[-104.51,-181.43],[-106.91,-183.945],[-108.79,-186.186],[-109.36,-188.455],[-108.68,-190.714],[-106.041,-193.415],[-103.02,-196.042],
+  [-95.05,-203.133],[-99.052,-207.602],[-111.842,-196.09],[-118.16,-191.053],[-121.11,-190.479],[-122.323,-190.641],[-124.394,-189.392],[-125.40,-186.45],
+  [-132.95,-179.63],[-129.48,-174.73],[-125.08,-178.083],[-121.461,-180.634],[-119.582,-181.204],[-117.707,-181.574],[-115.13,-180.461],[-111.34,-177.753],[-107.62,-175.874],[-101.673,-174.73]
+ ];
+
  const joinedBridgeNames43=new Set(['Bachstraße','Hintere Straße']);
  const roadEnds43=new Map(),modeledBridges43=new Set();
  const endKey43=([x,z])=>x.toFixed(5)+','+z.toFixed(5);
@@ -263,6 +269,11 @@ async function run(renderer){
   // The two OSM records are one physical road. Process them as one
   // centerline so the turn at the intermediate node gets one shared miter.
   const ordered=[roads[77],...items.filter(item=>item!==roads[77]&&item!==roads[222])];
+  const boundsWest82=poly=>[Math.min(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[0])),Math.min(...poly.map(p=>p[1])),Math.max(...poly.map(p=>p[1]))];
+  const hitWest82=(a,b)=>a[1]>b[0]&&a[0]<b[1]&&a[3]>b[2]&&a[2]<b[3];
+  const trisWest82=T.ShapeUtils.triangulateShape(breiteWestPavement82.map(v=>new T.Vector2(...v)),[]).map(t=>t.map(i=>breiteWestPavement82[i]));
+  const boxWest82=boundsWest82(breiteWestPavement82),partsWest82=trisWest82.map(t=>[boundsWest82(t),t]);
+
   // Clip a junction arm against the paved mainline before draping. The
   // rejected half-space pieces partition the visible area without overdraw.
   function outside67(subject,convex){
@@ -327,6 +338,11 @@ async function run(renderer){
      const box=bounds([a,b,c,d]),touches=q=>{const x=bounds(q);return x[1]>box[0]&&x[0]<box[1]&&x[3]>box[2]&&x[2]<box[3];};
      for(const q of breiteQuads67.filter(touches))footprint64=footprint64.flatMap(subject=>outside67(subject,q));
     }
+    const currentBounds82=boundsWest82([a,b,c,d]);
+    if(hitWest82(currentBounds82,boxWest82)){
+     for(const [wb,part] of partsWest82)if(hitWest82(currentBounds82,wb))
+      footprint64=footprint64.flatMap(subject=>outside67(subject,part));
+    }
     for(const tri of footprint64){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
      if(textured64){for(const v of p)local64.push(v);}
@@ -334,6 +350,11 @@ async function run(renderer){
      g.dispose();
     }
    }
+  }
+  for(const tri of trisWest82){
+   const g=terrainCover(tri,roadLift35,()=>[0,0]);
+   for(const v of g.attributes.position.array)local64.push(v);
+   g.dispose();
   }
   const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96});
   function add({pos,rgb},name,group){
@@ -2813,6 +2834,147 @@ function breiteBalcony72({T,scene,city,h,terrainCover,streetMaterial,rims}){
   }
   m.name=name;m.computeBoundingSphere();m.receiveShadow=true;root.add(m);
  }
+}
+
+function breiteWest82({T,scene,h,terrainCover,streetMaterial,west}){
+ const root=new T.Group();root.name='Breite Straße · westliche Einmündung zur Ulmer Straße';scene.add(root);
+ const V=(x,y,z)=>new T.Vector3(x,y,z),std=(c,roughness=.81,metalness=0)=>new T.MeshStandardMaterial({color:c,roughness,metalness,side:T.DoubleSide});
+ const concrete=streetMaterial('plastered_wall',1.44,.43,0xc0bbae),warm=streetMaterial('plastered_wall',1.50,.48,0xe5ddd0),
+ rock=streetMaterial('rock_wall_02',.83,.56,0xa9a89a),asphalt=streetMaterial('asphalt_02',2.50,.54,0x93928d),grass=streetMaterial('grass_path_2',2.94,.39,0x9ba568);
+ const redMetal=std(0x9b2623,.63,.1),whiteMetal=std(0xece7d7,.54,.07),zinc=std(0xa6a6a0,.63,.39),gray=std(0x858781,.53,.40),shade=std(0x51554f),tile=std(0xa76852),blue=std(0x2d6898,.56,.14);
+ const roadPaint=std(0xdfded1,.91);
+ const dirt=streetMaterial('gravel_58',.98,.49,0xaba194);
+ function rod(name,m,a,b,r1,r2=r1,s=10){const d=b.clone().sub(a),o=new T.Mesh(new T.CylinderGeometry(r2,r1,d.length(),s),m);
+  o.name=name;o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.receiveShadow=true;root.add(o);return o;}
+ function beam(name,m,a,b,w,d){const t=b.clone().sub(a),o=new T.Mesh(new T.BoxGeometry(w,t.length(),d),m);
+  o.name=name;o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),t.normalize());o.receiveShadow=true;root.add(o);return o;}
+ function mesh(name,m,pts,uv){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flatMap(p=>p.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const o=new T.Mesh(g,m);o.name=name;o.receiveShadow=true;root.add(o);return o;
+ }
+ function ground(name,poly,m,offset){
+  const g=terrainCover(poly,offset,(x,z)=>[x*.57,-z*.57]),o=new T.Mesh(g,m);o.name=name;o.receiveShadow=true;root.add(o);return o;
+ }
+ const M=[-114.446,-189.999],N=[-121.189,-184.706],ref=[-99.8,-202.94];
+ const ux=(ref[0]-M[0])/Math.hypot(ref[0]-M[0],ref[1]-M[1]),uz=(ref[1]-M[1])/Math.hypot(ref[0]-M[0],ref[1]-M[1]),nx=-uz,nz=ux;
+ function ulmer(u,d){return [M[0]+u*ux+d*nx,M[1]+u*uz+d*nz];}
+ function dash(name,u,span,d,w){
+  const p=[ulmer(u,d-w/2),ulmer(u+span,d-w/2),ulmer(u+span,d+w/2),ulmer(u,d+w/2)];
+  return ground(name,p,roadPaint,.047);
+ }
+ // Short separated markings along the main carriageway; no fake street
+ // name or zebra crossing has been painted onto the asphalt.
+ const markings=[];
+ for(const a of [-13.9,-8.13,-2.36,3.54,9.23,14.91]){
+  dash('Ulmer Straße · kurze weiße Mittellinienmarkierung',a,2.61,-.04,.138);markings.push([a+1.30,-.04]);
+ }
+ for(const a of [-7.25,-3.19,.87,4.93]){
+  dash('Einmündung · unterbrochene Randlinie an der Breiten Straße',a,1.93,2.94,.119);markings.push([a+.96,2.94]);
+ }
+ // The hedge and curved sidewalk turn onto Ulmer on the north/east side.
+ // Both contours follow the asphalt boundary; there is no detached sidewalk.
+ const ne=west.slice(1,8);
+ const back=ne.map(([x,z],i)=>[x+(.36+.24*i),z-(1.26-.13*i)]);
+ const walkInner=ne.map(([x,z],i)=>[x+(.12+.025*i),z-(.04+.026*i)]);
+ const sidewalk=walkInner.concat(back.slice().reverse());
+ ground('Nordostseite · gebogener Asphaltgehweg',sidewalk,asphalt,.048);
+ const sw=west.slice(21,26);
+ const sb=sw.map(([x,z],i)=>[x-1.11+(i*.09),z+1.39-i*.15]);
+ const sIn=sw.map(([x,z])=>[x-.04,z+.04]);
+ ground('Südseite · fortgesetzter Geh- und Radweg',sIn.concat(sb.slice().reverse()),asphalt,.047);
+ const G1=back.concat([[-96.62,-205.72],[-91.6,-206.12],[-91.0,-182.38],[-98.86,-178.37]]);
+ ground('Nordostseite · begrünte Ecke hinter dem Gehwegbogen',G1,grass,.034);
+ const G2=[[-117.59,-180.8],[-115.21,-175.37],[-113.62,-171.91],[-104.87,-171.82],[-101.40,-173.03],[-103.7,-175.01],[-107.33,-176.09],[-112.93,-180.23]];
+ ground('Südwestseite · Rasenkeil am Straßenanschluss',G2,grass,.033);
+ function curb(name,points){
+  for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i],L=Math.hypot(a[0]-b[0],a[1]-b[1]),n=Math.ceil(L/.57);
+   const p=t=>{const x=T.MathUtils.lerp(a[0],b[0],t),z=T.MathUtils.lerp(a[1],b[1],t);return V(x,h(x,z)+.107,z);};
+   for(let j=0;j<n;j++)
+    beam(name,concrete,p((j+.023)/n),p((j+.977)/n),.118,.141);
+  }
+ }
+ curb('Nordostseite · einzeln modellierter Kurvenbord',walkInner);
+ // Small blue cycle-track roundel before the junction; sign symbol
+ // built with thin raised strokes rather than a downloaded texture.
+ const bx=-124.47,bz=-177.10,gB=h(bx,bz),orient=V(.65,0,.76).normalize(),right=V(orient.z,0,-orient.x);
+ const BP=(x,y,d)=>V(bx,gB+y,bz).addScaledVector(right,x).addScaledVector(orient,d);
+ rod('Radweg · verzinkter Pfosten',zinc,BP(0,-.045,0),BP(0,2.57,0),.026);
+ rod('Radweg · blaues Rundschild',blue,BP(0,2.48,-.012),BP(0,2.48,.023),.306,.306,36);
+ for(const x of [-.136,.129]){
+  const center=BP(x,2.406,.033),tor=new T.Mesh(new T.TorusGeometry(.081,.012,8,24),whiteMetal);
+  tor.name='Radweg · erhabener Radumriss';tor.position.copy(center);tor.quaternion.setFromUnitVectors(V(0,0,1),orient);root.add(tor);
+ }
+ const lines=[[-.135,2.407,-.023,2.553],[-.023,2.553,.056,2.405],[.056,2.405,-.135,2.407],[.056,2.405,.128,2.405],[.128,2.405,.085,2.566],[.085,2.566,.139,2.566],[-.069,2.553,.027,2.553]];
+ for(const [a,b,c,d] of lines)rod('Radweg · Fahrradrahmen am Schild',whiteMetal,BP(a,b,.037),BP(c,d,.037),.013,.013,6);
+ // White stepped wall with a warm tile cap on the far corner.
+ const wallP=[[-124.98,-192.64],[-122.87,-196.54],[-119.98,-199.28],[-115.38,-201.79],[-108.52,-206.99],[-105.82,-209.34]];
+ const caps=[1.49,1.26,.81,.56,.55];
+ for(let i=1;i<wallP.length;i++){
+  const a=wallP[i-1],b=wallP[i],H=caps[i-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/.64);
+  const p=(j,y)=>{const x=T.MathUtils.lerp(a[0],b[0],j/n),z=T.MathUtils.lerp(a[1],b[1],j/n);return V(x,h(x,z)+y,z);};
+  for(let j=0;j<n;j++){
+   beam('Gegenüber · abgestufte weiße Gartenmauer',warm,p(j,H/2),p(j+1,H/2),H,.265);
+   beam('Gegenüber · rote Abdeckung der Gartenmauer',tile,p(j,H+.025),p(j+1,H+.025),.058,.326);
+  }
+ }
+ const Sx=-103.54,Sz=-182.93,sY=h(Sx,Sz),f=V(.759,0,.651),v=V(f.z,0,-f.x);
+ const P=(u,y,d)=>V(Sx,sY+y,Sz).addScaledVector(v,u).addScaledVector(f,d);
+ rod('Vorfahrt gewähren · Metallpfosten',zinc,P(0,-.058,-.068),P(0,2.85,-.068),.041);
+ const triangle=(name,m,k,d)=>{
+  const center=2.68,L=.423*k,H=.331*k;
+  const p=[P(-L,center+H,d),P(L,center+H,d),P(0,center-2*H,d)];
+  mesh(name,m,p,[0,1,1,1,.5,0]);
+ };
+ triangle('Vorfahrt gewähren · Rückseite aus Metall',gray,1.030,-.014);
+ triangle('Vorfahrt gewähren · rotes Dreieck in Fahrtrichtung',redMetal,1,.031);
+ triangle('Vorfahrt gewähren · helle Einlage',whiteMetal,.763,.034);
+ for(const a of [-.22,.22])boxBolt(a,2.839);
+ function boxBolt(u,y){rod('Vorfahrtsschild · Befestigungsniete',gray,P(u,y,-.021),P(u,y,.041),.0138,.0138,6);}
+ // Camera frames show the taper at mid-height and the bent mast head.
+ const Lx=-101.99,Lz=-181.74,gL=h(Lx,Lz),Lp=(x,y,z)=>V(Lx+x,gL+y,Lz+z);
+ const pts=[Lp(0,0,0),Lp(.014,2.39,0),Lp(.20,3.27,-.071),Lp(.145,5.51,-.14),Lp(.083,5.82,-.019),Lp(-.09,5.97,.168),Lp(-.42,6.077,.340),Lp(-.87,6.031,.568),Lp(-1.09,6.015,.70)];
+ const c=new T.CatmullRomCurve3(pts),gs=new T.TubeGeometry(c,48,.048,9,false),ga=gs.attributes.position;
+ for(let i=0;i<ga.count;i++){
+  const rr=Math.floor(i/10)/48,q=c.getPointAt(rr),k=T.MathUtils.lerp(1.63,.66,rr);
+  ga.setXYZ(i,q.x+(ga.getX(i)-q.x)*k,q.y+(ga.getY(i)-q.y)*k,q.z+(ga.getZ(i)-q.z)*k);
+ }
+ ga.needsUpdate=true;gs.computeVertexNormals();gs.computeBoundingSphere();
+ const lamp=new T.Mesh(gs,zinc);lamp.name='Ortsrand · gebogener und verjüngter Leuchtenmast';lamp.receiveShadow=true;root.add(lamp);
+ beam('Straßenleuchte · flacher Lampenkopf',shade,Lp(-.89,6.018,.59),Lp(-1.62,5.942,1.024),.226,.114);
+ beam('Straßenleuchte · Unterseite mit heller Abdeckung',whiteMetal,Lp(-.99,5.950,.665),Lp(-1.56,5.898,.992),.147,.030);
+ const str=std(0x424845,.67,.40);
+ rod('Weitere Straßenleuchte an der Ulmer Straße',zinc,V(-117.20,h(-117.20,-201.4),-201.4),V(-117.20,h(-117.20,-201.4)+4.85,-201.4),.038);
+ beam('Weitere Straßenleuchte · Lampenkopf',str,V(-117.20,h(-117.20,-201.4)+4.85,-201.4),V(-116.92,h(-117.20,-201.4)+4.84,-201.09),.123,.067);
+ // Leaves behind the kerb use a narrow rounded crest; all trunks and
+ // vegetation sit outside the paved merge and the branch travel paths.
+ let seed=60357;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296;};
+ const fol=new T.BufferGeometry();fol.setAttribute('position',new T.Float32BufferAttribute([-.52,0,0,0,.31,.06,.54,0,0,-.52,0,0,.54,0,0,0,-.28,.052],3));fol.computeVertexNormals();
+ const hedge=[[-102.10,-181.43],[-102.19,-183.21],[-102.85,-185.43],[-103.29,-187.92],[-104.03,-190.42],[-103.37,-193.58],[-102.26,-195.85],[-100.89,-197.69]];
+ const n=6900,ins=new T.InstancedMesh(fol,std(0xffffff,.91),n),tmp=new T.Object3D();
+ const tint=[0x4f592a,0x617042,0x6e7746,0x4a692d,0x819052,0x435929].map(c=>new T.Color(c));
+ for(let i=0;i<n;i++){
+  const q=(hedge.length-1)*rand(),j=Math.min(hedge.length-2,Math.floor(q)),t=q-j,a=hedge[j],b=hedge[j+1];
+  const a0=rand()*6.283,f=2*rand()-1,b0=Math.sqrt(1-f*f)*Math.cbrt(rand());
+  const x=T.MathUtils.lerp(a[0],b[0],t)+Math.cos(a0)*b0*.62,z=T.MathUtils.lerp(a[1],b[1],t)+Math.sin(a0)*b0*.61;
+  tmp.position.set(x,h(x,z)+1.08+f*(.81+.08*Math.sin(q*2.7)),z);tmp.rotation.set(a0,f*3,b0*3);
+  const R=.10+rand()*.28;tmp.scale.set(R,R*.86,R);
+  tmp.updateMatrix();ins.setMatrixAt(i,tmp.matrix);ins.setColorAt(i,tint[(i*3+i%11)%tint.length]);
+ }
+ ins.name='Nordostseite · einzeln modellierte Blätter der geschwungenen Hecke';ins.receiveShadow=true;root.add(ins);
+ for(const [x,z,height,w] of [[-124.5,-194.5,9.3,1.91],[-121.49,-199.04,7.23,1.34],[-116.79,-204.26,8.52,1.62]]){
+  const y=h(x,z),C=(u,v,d)=>V(x+u,y+v,z+d);
+  rod('Gegenüber · Konifere mit eigenem Stamm',shade,C(0,0,0),C(0,height*.91,0),.15,.048,8);
+  const f=new T.InstancedMesh(fol,std(0xffffff,.90),1700);
+  for(let i=0;i<f.count;i++){
+   const a=rand()*6.283,t=.16+.84*rand(),spread=w*(1-t)*(.66+.34*rand());
+   tmp.position.copy(C(Math.cos(a)*spread,t*height,Math.sin(a)*spread));tmp.rotation.set(a,t*4,rand()*3);
+   const R=.23+rand()*.51;tmp.scale.set(R,R*.69,R);tmp.updateMatrix();f.setMatrixAt(i,tmp.matrix);f.setColorAt(i,tint[(i*5+i%13)%tint.length]);
+  }
+  f.name='Gegenüber · unterschiedlich hohe Konifere';f.receiveShadow=true;root.add(f);
+ }
+ root.userData.west82={markings:markings.map(([u,d])=>ulmer(u,d)),ne,west,S:[Sx,Sz],L:[Lx,Lz],nodes:[M,N]};
 }
 
 function breiteGlassGarden81({T,scene,city,h,terrainCover,streetMaterial,rims}){
@@ -8160,6 +8322,7 @@ function houseBatch60({T,scene,city,h,streetMaterial}){
  breiteBlueGarage79({T,scene,city,h,terrainCover,streetMaterial,rims:breiteRims67});
  breiteCarport80({T,scene,city,h,terrainCover,streetMaterial,rims:breiteRims67});
  breiteGlassGarden81({T,scene,city,h,terrainCover,streetMaterial,rims:breiteRims67});
+ breiteWest82({T,scene,h,terrainCover,streetMaterial,west:breiteWestPavement82});
  // Register the exact rendered replacement roof in the existing house
  // directory instead of drawing a duplicate LoD2 skin just for the index.
  for(const [id,n] of [['DEBW_001000c21q8','Scheune · braunrote Ziegel auf der amtlichen Norddachfläche'],['DEBW_001000c21qk','Altbau · dunkelbraunes geneigtes Norddach']]){
@@ -11738,6 +11901,15 @@ bachVerges45({T,scene,h,terrainCover});
   camera.position.set(x,y+1.84,z);controls.target.set(53.8,16.3,-63.9);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ const west82Camera=(detail)=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=detail?-98.99:narrow?-99.58:-101.89,z=detail?-174.36:narrow?-172.93:-172.94,y=h(x,z);
+  camera.fov=narrow?(detail?91:87):(detail?64:69);camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+(detail?2.08:2.16),z);controls.target.set(detail?-104.88:-111.90,detail?19.12:18.55,detail?-184.12:-189.45);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('breiteWest82View').onclick=()=>west82Camera(false);
+ $('breiteYield82View').onclick=()=>west82Camera(true);
  const glassGarden81Camera=(detail)=>{
   stopFlight();$('detail').textContent='';
   const narrow=innerWidth<innerHeight,x=detail?-79.30:narrow?-81.15:-80.32,z=detail?-164.95:narrow?-180.24:-179.76,y=h(x,z);

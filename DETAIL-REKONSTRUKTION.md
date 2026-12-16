@@ -376,3 +376,20 @@ und Luftbild verglichen. Maße und Materialdetails sind angenähert.
 
 Modellprüfung: 68 Punkte am Straßenübergang und 48 in der offenen
 Einfahrt. Direktansicht „Hintere Straße · Steinmauer“.
+
+## 0.56: Gartentreppe und geschlossener Vorplatz
+
+Kiesvorplatz und Pflaster entlang der Garagen teilen sich jetzt eine
+gemeinsame Kante. Die helle, unbedeckte Fuge zum Straßenrand wurde
+geschlossen, ohne eine zweite Fläche darüberzulegen. Das Gefälle
+direkt an der Garagenschwelle bleibt unverändert.
+
+Der Gartenaufgang zwischen Holzgiebel und heller Häuserzeile ist nach
+der [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15568,9.85947&heading=93&pitch=3)
+und dem örtlichen Gelände rekonstruiert: sechs Betonstufen mit beidseitigen
+Stahlgeländern, Steinwangen, zwei Podesten und einem oberhalb
+weiterlaufenden Gartenweg. Das obere Podest steht auf Mauerwerk.
+Bepflanzte Ränder schließen die Grasflächen an. Stufenanzahl und Maße
+sind Modellschätzungen. Geprüft: 54 Punkte auf den Stufen, 10 auf den
+Podesten, 16 an der gemeinsamen Kies-Pflaster-Kante. Aufnahme über
+„Hintere Straße · Gartentreppe“.

@@ -1326,6 +1326,116 @@ function porchSt50({T,root,mx,e,depth,half,foot}){
 // between the detached garage apron and the west entrance; dark screen behind.
 // Street survey notes from the August 2023 panorama. Architectures follow
 // official facade rings; glazing, shutters, rails and thicknesses are reconstructed.
+// The garden flight is reconstructed from the visible stair in the
+// August 2023 panorama. Elevations beside its ends follow the scene terrain.
+function eastStair56({T,scene,h,terrainCover,streetMaterial}){
+ const G=new T.Group();G.name='Hintere Straße · Gartenaufgang mit Metallgeländer';scene.add(G);
+ const A=[292.94,-111.46],B=[293.88,-106.74],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
+ const nx=uz,nz=-ux,at=(u,y,v)=>[A[0]+u*ux+v*nx,y,A[1]+u*uz+v*nz];
+ const world=(u,v)=>{const [x,,z]=at(u,0,v);return [x,z];};
+ const height=(u,v=0)=>h(...world(u,v));
+ const N=6,run=.386,start=L-run*N,half=.61;
+ const lo=Math.max(height(start,-half),height(start),height(start,half))+.070,hi=Math.max(height(L)+.065,lo+.84),rise=hi-lo;
+ const treadMat=streetMaterial('plastered_wall',1.62,.31,0xcac9be);
+ const sideMat=streetMaterial('rock_wall_02',1.5,.36,0x999382);
+ const flag=streetMaterial('concrete_pavers',1.61,.39,0xbab9ad);
+ const gravel=streetMaterial('asphalt_04',1.61,.31,0x938e87);
+ const metal=new T.MeshStandardMaterial({color:0x5e625e,metalness:.50,roughness:.55});
+ 
+ const arr=[],face=[],edges=[];
+ function quad(list,a,b,c,d){for(const p of [a,b,c,a,c,d])list.push(...p);}
+ function shell(name,list,material){
+  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(list,3));
+  geom.setAttribute('uv',new T.Float32BufferAttribute(list.flatMap((v,i)=>i%3===0?[v/1.53,(list[i+2]+list[i+1]*.328)/1.53]:[]),2));
+  geom.computeVertexNormals();geom.computeBoundingSphere();const m=material.clone();m.side=T.DoubleSide;
+  const mesh=new T.Mesh(geom,m);mesh.name=name;mesh.receiveShadow=true;G.add(mesh);return mesh;
+ }
+
+ // Stair nose thickness, real vertical risers and retaining side cheek.
+ for(let i=0;i<N;i++){
+  const u=start+i*run,v=u+run,y=lo+rise*(i+1)/N,y0=lo+rise*i/N;
+  quad(arr,at(u,y,-half),at(v,y,-half),at(v,y,half),at(u,y,half));
+  quad(face,at(u,y0,-half),at(u,y,-half),at(u,y,half),at(u,y0,half));
+  quad(arr,at(u-.028,y,-half),at(u,y,-half),at(u,y,half),at(u-.028,y,half));
+  for(const s of [-1,1]){
+   const w=s*(half+.13),yy0=Math.min(y-.08,height(u,w)-.14),yy1=Math.min(y-.08,height(v,w)-.14);
+   quad(face,at(u,yy0,s*half),at(v,yy1,s*half),at(v,y,s*half),at(u,y,s*half));
+   quad(edges,at(u,yy0,w),at(u,y+.076,w),at(v,y+.076,w),at(v,yy1,w));
+   quad(arr,at(u,y+.076,w),at(u,y+.076,s*half),at(v,y+.076,s*half),at(v,y+.076,w));
+   if(i===0)quad(edges,at(u,yy0,w),at(u,yy0,s*half),at(u,y+.076,s*half),at(u,y+.076,w));
+  }
+ }
+ shell('Gestufte Betonauftritte und Abdeckungen',arr,treadMat);
+ shell('Sechs aufeinander anschließende Setzstufen',face,treadMat);
+ shell('Tiefer gesetzte seitliche Steinwangen',edges,sideMat);
+
+ // Terrain-following extensions meet the two elevations and continue the
+ // route beyond the modeled flight. Lower mesh uses the same gravel as 0.54.
+ function paved(name,outline,material,ramp){
+  const geom=terrainCover(outline.map(([u,v])=>world(u,v)),.064,(x,z)=>[x/1.61,z/1.61]),p=geom.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),z=p.getZ(i),u=(x-A[0])*ux+(z-A[1])*uz;
+   p.setY(i,ramp(u,p.getY(i)));
+  }
+  geom.computeVertexNormals();const m=new T.Mesh(geom,material);m.name=name;m.receiveShadow=true;G.add(m);return m;
+ }
+ paved('Unteres Podest schließt an den Kiesvorplatz an',[[-.21,-.74],[start+.019,-.74],[start+.019,.74],[-.21,.74]],gravel,(u,y)=>T.MathUtils.lerp(y,lo,T.MathUtils.smoothstep(u,.14,start-.015)));
+ const deckShape=[[L-.026,-.73],[L+1.04,-.73],[L+2.16,-.54],[L+2.58,-.91],[L+3.46,-1.27],[L+4.05,-1.15],[L+4.07,.01],[L+3.20,.35],[L+2.40,.63],[L+1.12,.73],[L-.026,.73]];
+ const landingFloor=(u,y)=>T.MathUtils.lerp(hi,y,T.MathUtils.smoothstep(u,L+.36,L+2.78));
+ paved('Oberes Podest mit anschließendem Gartenweg',deckShape,flag,landingFloor);
+ const support=[];
+ for(let i=0;i<deckShape.length-1;i++){
+  const [u,v]=deckShape[i],[U,V]=deckShape[i+1],n=Math.ceil(Math.hypot(U-u,V-v)/.24);
+  for(let k=0;k<n;k++){
+   const t=k/n,j=(k+1)/n,a=u+(U-u)*t,b=v+(V-v)*t,c=u+(U-u)*j,d=v+(V-v)*j;
+   const ha=height(a,b),hc=height(c,d),topA=landingFloor(a,ha+.064),topC=landingFloor(c,hc+.064);
+   if(topA<ha+.02&&topC<hc+.02)continue;
+   quad(support,at(a,ha-.085,b),at(c,hc-.085,d),at(c,topC,d),at(a,topA,b));
+  }
+ }
+ shell('Oberes Podest · Mauerwerk unter der Stellfläche',support,sideMat);
+
+ const turf=streetMaterial('grass_path_2',2.2,.39,0x829268);
+ const west=[[.2,-4.13],[start+.2,-5.30],[L+3.8,-5.15],[L+4.85,-3.78],[L+4.27,-1.37],[L+3.46,-1.27],[L+2.58,-.91],[L+2.16,-.54],[L+1.04,-.73],[L-.03,-.74],[start,-.76],[.84,-.81]];
+ const east=[[-.29,.67],[start,.69],[L-.03,.67],[L+1.16,.68],[L+2.39,.61],[L+3.22,.33],[L+4.35,.04],[L+5.0,.39],[L+4.69,2.64],[L+2.45,3.65],[start,3.38],[.35,2.89],[-.38,1.76]];
+ for(const [name,shape] of [['Bodendecker links vom Gartenaufgang',west],['Grünfläche rechts vom Gartenweg',east]]){
+  const geom=terrainCover(shape.map(([u,v])=>world(u,v)),.028,(x,z)=>[x/2.1,z/2.1]);
+  const m=new T.Mesh(geom,turf);m.name=name;m.receiveShadow=true;G.add(m);
+ }
+ const colors=[],branches=[],temp=new T.Object3D();
+ for(const [u,v,R,H,col] of [[start+.18,-1.29,.57,.53,0x697b43],[start+1.02,-1.54,.70,.73,0x596f41],[L+.75,-1.44,.64,.76,0x60774a],[L+2.12,-1.27,.55,.59,0x6a764f],
+ [start-.48,1.26,.48,.51,0x677d48],[start+.26,1.62,.65,.71,0x557043],[L+.31,1.49,.62,.75,0x536d46],[L+1.65,1.98,.70,.91,0x647649],[L+2.79,1.25,.78,.85,0x4f673e]]){
+  for(let i=0;i<21;i++){
+   const q=i*2.399963,dr=Math.sqrt((i+.5)/21)*R*.82,a=u+Math.sin(q)*dr,b=v+Math.cos(q)*dr;
+   temp.position.set(...at(a,height(a,b)+H*(.28+.32*(1-dr/R)),b));temp.rotation.set(.15,q,.26);temp.scale.set(R*.36,H*.38,R*.37);temp.updateMatrix();
+   branches.push(temp.matrix.clone());colors.push(new T.Color(col).multiplyScalar(.8+.23*(i%13)/12));
+  }
+ }
+ const shrubs=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({roughness:.96}),branches.length);
+ for(let i=0;i<branches.length;i++){shrubs.setMatrixAt(i,branches[i]);shrubs.setColorAt(i,colors[i]);}
+ shrubs.name='Stauden und Sträucher an der Gartentreppe';shrubs.computeBoundingSphere();shrubs.receiveShadow=true;G.add(shrubs);
+ function pipe(name,a,b,r,material=metal){
+  const V=new T.Vector3(...a),W=new T.Vector3(...b),dir=W.clone().sub(V);
+  const m=new T.Mesh(new T.CylinderGeometry(r,r,dir.length(),8),material);
+  m.position.copy(V).addScaledVector(dir,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());m.name=name;m.receiveShadow=true;G.add(m);
+ }
+ function grade(u){return lo+T.MathUtils.clamp((u-start)/(L-start),0,1)*rise;}
+ for(const s of [-1,1]){
+  const v=s*(half+.069),low=grade(start),end=grade(L);
+  pipe('Geneigter Handlauf',at(start-.16,low+.97,v),at(L+.14,end+.97,v),.023);
+  pipe('Oberer Handlaufabschluss',at(L+.13,end+.97,v),at(L+.81,end+.965,v),.022);
+  for(const u of [start+.08,start+run*2.35,start+run*4.68,L-.042,L+.71]){
+   const c=Math.min(N-1,Math.max(0,Math.floor((u-start)/run))),y=u>=L?hi:lo+rise*(c+1)/N;
+   pipe('Geländerpfosten mit Fuß',at(u,y+.032,v),at(u,grade(u)+.97,v),.019);
+   const p=at(u,y+.047,v),m=new T.Mesh(new T.CylinderGeometry(.050,.050,.054,10),metal);
+   m.name='Runder Pfostenfuß';m.position.set(...p);G.add(m);
+  }
+  for(const k of [.43,.68])pipe('Parallele Stahlstrebe',at(start+.08,low+k,v),at(L-.065,end+k,v),.010);
+ }
+ G.userData.layout56={A,B,start,L,lo,hi,rise,half,N,run};
+ return G;
+}
+
 function eastHouses54({T,scene,city,h,xy,roads,terrainCover,streetMaterial}){
  const G=new T.Group();G.name='Hintere Straße · Häuserzeile oberhalb des Holzgiebelhauses';scene.add(G);
  const row=id=>city.find(b=>b[0]==='DEBW_001000'+id);
@@ -1470,11 +1580,12 @@ function eastHouses54({T,scene,city,h,xy,roads,terrainCover,streetMaterial}){
   geometry.computeVertexNormals();
   const o=new T.Mesh(geometry,mat);o.name=name;o.receiveShadow=true;G.add(o);return o;
  }
+ const joinX=293.10,joinRoad=[joinX,edge(joinX)+.009],joinBack=[294.50,-115.62];
  const forecourt=[[284.9,edge(284.9)+.88],[286.0,edge(286.0)+.72],[287.35,edge(287.35)+.009],[290.05,edge(290.05)+.009],
- [291.25,edge(291.25)+.68],[293.10,edge(293.10)+.84],[294.50,-115.62],[295.37,-112.86],[293.82,-111.12],[288.08,-111.21],
+ [290.93182235065,edge(290.93182235065)+.009],joinRoad,joinBack,[295.37,-112.86],[293.82,-111.12],[288.08,-111.21],
  [285.48,-109.38],[285.06,-110.00],[284.28,-112.40],[284.04,-114.27]];
- const farCourt=[[293.19,edge(293.19)+.30],[295.10,edge(295.10)+.009],[306.2,edge(306.2)+.009],[320.6,edge(320.6)+.06],
- [324.2,edge(324.2)+1.08],[322.43,-129.02],[312.02,-123.46],[307.03,-120.88],[295.14,-115.58],[294.49,-115.63]];
+ const farCourt=[joinRoad,[295.10,edge(295.10)+.009],[306.2,edge(306.2)+.009],[320.6,edge(320.6)+.06],
+ [324.2,edge(324.2)+1.08],[322.43,-129.02],[312.02,-123.46],[307.03,-120.88],[295.14,-115.58],joinBack];
  const paving=streetMaterial('concrete_pavers',1.61,.39,0xb6b5ad),gray=streetMaterial('asphalt_04',1.61,.31,0x938e87);
  skin('Kiesiger Vorplatz nach dem Holzgiebel',forecourt,gray,true);
  const court=skin('Pflaster entlang der östlichen Garagentore',farCourt,paving,true);
@@ -1482,7 +1593,10 @@ function eastHouses54({T,scene,city,h,xy,roads,terrainCover,streetMaterial}){
  const [gx,,gz]=si.at(1.65,0,.03);
  for(let i=0;i<cp.count;i++){
   const x=cp.getX(i),z=cp.getZ(i),dist=Math.hypot(x-gx,z-gz);
-  if(dist<2.6){const t=1-T.MathUtils.smoothstep(dist,1.25,2.6);cp.setY(i,T.MathUtils.lerp(cp.getY(i),siGateY,t));}
+  if(dist<2.6){const dx=joinBack[0]-joinRoad[0],dz=joinBack[1]-joinRoad[1];
+   const f=T.MathUtils.clamp(((x-joinRoad[0])*dx+(z-joinRoad[1])*dz)/(dx*dx+dz*dz),0,1);
+   const seam=Math.hypot(x-joinRoad[0]-dx*f,z-joinRoad[1]-dz*f);
+   const t=(1-T.MathUtils.smoothstep(dist,1.25,2.6))*T.MathUtils.smoothstep(seam,0,.50);cp.setY(i,T.MathUtils.lerp(cp.getY(i),siGateY,t));}
  }
  court.geometry.computeVertexNormals();
  skin('Niedriger Grünstreifen am Straßenknick',[[284.9,edge(284.9)+.15],[287.28,edge(287.28)+.15],[287.15,edge(287.15)+.37],[285.1,edge(285.1)+.93]],
@@ -4182,6 +4296,7 @@ function houseBatch60({T,scene,city,h,streetMaterial}){
  garage52({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  garden53({T,scene,h,terrainCover,streetMaterial});
  eastHouses54({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
+ eastStair56({T,scene,h,terrainCover,streetMaterial});
  houseSy48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  houseSr48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  hedge48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
@@ -7475,6 +7590,14 @@ bachVerges45({T,scene,h,terrainCover});
   const x=240.3,z=-108.40;
   camera.fov=innerWidth<innerHeight?83:62;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,h(x,z)+1.85,z);controls.target.set(268,h(268,-111.5)+3.0,-112.2);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('eastGardenStair56View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=287.4,z=-117.8,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;
+  controls.target.set(293.2,20.87,-108.26);
+  camera.position.set(x,y+2.04,z);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('northVerge55View').onclick=()=>{

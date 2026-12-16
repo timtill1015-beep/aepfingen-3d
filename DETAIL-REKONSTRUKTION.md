@@ -187,3 +187,18 @@ Rekonstruiert sind runde Rohre und Geranienkästen an der Bachstraße sowie
 senkrechte Metallstäbe, Sockel und südseitige Striche an der Hinteren Straße.
 Die Abmessungen sind aus Bild und Geodaten angenähert, nicht vor Ort vermessen.
 Keine Street-View-Bilder werden als Texturen oder Assets verwendet.
+
+
+## 0.45: Straßenzüge am Saubach
+
+Bachstraße: An der nordwestlichen Zufahrt sind weißer Putz, mauvegrauer Sockel,
+graue Rollläden mit einzelnen Lamellen, Fensterbänke und der hölzerne Sichtschutz
+dreidimensional nachgebildet. Gegenüber bekommt das Giebelhaus einzelne
+Fensterrahmen und Sohlbänke, die warme Seitenwand und die Holzloggia.
+Hintere Straße: westliche Kieszufahrt, einzelne Bordsteine, grasiger Randstreifen,
+Holzlattenzaun und schlanke Leuchte. Ausgewählte Uferstreifen des Saubachs
+sind den Geodaten angepasst und bepflanzt. Material und einzelne Abmessungen
+sind visuell angenähert, unbekannte Rückseiten bleiben unverändert.
+
+Der Fahrbahn-Korridortest deckt jetzt beide Brücken in beiden Luftbildmodi ab.
+Neue Modelle werden auf sichtbare Geometrie und passende Lage geprüft.

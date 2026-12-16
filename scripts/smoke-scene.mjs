@@ -413,6 +413,7 @@ const {checkBridgeCorridor44}=await import('./check-bridge-corridor.mjs');
 for(let q=0;q<2;q++){
  checkBridgeSeams43(lib,lastRender.scene,data,{approaches:approach44.children,report:q===0});
  checkBridgeCorridor44(lib,lastRender.scene,data);
+ checkBridgeCorridor44(lib,lastRender.scene,data,{name:'Hintere Straße'});
  els.get('photo').onclick();
 }
 for(const id of ['bachBridgeView','northBridgeView']){
@@ -420,3 +421,12 @@ for(const id of ['bachBridgeView','northBridgeView']){
  assert.equal(els.get('flight').hidden,false);
  assert(lastRender.camera.position.toArray().every(Number.isFinite));
 }
+
+const {checkCrossingAssets45}=await import('./check-crossing-assets.mjs');
+checkCrossingAssets45(lib,lastRender.scene,[
+ {name:'Bachstraße · weißes Haus mit Rollläden',bounds:[112,32,124,39],minHeight:4,minMeshes:6,contains:['Einzelne Lamellen der Rollläden']},
+ {name:'Bachstraße · Giebelhaus mit Holzloggia',bounds:[115,47,134,61],minHeight:3,minMeshes:5},
+ {name:'Bachstraße · Vorfläche, Sichtschutz und Hecke',bounds:[113,32,134,51.2],minHeight:1,minMeshes:3},
+ {name:'Hintere Straße · westliche Brückenzufahrt',bounds:[149,-124,170,-103],minHeight:3,minMeshes:5},
+ {name:'Saubach · bewachsene Ufer an den Ortsbrücken',bounds:[99,-137,177,65],minMeshes:4,contains:['Ufergräser','Niedrige Uferbüsche']}
+]);

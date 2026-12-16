@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 
-export function checkBridgeCorridor44(T, scene, data, {strict=true,report=true}={}) {
+export function checkBridgeCorridor44(T, scene, data, {strict=true,report=true,name='Bachstraße',limit=25}={}) {
  const road=scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
  const approach=scene.getObjectByName('Brückenzufahrten · durchgehend');
- const detailed=scene.getObjectByName('Bachstraße · Asphalt bis zur Hauptstraße');
- const bridge=scene.getObjectByName('Brücke · Bachstraße');
+ const detailed=scene.getObjectByName(name==='Bachstraße'?'Bachstraße · Asphalt bis zur Hauptstraße':'Hintere Straße · ebene Einmündung');
+ const bridge=scene.getObjectByName('Brücke · '+name);
  const terrain=scene.getObjectByName('Gelände · nahtlose Kacheln');
- assert(road&&detailed&&bridge&&terrain,'Bachstraße QA: required scene meshes missing');
+ assert(road&&bridge&&terrain,name+' QA: required scene meshes missing');
  const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
  const surfaces=[road,detailed,bridge,approach].filter(Boolean).filter(visible);
  const extra=[], photoDrapes=[];
  scene.traverse(o=>{
   if(!o.isMesh||!visible(o))return;
-  if(/^Bachstraße · (Fahrbahn|Asphalt|Brückenzufahrt|Lückenschluss)/.test(o.name)&&!surfaces.includes(o))extra.push(o);
+  if(o.name.startsWith(name+' · ')&&/^(Fahrbahn|Asphalt|Brückenzufahrt|Lückenschluss)/.test(o.name.slice(name.length+3))&&!surfaces.includes(o))extra.push(o);
   if(o.material?.transparent&&o.material?.depthWrite===false&&/lgl-dop20/.test(o.material?.map?.userData?.uri??''))photoDrapes.push(o);
  });
  surfaces.push(...extra);
@@ -24,7 +24,7 @@ export function checkBridgeCorridor44(T, scene, data, {strict=true,report=true}=
   ray.ray.origin.set(x,200,z);
   return ray.intersectObjects(objects,true).find(h=>visible(h.object));
  };
- const info=data.roads.find(r=>r.bridge&&r.name==='Bachstraße');
+ const info=data.roads.find(r=>r.bridge&&r.name===name);
  const [a,b]=info.points.map(xy);
  const sideData=info.points.map(p=>{
   const eq=q=>q[0]===p[0]&&q[1]===p[1];
@@ -58,11 +58,11 @@ export function checkBridgeCorridor44(T, scene, data, {strict=true,report=true}=
    }
   }
  }
- for(const [i,line] of sideData.entries())for(let d=.125;d<=25;d+=.25)probe(i===0?'Südost':'Nordwest',line,d);
+ for(const [i,line] of sideData.entries())for(let d=.125;d<=limit;d+=.25)probe(name==='Bachstraße'?(i===0?'Südost':'Nordwest'):(i===0?'West':'Ost'),line,d);
  const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
  for(let d=.125;d<L;d+=.25)probe('Brücke',midline,d);
  const result={mode:terrain.children.some(tile=>tile.material?.map)?'mit Luftbild':'ohne Luftbild',probes,missing,owners};
- if(report)console.log('Bachstraße · Fahrbahnkorridor:',JSON.stringify({...result,missing:missing.length,first:missing.at(0),last:missing.at(-1)}));
- if(strict)assert.equal(missing.length,0,result.mode+': Fahrbahnlücken Bachstraße: '+JSON.stringify(missing.slice(0,6)));
+ if(report)console.log(name+' · Fahrbahnkorridor:',JSON.stringify({...result,missing:missing.length,first:missing.at(0),last:missing.at(-1)}));
+ if(strict)assert.equal(missing.length,0,result.mode+': Fahrbahnlücken '+name+': '+JSON.stringify(missing.slice(0,6)));
  return result;
 }

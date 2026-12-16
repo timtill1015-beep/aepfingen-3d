@@ -32,7 +32,7 @@ frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 const q=scene.getObjectByName('Hauptstraße · Giebel, alter Hof und Gewächshaus');assert.ok(q);
 const f=q.userData.h113,V=(...a)=>new T.Vector3(...a),ray=new T.Raycaster();
-assert.equal(f.openings.length,11);assert.equal(f.panes,36);assert.equal(f.leaves,4815);
+assert.equal(f.openings.length,13);assert.equal(f.panes,36);assert.equal(f.leaves,4815);
 const fallback=scene.children.filter(o=>o.userData.owners);
 for(const {name,p,n} of f.openings){
  const a=V(...p),dir=V(n[0],0,n[1]);ray.set(a.clone().addScaledVector(dir,.11),dir.clone().negate());ray.far=.45;

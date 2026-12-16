@@ -742,3 +742,16 @@ Das rote Hauptdach erhielt seine Ziegeltextur auch jenseits der einzeln
 geformten Ziegel. Vorlage:
 [Street View Hauptstraße 12, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15845%2C9.85521&heading=352&pitch=7).
 Detailmaße sind Rekonstruktionen, keine Vor-Ort-Messungen.
+
+### 1.17 · Alter Hof hinter dem Gewächshaus
+
+Rekonstruiert sind die zusammenhängenden Straßenfronten der LoD2-Teile
+c21vG und c21vE. Wohnfenster, Ladenpaare und das kleine Vordach liegen nun
+auf dem angrenzenden Wohnteil; die Scheune hat die sichtbare offene obere
+Torhälfte, den geschlossenen unteren Flügel und gemauerte Fenstereinfassungen.
+Der Hof erhielt einen an die Straßenkante angepassten Belag, eine Betonplatte,
+zwei Hofdeckel sowie eine Lattenkiste mit einzelnen Scheiten. Auf dem Wohnteil
+folgen 725 zusätzliche Ziegel der LGL-Dachfläche. Grundlage:
+[Street View Hauptstraße 10, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15857%2C9.85480&heading=211&pitch=6).
+Positionen der Hofdetails sind aus der Aufnahme rekonstruiert; Fahrzeuge
+wurden bewusst nicht als dauerhafte Geometrie übernommen.

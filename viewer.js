@@ -247,7 +247,7 @@ async function run(renderer){
  // Shared cross-sections at every bend; drape both halves onto the same
  // coarse/DGM1 triangles as the street-detail overlays. Bridges are separate.
  const roadLift35=.035;
- let breiteRims67=null,berblingerRim95=null,berblingerSouth96=null,berblingerRims97=null,berblingerDrain97=null,ulmerRim98=null,berblingerMouth98=[];
+ let breiteRims67=null,berblingerRim95=null,berblingerSouth96=null,berblingerRims97=null,berblingerDrain97=null,ulmerRim98=null,ulmerRim99=null,berblingerMouth98=[];
  const breiteWestPavement82=[
   [-101.091,-179.455],[-104.51,-181.43],[-106.91,-183.945],[-108.79,-186.186],[-109.36,-188.455],[-108.68,-190.714],[-106.041,-193.415],[-103.02,-196.042],
   [-95.05,-203.133],[-99.052,-207.602],[-111.842,-196.09],[-118.16,-191.053],[-121.11,-190.479],[-122.323,-190.641],[-124.394,-189.392],[-125.40,-186.45],
@@ -350,7 +350,7 @@ async function run(renderer){
     const x=-40.71,t=(x-P[0])/(Q[0]-P[0]),z=P[1]+t*(Q[1]-P[1]),X=x+nx*.203,Z=z+nz*.203,W=.584,H=.369,at=(a,b)=>[X+u*a+nx*b,Z+v*a+nz*b];
     berblingerDrain97={x:X,z:Z,u,v,nx,nz,W,H,poly:[at(-W/2,-H/2),at(W/2,-H/2),at(W/2,H/2),at(-W/2,H/2)]};
    }
-   if(item===roads[223])ulmerRim98=crossSections.slice(2,5).map(r=>r[1]);
+   if(item===roads[223]){ulmerRim98=crossSections.slice(2,5).map(r=>r[1]);ulmerRim99=crossSections.slice(0,3).map(r=>r[1]);}
    if(item===roads[77]){
     const middle=crossSections.slice(2,7).map(pair=>[...pair].sort((a,b)=>a[1]-b[1]));
     const fullSouth=crossSections.slice(2,8).map(pair=>[...pair].sort((a,b)=>a[1]-b[1])[1]).reverse();
@@ -401,7 +401,7 @@ async function run(renderer){
     for(const tri of footprint64){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
      if(is85){for(const v of p)approach85.push(v);}
-     else if(item===roads[223]&&i>=2&&i<=5){for(const v of p)ulmer98.push(v);}
+     else if(item===roads[223]&&i>=1&&i<=5){for(const v of p)ulmer98.push(v);}
      else if(textured64){for(const v of p)local64.push(v);}
      else for(let q=0;q<p.length;q+=3){pos.push(p[q],p[q+1],p[q+2]);rgb.push(tone.r,tone.g,tone.b);}
      g.dispose();
@@ -722,6 +722,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if(id==='DEBW_001000c21zF'&&[0,3,5,6,7].includes(face)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21S9'&&[3,6].includes(face))continue;
    if((id==='DEBW_001000c21vk'&&parts.length===10)||(['DEBW_001000c21vl','DEBW_001000c21vt'].includes(id)&&parts.length===5)){if(kind===2)roofFaces++;continue;}
+   if(id==='DEBW_001000c21oB'&&parts.length===12){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oE'&&parts.length===29){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000rZDcO'&&parts.length===9)||(id==='DEBW_001000rZDdx'&&parts.length===5)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000rZDdy'&&parts.length===7&&face===4)continue;
@@ -2927,6 +2928,209 @@ function breiteBalcony72({T,scene,city,h,terrainCover,streetMaterial,rims}){
  }
 }
 
+const GASTHOF_GLYPHS=[["G",0.8208,[[[0.7471,0.0542],[0.7187,0.0412],[0.69,0.0296],[0.6608,0.0193],[0.6311,0.0104],[0.6011,0.0029],[0.5706,-0.0032],[0.5397,-0.008],[0.5085,-0.0114],[0.4769,-0.0135],[0.4448,-0.0142],[0.375,-0.0101],[0.3112,0.0021],[0.2535,0.0225],[0.2019,0.051],[0.1562,0.0876],[0.1179,0.1313],[0.0881,0.1807],[0.0668,0.2359],[0.0541,0.2969],[0.0498,0.3638],[0.0541,0.4313],[0.0671,0.4928],[0.0888,0.5482],[0.1192,0.5977],[0.1582,0.6411],[0.2048,0.6775],[0.2577,0.7058],[0.3171,0.726],[0.3829,0.7381],[0.4551,0.7422],[0.4839,0.7416],[0.5123,0.74],[0.5402,0.7373],[0.5676,0.7334],[0.5945,0.7285],[0.6208,0.7225],[0.6466,0.7155],[0.6717,0.7074],[0.6963,0.6982],[0.7202,0.688],[0.7202,0.5371],[0.6958,0.5503],[0.6715,0.562],[0.6472,0.5724],[0.623,0.5813],[0.5989,0.5889],[0.5747,0.595],[0.5506,0.5998],[0.5264,0.6032],[0.5022,0.6053],[0.478,0.606],[0.4352,0.6034],[0.3964,0.5959],[0.3618,0.5834],[0.3313,0.5658],[0.3049,0.5432],[0.283,0.516],[0.266,0.4844],[0.2539,0.4485],[0.2466,0.4083],[0.2441,0.3638],[0.2465,0.3196],[0.2535,0.2796],[0.2652,0.2439],[0.2816,0.2124],[0.3027,0.1851],[0.3281,0.1624],[0.3575,0.1447],[0.3908,0.1321],[0.428,0.1246],[0.4692,0.1221],[0.4808,0.1222],[0.492,0.1227],[0.5029,0.1234],[0.5135,0.1244],[0.5237,0.1257],[0.5335,0.1274],[0.543,0.1293],[0.552,0.1316],[0.5606,0.1342],[0.5688,0.1372],[0.5688,0.2788],[0.4541,0.2788],[0.4541,0.4048],[0.7471,0.4048]]]],["A",0.7739,[[[0.5342,0.1328],[0.2402,0.1328],[0.1938,0.0],[0.0049,0.0],[0.2749,0.729],[0.499,0.729],[0.769,0.0],[0.5801,0.0]],[[0.2871,0.2681],[0.4868,0.2681],[0.3872,0.5581]]]],["S",0.7202,[[[0.5991,0.7061],[0.5991,0.5518],[0.5752,0.562],[0.5515,0.5711],[0.5281,0.5792],[0.5049,0.5863],[0.4819,0.5923],[0.4593,0.5972],[0.4372,0.601],[0.4157,0.6038],[0.3946,0.6054],[0.374,0.606],[0.3485,0.6052],[0.3257,0.603],[0.3058,0.5993],[0.2887,0.5941],[0.2744,0.5874],[0.2628,0.5792],[0.2538,0.5693],[0.2473,0.5578],[0.2435,0.5446],[0.2422,0.5298],[0.2431,0.5186],[0.2457,0.5084],[0.25,0.4993],[0.2561,0.4912],[0.2639,0.4841],[0.274,0.4778],[0.287,0.4718],[0.3027,0.4662],[0.3213,0.4609],[0.3428,0.4561],[0.4229,0.4399],[0.4687,0.4292],[0.5089,0.4163],[0.5434,0.4015],[0.5724,0.3846],[0.5957,0.3657],[0.6142,0.3441],[0.6285,0.3192],[0.6388,0.2908],[0.6449,0.2592],[0.647,0.2241],[0.6441,0.1783],[0.6355,0.1375],[0.6212,0.1016],[0.6012,0.0707],[0.5754,0.0447],[0.5438,0.0235],[0.5061,0.007],[0.4624,-0.0047],[0.4127,-0.0118],[0.3569,-0.0142],[0.3292,-0.0136],[0.3014,-0.0121],[0.2736,-0.0094],[0.2457,-0.0057],[0.2178,-0.001],[0.1898,0.0048],[0.1619,0.0116],[0.134,0.0194],[0.1061,0.0282],[0.0781,0.0381],[0.0781,0.1968],[0.1059,0.1827],[0.1332,0.17],[0.1602,0.1588],[0.1869,0.1491],[0.2131,0.1409],[0.239,0.1341],[0.2645,0.1288],[0.2897,0.1251],[0.3145,0.1228],[0.3389,0.1221],[0.3623,0.1229],[0.3835,0.1254],[0.4023,0.1295],[0.4189,0.1352],[0.4331,0.1426],[0.4449,0.1515],[0.454,0.1618],[0.4606,0.1735],[0.4645,0.1866],[0.4658,0.2012],[0.4649,0.2142],[0.4623,0.226],[0.4578,0.2366],[0.4516,0.2459],[0.4436,0.2539],[0.4329,0.2612],[0.4188,0.2681],[0.401,0.2748],[0.3798,0.2811],[0.355,0.2871],[0.2822,0.3032],[0.2408,0.3137],[0.2041,0.3264],[0.1722,0.3414],[0.1449,0.3585],[0.1223,0.3779],[0.1041,0.3999],[0.09,0.4246],[0.0799,0.4523],[0.0738,0.4828],[0.0718,0.5161],[0.0746,0.5577],[0.083,0.5952],[0.0971,0.6287],[0.1168,0.6581],[0.1421,0.6836],[0.1727,0.7047],[0.2082,0.7211],[0.2486,0.7328],[0.294,0.7398],[0.3442,0.7422],[0.3684,0.7418],[0.3928,0.7407],[0.4175,0.7389],[0.4425,0.7364],[0.4678,0.7332],[0.4933,0.7292],[0.5193,0.7245],[0.5455,0.7191],[0.5721,0.7129]]]],["T",0.6821,[[[0.0049,0.729],[0.6768,0.729],[0.6768,0.5869],[0.4351,0.5869],[0.4351,0.0],[0.2471,0.0],[0.2471,0.5869],[0.0049,0.5869]]]],["H",0.8369,[[[0.0918,0.729],[0.2798,0.729],[0.2798,0.4512],[0.5571,0.4512],[0.5571,0.729],[0.7451,0.729],[0.7451,0.0],[0.5571,0.0],[0.5571,0.3091],[0.2798,0.3091],[0.2798,0.0],[0.0918,0.0]]]],["O",0.8501,[[[0.4248,0.7422],[0.4921,0.7382],[0.5532,0.7261],[0.6083,0.706],[0.6573,0.6778],[0.7002,0.6416],[0.7361,0.5983],[0.7639,0.5489],[0.7839,0.4933],[0.7958,0.4316],[0.7998,0.3638],[0.7958,0.2961],[0.7839,0.2346],[0.7639,0.1791],[0.7361,0.1297],[0.7002,0.0864],[0.6573,0.0502],[0.6083,0.0221],[0.5532,0.0019],[0.4921,-0.0101],[0.4248,-0.0142],[0.3577,-0.0101],[0.2966,0.0019],[0.2416,0.0221],[0.1926,0.0502],[0.1497,0.0864],[0.1137,0.1297],[0.0858,0.1791],[0.0658,0.2346],[0.0538,0.2961],[0.0498,0.3638],[0.0538,0.4316],[0.0658,0.4933],[0.0858,0.5489],[0.1137,0.5983],[0.1497,0.6416],[0.1926,0.6778],[0.2416,0.706],[0.2966,0.7261],[0.3577,0.7382]],[[0.4248,0.606],[0.392,0.6034],[0.3622,0.5958],[0.3356,0.5831],[0.312,0.5653],[0.2915,0.5425],[0.2745,0.515],[0.2612,0.4834],[0.2517,0.4477],[0.246,0.4078],[0.2441,0.3638],[0.246,0.3199],[0.2517,0.2802],[0.2612,0.2445],[0.2745,0.213],[0.2915,0.1855],[0.312,0.1627],[0.3356,0.1449],[0.3622,0.1322],[0.392,0.1246],[0.4248,0.1221],[0.4578,0.1246],[0.4877,0.1322],[0.5145,0.1449],[0.5381,0.1627],[0.5586,0.1855],[0.5756,0.213],[0.5889,0.2445],[0.5984,0.2802],[0.6041,0.3199],[0.606,0.3638],[0.6041,0.4078],[0.5984,0.4477],[0.5889,0.4834],[0.5756,0.515],[0.5586,0.5425],[0.5381,0.5653],[0.5145,0.5831],[0.4877,0.5958],[0.4578,0.6034]]]],["F",0.6831,[[[0.0918,0.729],[0.5991,0.729],[0.5991,0.5869],[0.2798,0.5869],[0.2798,0.4512],[0.5801,0.4512],[0.5801,0.3091],[0.2798,0.3091],[0.2798,0.0],[0.0918,0.0]]]]];
+function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21oB');if(row?.[3]?.length!==12)return;
+ const q=new T.Group();q.name='Ulmer Straße · roter Gasthof mit Erker und Hof';scene.add(q);
+ const V=(x,y,z)=>new T.Vector3(x,y,z),std=(c,roughness=.86,metalness=0)=>new T.MeshStandardMaterial({color:c,roughness,metalness,side:T.DoubleSide});
+ const red=streetMaterial('plastered_wall',2.30,.52,0xc17b65),gableRed=streetMaterial('plastered_wall',2.07,.54,0xc18470),clay=streetMaterial('roof_tiles_14',1.18,.56,0x936a62),
+  stone=streetMaterial('rock_wall_02',1.00,.43,0xac9d8e),paving=streetMaterial('concrete_pavers',1.35,.49,0xb7ad96),
+  asphalt=streetMaterial('asphalt_02',2.73,.45,0xa9a799),slate=std(0x44484c,.76,.14),zinc=std(0x8e9794,.53,.42),
+  trim=std(0xeee8d9,.74),olive=std(0xb6ba9b),dark=std(0x4b4842),oak=std(0x665041),glass=std(0x607583,.24,.31),iron=std(0x4c4a44,.68,.26),
+  edge=std(0xa6a298),oldP=std(0x877b72);
+ function basis(a,b,normal=1){
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/L,v=(b[1]-a[1])/L,n=[v*normal,-u*normal];
+  return {L,u,v,n,at:(s,y,dep=0)=>V(a[0]+s*u+n[0]*dep,y,a[1]+s*v+n[1]*dep)};
+ }
+ function vb(F,n,m,u,y,d,w,H,D){
+  const o=new T.Mesh(new T.BoxGeometry(w,H,D),m);
+  o.position.copy(F.at(u,y,d));o.rotation.y=-Math.atan2(F.v,F.u);o.name=n;o.receiveShadow=true;q.add(o);return o;
+ }
+ function rod(n,m,a,b,r=.04,R=r,k=8){
+  const d=b.clone().sub(a);if(d.length()<.015)return;
+  const o=new T.Mesh(new T.CylinderGeometry(R,r,d.length(),k),m);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.name=n;o.receiveShadow=true;q.add(o);return o;
+ }
+ function surface(n,m,p,uv=p.flatMap(v=>[v.x*.62,v.y*.64])){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p.flatMap(v=>v.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const o=new T.Mesh(g,m);o.name=n;o.receiveShadow=true;q.add(o);return o;
+ }
+ const unpack=a=>Array.from({length:a.length/3},(_,i)=>V(...a.slice(i*3,i*3+3))),quad=(n,m,a,b,c,d)=>surface(n,m,[a,b,c,a,c,d]),
+  flat=a=>a.map(v=>new T.Vector2(...v)),rect=(u,v,w,H)=>[[u-w/2,v],[u+w/2,v],[u+w/2,v+H],[u-w/2,v+H]];
+ function shape(n,m,o,inside,at){
+  const P=[o,...inside].flat(),p=T.ShapeUtils.triangulateShape(flat(o),inside.map(flat)).flat().map(i=>P[i]);
+  return surface(n,m,p.map(v=>at(...v)),p.flatMap(([u,v])=>[u*.64,v*.69]));
+ }
+ const ground=(F,u,d=0)=>{const a=F.at(u,0,d);return h(a.x,a.z);},at=(x,z,dy=0)=>V(x,h(x,z)+dy,z),XZ=p=>[p.x,p.z];
+ const M=basis([25.01,-346.91],[48.96,-368.84]),S=basis([25.01,-346.91],[32.28,-338.74],-1),
+  C=basis([32.28,-338.74],[46.88,-352.05],-1),eave=17.72,floor=10.05,ry=24.48;
+ const porchU=24.55,gableU=27.97,gableHalf=4.31,streetPeak=23.91;
+ const baseDoor=ground(M,porchU,1.14)+.559,holes=[],ornaments=[];
+ function tooth(F,u,y,w,H){
+  const margin=.151,st=.106,B=rect(u,y-margin,w+margin*2,H+margin*2),inside=rect(u,y-.037,w+.074,H+.074);
+  shape('Gasthof · helle Fensterfasche',trim,B,[inside],(u,y)=>F.at(u,y,.031));
+  const A=u-w/2-.078,E=u+w/2+.078,Y=y-.087,T=y+H+.085;
+  const stroke=(x,y,X,Y)=>{
+   const a=F.at(x,y,.035),b=F.at(X,Y,.035),dx=X-x,dy=Y-y,L=Math.hypot(dx,dy),s=.013;
+   ornaments.push(F.at(x-dy/L*s,y+dx/L*s,.038),F.at(x+dy/L*s,y-dx/L*s,.038),F.at(X+dy/L*s,Y-dx/L*s,.038),F.at(x-dy/L*s,y+dx/L*s,.038),F.at(X+dy/L*s,Y-dx/L*s,.038),F.at(X-dy/L*s,Y+dx/L*s,.038));
+  };
+  for(let x=A+.02;x+.08<E;x+=st)for(const y of [Y,T]){
+   stroke(x,y,x+.047,y);stroke(x+.047,y,x+.047,y+.034);stroke(x+.047,y+.034,x+.087,y+.034);
+  }
+  for(let y=Y+.048;y+.09<T;y+=st)for(const x of [A,E]){
+   stroke(x,y,x,y+.047);stroke(x,y+.047,x+.035,y+.047);stroke(x+.035,y+.047,x+.035,y+.088);
+  }
+ }
+ function wallF(F,name,outline,oldSlots,m=red){
+  const slots=oldSlots.map(s=>s.slice());
+  shape(name,m,outline,slots.map(v=>rect(...v)),F.at);
+  for(const [u,y,w,H,k] of slots){
+   const dep=k==='Tür'?-.295:-.193,C=rect(u,y,w,H);
+   holes.push({name,k,p:F.at(u,y+H*.47).toArray(),n:F.n});
+   for(let j=0;j<4;j++){const a=C[j],b=C[(j+1)%4];quad('Gasthof · räumliche Putzlaibung',m,F.at(...a),F.at(...b),F.at(...b,dep),F.at(...a,dep));}
+   vb(F,'Öffnung · tiefer dunkler Anschlag',dark,u,y+H*.50,dep,w-.018,H-.014,.045);
+   vb(F,k==='Tür'?'Gasthof · vertiefte hölzerne Eingangstür':'Gasthof · Fensterglas hinter der Laibung',k==='Tür'?oak:glass,u,y+H*.50,dep+.075,w-.105,H-.082,.036);
+   for(const a of [-1,1])vb(F,'Öffnung · senkrechter Fensterrahmen',trim,u+a*w*.461,y+H*.50,dep+.115,.062,H-.040,.087);
+   for(const a of [.035,.965])vb(F,'Öffnung · waagerechtes Rahmenholz',trim,u,y+a*H,dep+.114,w-.027,.062,.086);
+   if(w>1.08)vb(F,'Fenster · mittleres Teilungsprofil',trim,u,y+H*.50,dep+.112,.063,H-.107,.071);
+   if(k==='Tür'){
+    vb(F,'Tür · Oberlicht',glass,u,y+H*.865,-.177,w-.138,H*.176,.041);
+    vb(F,'Tür · Griff und Beschlag',zinc,u+w*.34,y+H*.454,-.115,.046,.258,.081);
+   }else{
+    vb(F,'Fenster · helle vorspringende Sohlbank',trim,u,y-.047,.020,w+.171,.079,.263);
+    if(k==='Straße')tooth(F,u,y,w,H);
+   }
+  }
+ }
+ const westSlots=[];
+ for(const u of [1.50,4.14,6.83,9.59,12.36,15.10,17.90,20.72])westSlots.push([u,ground(M,u)+.84,1.12,1.57,'Straße']);
+ for(const u of [1.68,4.98,8.35,11.67,15.08,18.55,21.50])westSlots.push([u,15.63,1.22,1.42,'Straße']);
+ for(const u of [27.10,29.03,31.12])westSlots.push([u,ground(M,u)+.83,.92,1.48,'Straße']);
+ for(const u of [24.12,26.67,28.89,31.04])westSlots.push([u,15.46,.98,1.50,'Straße']);
+ for(const u of [26.14,28.05,29.96])westSlots.push([u,18.21,1.03,1.29,'Straße']);
+ westSlots.push([porchU,baseDoor,1.52,2.52,'Tür']);
+ wallF(M,'Gasthof · korallenrote Straßenfront mit Eingangs- und Fensteraussparungen',[[0,floor],[M.L,floor],[M.L,eave],[gableU+gableHalf,eave],[gableU,streetPeak],[gableU-gableHalf,eave],[0,eave]],westSlots);
+ wallF(S,'Gasthof · Hofgiebel unter dem Erker',[[0,floor],[S.L,floor],[S.L,eave],[S.L*.50,ry],[0,eave]],[
+  [1.92,ground(S,1.92)+.78,1.30,1.54,'Hof'],[2.26,16.21,1.15,1.26,'Hof']
+ ],gableRed);
+ wallF(C,'Gasthof · Hoffassade mit zurückgesetzten Fenstern',[[0,floor],[C.L,floor],[C.L,eave],[0,eave]],[
+  ...[2.4,6.65,10.75,14.4,17.28].flatMap(u=>[[u,ground(C,u)+.88,.97,1.47,'Hof'],[u,15.47,1.04,1.35,'Hof']])
+ ],gableRed);
+ if(ornaments.length)surface('Gasthof · grünliche Mäanderstruktur in den Fensterfaschen',olive,ornaments);
+ for(const [i,[k,r]] of row[3].entries()){
+  if([0,4,5,7].includes(i))continue;
+  const P=r.map(unpack),a=P[0],N=V(0,0,0);
+  for(let j=1;j<a.length-1;j++)N.add(a[j].clone().sub(a[0]).cross(a[j+1].clone().sub(a[0])));
+  if(N.lengthSq()<1e-8)continue;
+  N.normalize();
+  const U=a[1].clone().sub(a[0]).normalize(),S=N.clone().cross(U),off=a[0].dot(N),uv=P.map(r=>r.map(p=>[p.dot(U),p.dot(S)]));
+  shape((k===2?'Gasthof · amtliche Satteldachfläche ':'Gasthof · erhaltene Gebäudehülle ')+i,k===2?clay:gableRed,uv[0],uv.slice(1),(x,y)=>U.clone().multiplyScalar(x).addScaledVector(S,y).addScaledVector(N,off));
+ }
+ const apex=M.at(gableU,streetPeak,.29),back=M.at(gableU,streetPeak,-7.43),W=M.at(gableU-gableHalf,eave-.06,.29),E=M.at(gableU+gableHalf,eave-.06,.29);
+ surface('Straßengiebel · eigenes linkes Ziegeldach',clay,[W,apex,back],[0,0,2.7,4.5,6.1,4.5]);
+ surface('Straßengiebel · eigenes rechtes Ziegeldach',clay,[apex,E,back],[0,4.5,2.7,0,6.1,4.5]);
+ for(const [a,b] of [[W,apex],[E,apex],[apex,back]])rod('Straßengiebel · schmale sichtbare Dachkante',zinc,a,b,.068);
+ for(const F of [M,S,C]){
+  const L=F.L,n=Math.ceil(L/.52);
+  for(let i=0;i<n;i++){const u=(i+.5)*L/n;vb(F,'Gasthof · dunkler Steinsockel',stone,u,ground(F,u)+.188,.023,L/n+.004,.404,.082);}
+ }
+ for(const [u,z] of [[.13,.229],[22.87,.240],[32.28,.222]]){
+  const a=M.at(u,eave-.157,z),b=M.at(u,ground(M,u)+.125,z);
+  rod('Gasthof · senkrechtes Regenfallrohr',zinc,a,b,.043);rod('Gasthof · oberer Rohrbogen',zinc,a,M.at(u,eave-.062,.288),.043);
+ }
+ for(const [u,v] of [[.0,gableU-gableHalf],[gableU+gableHalf,M.L]])rod('Gasthof · lange Traufrinne',zinc,M.at(u,eave-.074,.269),M.at(v,eave-.074,.269),.059);
+ // Three-sided bay with real glazing and a polygonal lead roof.
+ const eu=6.01,base=12.52,bayTop=19.03,cap=20.12,rr=1.37;
+ const ring=[[-rr,0],[-rr*.80,.87],[-rr*.365,1.33],[rr*.43,1.32],[rr*.815,.75],[rr,0]];
+ function bayPoint([u,d],y){return S.at(eu+u,y,d);}
+ const bay=[];
+ for(let i=1;i<ring.length;i++){
+  const a=ring[i-1],b=ring[i],A=bayPoint(a,0),B=bayPoint(b,0),F=basis(XZ(A),XZ(B),-1);
+  const mid=F.at(F.L*.5,0),dist=(mid.x-S.at(eu,0).x)*F.n[0]+(mid.z-S.at(eu,0).z)*F.n[1];
+  if(dist<0)F.n.forEach((v,i)=>F.n[i]=-v);
+  const w=Math.min(F.L-.15,.83);
+  const obs=i>=2&&i<=4;
+  wallF(F,'Erker · Facette '+i,[[0,base],[F.L,base],[F.L,bayTop],[0,bayTop]],
+   obs?[[F.L*.50,14.40,w,1.30,'Erker'],[F.L*.50,16.58,w,1.79,'Erker']]:[],gableRed);
+  const p=bayPoint(a,bayTop+.026),r=bayPoint(b,bayTop+.026),A0=S.at(eu+(a[0])*.25,cap,.18+a[1]*.135),B0=S.at(eu+(b[0])*.25,cap,.18+b[1]*.135);
+  quad('Erker · gefaltete dunkle Dachhaube',slate,p,r,B0,A0);rod('Erker · gerundete Kante der Dachhaube',zinc,p,r,.042);
+  rod('Erker · Falz zwischen Blechteilen',slate,p,A0,.018);
+  bay.push({name:'Erker · Facette '+i,p:mid.toArray()});
+ }
+ for(const u of [-.47,.45]){
+  vb(S,'Dachgiebel · schmales weiß gefasstes Lüftungsfeld',trim,eu+u,21.15,.048,.49,.79,.092);
+  vb(S,'Dachgiebel · dunkle Lüftungslamellen',dark,eu+u,21.14,.108,.358,.63,.043);
+  for(let k=0;k<8;k++)vb(S,'Dachgiebel · einzelne Lüftungslamelle',zinc,eu+u,20.86+k*.078,.134,.345,.034,.037);
+ }
+ // Covered entrance: stair modules bear on the local ground and meet the landing.
+ const top=baseDoor-.038,foot=Math.min(ground(M,porchU,1.13),ground(M,porchU,.21))-.13;
+ vb(M,'Gasthofeingang · massives Podest',stone,porchU,(top+foot)/2,.77,2.45,top-foot,1.58);
+ vb(M,'Gasthofeingang · obere Podestplatte',trim,porchU,top+.018,.80,2.55,.059,1.61);
+ for(let i=0;i<4;i++){const d=1.62+(3-i)*.208,p=top-(4-i)*.123,f=ground(M,porchU,d)-.076;vb(M,'Gasthofeingang · einzelne breite Stufe',stone,porchU,(p+f)/2,d,2.48,Math.max(.102,p-f),.223);}
+ const canopyY=baseDoor+2.68,canopyW=2.91,arch=[];
+ for(let i=0;i<=18;i++){
+  const u=(i/18-.5)*canopyW,y=canopyY+.414*(1-(2*u/canopyW)**2);
+  arch.push([M.at(porchU+u,y,.065),M.at(porchU+u,y-.090,1.49)]);
+ }
+ for(let i=1;i<arch.length;i++){
+  const [a,b]=arch[i-1],[c,d]=arch[i];quad('Gasthofeingang · tonnenförmiges Metallvordach',slate,a,b,d,c);
+  rod('Vordach · segmentierter vorderer Metallfalz',slate,b,d,.063);
+  if(i%4===0)rod('Vordach · Längsfalz',zinc,a,b,.015);
+ }
+ for(const side of [-1,1]){
+  const u=porchU+side*1.175;
+  const P=(d,y)=>M.at(u,y,d),a=P(2.31,top+.318),b=P(1.46,top+.889),c=P(.29,top+.889);
+  rod('Eingang · Handlauf über den Stufen',iron,a,b,.022);rod('Eingang · Handlauf am Podest',iron,b,c,.022);
+  for(let i=0;i<13;i++){
+   const p=i<7?a.clone().lerp(b,i/6):b.clone().lerp(c,(i-6)/6),Y=i<7?top-.45+i*.073:top+.032;
+   rod('Eingang · einzelner senkrechter Geländerstab',iron,V(p.x,Y,p.z),p,.0085,.0085,7);
+  }
+ }
+ const letters=GASTHOF_GLYPHS,letterSize=.545;
+ for(const [chars,y] of [[letters.slice(0,4),13.91],[letters.slice(4),13.52]]){
+  const width=chars.reduce((p,a)=>p+a[1]*letterSize+.012,0);let run=0;
+  for(const [c,adv,raw] of chars){
+   const a=raw.map(r=>r.map(([x,v])=>[run+x*letterSize,v*letterSize])),at=(x,v,d=.117)=>S.at(1.94-width*.50+x,y+v,d);
+   shape('Hofgiebel · Reliefbuchstabe '+c,trim,a[0],a.slice(1),at);
+   for(const ring of a)for(let i=0;i<ring.length;i++){const A=ring[i],B=ring[(i+1)%ring.length];quad('Hofgiebel · Metallkante der Buchstaben',oldP,at(...A,.035),at(...B,.035),at(...B),at(...A));}
+   run+=adv*letterSize+.012;
+  }
+ }
+ if(roadEdge?.length>=3){
+  function project(p){
+   let best=null,dd=Infinity;
+   for(let i=1;i<roadEdge.length;i++){
+    const [a,b]=roadEdge.slice(i-1,i+1),u=b[0]-a[0],v=b[1]-a[1],t=T.MathUtils.clamp(((p.x-a[0])*u+(p.z-a[1])*v)/(u*u+v*v),0,1),x=a[0]+u*t,z=a[1]+v*t,d=(x-p.x)**2+(z-p.z)**2;
+    if(d<dd){best={p:[x,z],i};dd=d;}
+   }return best;
+  }
+  const N=project(M.at(M.L,0)),S=project(M.at(0,0)),e=[N.p,...roadEdge.slice(N.i,S.i),S.p],p=e.concat([XZ(M.at(0,0,.002)),XZ(M.at(M.L,0,.002))]);
+  const m=new T.Mesh(terrainCover(p,.035,(x,z)=>[x*.66,z*.66]),asphalt);m.name='Roter Gasthof · durchgehender Gehweg an der Straßenfront';m.receiveShadow=true;q.add(m);
+  for(let i=1;i<e.length;i++){
+   const F=basis(e[i-1],e[i]);const n=Math.ceil(F.L/.58);
+   for(let k=0;k<n;k++){const u=(k+.5)*F.L/n;vb(F,'Roter Gasthof · flacher Bordstein an der Straße',edge,u,ground(F,u,.03)+.052,.03,F.L/n-.009,.067,.129);}
+  }
+ }
+ const court=[[4.60,-332.92],[10.45,-340.01],[15.11,-345.02],[23.87,-347.91],[25.08,-346.70],[32.40,-338.63],[46.58,-351.50],[48.13,-348.84],[37.25,-335.95],[23.30,-332.62],[15.44,-332.46],[11.28,-330.71],[9.13,-328.62]];
+ const cg=new T.Mesh(terrainCover(court,.026,(x,z)=>[x*.67,z*.67]),paving);cg.name='Gasthof · befahrbarer Hof mit durchgehendem Pflaster';cg.receiveShadow=true;q.add(cg);
+ let seed=990271;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const leaves=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),std(0xffffff,.91),4700),o=new T.Object3D();
+ const greens=[0x4f6338,0x5e733f,0x476036,0x617c45,0x435d2d,0x6a8149].map(c=>new T.Color(c));let j=0;
+ function set(p,r,k){if(j>=leaves.count)return;o.position.copy(p);o.rotation.set(rand()*6,rand()*6,rand()*6);o.scale.set(r*(1+rand()*.36),r*(.58+rand()*.28),r*.86);o.updateMatrix();leaves.setMatrixAt(j,o.matrix);leaves.setColorAt(j++,greens[k%greens.length]);}
+ for(let i=0;i<2350;i++){
+  const u=3.12+rand()*1.94,t=rand(),y=ground(S,u)+.31+t*7.42,d=.05+rand()*.46;
+  if(u>4.46&&t>.68)continue;
+  set(S.at(u,y,d),.052+.094*rand(),i);
+ }
+ for(const [x,z,r,H,s] of [[30.43,-340.96,1.11,4.0,1.03],[31.78,-340.28,1.06,2.78,1.03],[33.07,-339.94,.83,2.42,.82]]){
+  const y=h(x,z);
+  for(let k=0;k<700;k++){const a=rand()*6.283,t=2*rand()-1,b=Math.cbrt(rand()),f=Math.sqrt(1-t*t)*b;
+   set(V(x+r*Math.cos(a)*f,y+H*(.49+t*b*.49),z+s*Math.sin(a)*f),.088+.13*rand(),k);
+  }
+ }
+ leaves.count=j;leaves.name='Hofgiebel · anliegender Efeu und einzelne Büsche';leaves.receiveShadow=true;q.add(leaves);
+ q.userData.h99={holeCount:holes.length,holes,bay,frontDoor:porchU,court:[[13.04,-335.48],[20.79,-340.45],[32.63,-336.33]],sign:'GASTHOF',ornamentFaces:ornaments.length/3};
+}
+
 function ulmerFachwerk98({T,scene,city,roadEdge,h,terrainCover,streetMaterial}){
  const row=city.find(b=>b[0]==='DEBW_001000c21oE');if(row?.[3]?.length!==29)return;
  const q=new T.Group();q.name='Ulmer Straße · Fachwerkgiebel mit Gasthofschrift';scene.add(q);
@@ -3032,7 +3236,7 @@ function ulmerFachwerk98({T,scene,city,roadEdge,h,terrainCover,streetMaterial}){
   const a=F.L*i/16,b=F.L*(i+1)/16;
   rod('Gasthof · verblichener Sockelstrich',aged,F.at(a,ground(F,a)+.498,.021),F.at(b,ground(F,b)+.501,.021),.035,.035,6);
  }
- const letters=[["G",0.8208,[[[0.7471,0.0542],[0.7187,0.0412],[0.69,0.0296],[0.6608,0.0193],[0.6311,0.0104],[0.6011,0.0029],[0.5706,-0.0032],[0.5397,-0.008],[0.5085,-0.0114],[0.4769,-0.0135],[0.4448,-0.0142],[0.375,-0.0101],[0.3112,0.0021],[0.2535,0.0225],[0.2019,0.051],[0.1562,0.0876],[0.1179,0.1313],[0.0881,0.1807],[0.0668,0.2359],[0.0541,0.2969],[0.0498,0.3638],[0.0541,0.4313],[0.0671,0.4928],[0.0888,0.5482],[0.1192,0.5977],[0.1582,0.6411],[0.2048,0.6775],[0.2577,0.7058],[0.3171,0.726],[0.3829,0.7381],[0.4551,0.7422],[0.4839,0.7416],[0.5123,0.74],[0.5402,0.7373],[0.5676,0.7334],[0.5945,0.7285],[0.6208,0.7225],[0.6466,0.7155],[0.6717,0.7074],[0.6963,0.6982],[0.7202,0.688],[0.7202,0.5371],[0.6958,0.5503],[0.6715,0.562],[0.6472,0.5724],[0.623,0.5813],[0.5989,0.5889],[0.5747,0.595],[0.5506,0.5998],[0.5264,0.6032],[0.5022,0.6053],[0.478,0.606],[0.4352,0.6034],[0.3964,0.5959],[0.3618,0.5834],[0.3313,0.5658],[0.3049,0.5432],[0.283,0.516],[0.266,0.4844],[0.2539,0.4485],[0.2466,0.4083],[0.2441,0.3638],[0.2465,0.3196],[0.2535,0.2796],[0.2652,0.2439],[0.2816,0.2124],[0.3027,0.1851],[0.3281,0.1624],[0.3575,0.1447],[0.3908,0.1321],[0.428,0.1246],[0.4692,0.1221],[0.4808,0.1222],[0.492,0.1227],[0.5029,0.1234],[0.5135,0.1244],[0.5237,0.1257],[0.5335,0.1274],[0.543,0.1293],[0.552,0.1316],[0.5606,0.1342],[0.5688,0.1372],[0.5688,0.2788],[0.4541,0.2788],[0.4541,0.4048],[0.7471,0.4048]]]],["A",0.7739,[[[0.5342,0.1328],[0.2402,0.1328],[0.1938,0.0],[0.0049,0.0],[0.2749,0.729],[0.499,0.729],[0.769,0.0],[0.5801,0.0]],[[0.2871,0.2681],[0.4868,0.2681],[0.3872,0.5581]]]],["S",0.7202,[[[0.5991,0.7061],[0.5991,0.5518],[0.5752,0.562],[0.5515,0.5711],[0.5281,0.5792],[0.5049,0.5863],[0.4819,0.5923],[0.4593,0.5972],[0.4372,0.601],[0.4157,0.6038],[0.3946,0.6054],[0.374,0.606],[0.3485,0.6052],[0.3257,0.603],[0.3058,0.5993],[0.2887,0.5941],[0.2744,0.5874],[0.2628,0.5792],[0.2538,0.5693],[0.2473,0.5578],[0.2435,0.5446],[0.2422,0.5298],[0.2431,0.5186],[0.2457,0.5084],[0.25,0.4993],[0.2561,0.4912],[0.2639,0.4841],[0.274,0.4778],[0.287,0.4718],[0.3027,0.4662],[0.3213,0.4609],[0.3428,0.4561],[0.4229,0.4399],[0.4687,0.4292],[0.5089,0.4163],[0.5434,0.4015],[0.5724,0.3846],[0.5957,0.3657],[0.6142,0.3441],[0.6285,0.3192],[0.6388,0.2908],[0.6449,0.2592],[0.647,0.2241],[0.6441,0.1783],[0.6355,0.1375],[0.6212,0.1016],[0.6012,0.0707],[0.5754,0.0447],[0.5438,0.0235],[0.5061,0.007],[0.4624,-0.0047],[0.4127,-0.0118],[0.3569,-0.0142],[0.3292,-0.0136],[0.3014,-0.0121],[0.2736,-0.0094],[0.2457,-0.0057],[0.2178,-0.001],[0.1898,0.0048],[0.1619,0.0116],[0.134,0.0194],[0.1061,0.0282],[0.0781,0.0381],[0.0781,0.1968],[0.1059,0.1827],[0.1332,0.17],[0.1602,0.1588],[0.1869,0.1491],[0.2131,0.1409],[0.239,0.1341],[0.2645,0.1288],[0.2897,0.1251],[0.3145,0.1228],[0.3389,0.1221],[0.3623,0.1229],[0.3835,0.1254],[0.4023,0.1295],[0.4189,0.1352],[0.4331,0.1426],[0.4449,0.1515],[0.454,0.1618],[0.4606,0.1735],[0.4645,0.1866],[0.4658,0.2012],[0.4649,0.2142],[0.4623,0.226],[0.4578,0.2366],[0.4516,0.2459],[0.4436,0.2539],[0.4329,0.2612],[0.4188,0.2681],[0.401,0.2748],[0.3798,0.2811],[0.355,0.2871],[0.2822,0.3032],[0.2408,0.3137],[0.2041,0.3264],[0.1722,0.3414],[0.1449,0.3585],[0.1223,0.3779],[0.1041,0.3999],[0.09,0.4246],[0.0799,0.4523],[0.0738,0.4828],[0.0718,0.5161],[0.0746,0.5577],[0.083,0.5952],[0.0971,0.6287],[0.1168,0.6581],[0.1421,0.6836],[0.1727,0.7047],[0.2082,0.7211],[0.2486,0.7328],[0.294,0.7398],[0.3442,0.7422],[0.3684,0.7418],[0.3928,0.7407],[0.4175,0.7389],[0.4425,0.7364],[0.4678,0.7332],[0.4933,0.7292],[0.5193,0.7245],[0.5455,0.7191],[0.5721,0.7129]]]],["T",0.6821,[[[0.0049,0.729],[0.6768,0.729],[0.6768,0.5869],[0.4351,0.5869],[0.4351,0.0],[0.2471,0.0],[0.2471,0.5869],[0.0049,0.5869]]]],["H",0.8369,[[[0.0918,0.729],[0.2798,0.729],[0.2798,0.4512],[0.5571,0.4512],[0.5571,0.729],[0.7451,0.729],[0.7451,0.0],[0.5571,0.0],[0.5571,0.3091],[0.2798,0.3091],[0.2798,0.0],[0.0918,0.0]]]],["O",0.8501,[[[0.4248,0.7422],[0.4921,0.7382],[0.5532,0.7261],[0.6083,0.706],[0.6573,0.6778],[0.7002,0.6416],[0.7361,0.5983],[0.7639,0.5489],[0.7839,0.4933],[0.7958,0.4316],[0.7998,0.3638],[0.7958,0.2961],[0.7839,0.2346],[0.7639,0.1791],[0.7361,0.1297],[0.7002,0.0864],[0.6573,0.0502],[0.6083,0.0221],[0.5532,0.0019],[0.4921,-0.0101],[0.4248,-0.0142],[0.3577,-0.0101],[0.2966,0.0019],[0.2416,0.0221],[0.1926,0.0502],[0.1497,0.0864],[0.1137,0.1297],[0.0858,0.1791],[0.0658,0.2346],[0.0538,0.2961],[0.0498,0.3638],[0.0538,0.4316],[0.0658,0.4933],[0.0858,0.5489],[0.1137,0.5983],[0.1497,0.6416],[0.1926,0.6778],[0.2416,0.706],[0.2966,0.7261],[0.3577,0.7382]],[[0.4248,0.606],[0.392,0.6034],[0.3622,0.5958],[0.3356,0.5831],[0.312,0.5653],[0.2915,0.5425],[0.2745,0.515],[0.2612,0.4834],[0.2517,0.4477],[0.246,0.4078],[0.2441,0.3638],[0.246,0.3199],[0.2517,0.2802],[0.2612,0.2445],[0.2745,0.213],[0.2915,0.1855],[0.312,0.1627],[0.3356,0.1449],[0.3622,0.1322],[0.392,0.1246],[0.4248,0.1221],[0.4578,0.1246],[0.4877,0.1322],[0.5145,0.1449],[0.5381,0.1627],[0.5586,0.1855],[0.5756,0.213],[0.5889,0.2445],[0.5984,0.2802],[0.6041,0.3199],[0.606,0.3638],[0.6041,0.4078],[0.5984,0.4477],[0.5889,0.4834],[0.5756,0.515],[0.5586,0.5425],[0.5381,0.5653],[0.5145,0.5831],[0.4877,0.5958],[0.4578,0.6034]]]],["F",0.6831,[[[0.0918,0.729],[0.5991,0.729],[0.5991,0.5869],[0.2798,0.5869],[0.2798,0.4512],[0.5801,0.4512],[0.5801,0.3091],[0.2798,0.3091],[0.2798,0.0],[0.0918,0.0]]]]],scale=.96,total=letters.reduce((s,[,u])=>s+u*scale+.020,0),letterAt=(u,y,d)=>F.at(F.L*.584+total*.50-u,21.70+y,d);
+ const letters=GASTHOF_GLYPHS,scale=.96,total=letters.reduce((s,[,u])=>s+u*scale+.020,0),letterAt=(u,y,d)=>F.at(F.L*.584+total*.50-u,21.70+y,d);
  let tx=0;
  for(const [c,adv,raw] of letters){
   const rings=raw.map(r=>r.map(([x,y])=>[tx+x*scale,y*scale])),m=rings[0],p=rings.slice(1);
@@ -11042,6 +11246,7 @@ function houseBatch60({T,scene,city,h,streetMaterial}){
  berblingerCorner96({T,scene,city,rim:berblingerSouth96,h,terrainCover,streetMaterial});
  berblingerStreet97({T,scene,city,rims:berblingerRims97,drain:berblingerDrain97,h,terrainCover,streetMaterial});
  ulmerFachwerk98({T,scene,city,roadEdge:ulmerRim98,h,terrainCover,streetMaterial});
+ ulmerRoterGasthof99({T,scene,city,roadEdge:ulmerRim99,h,terrainCover,streetMaterial});
  whiteBarn92({T,scene,footprint:buildings[1],xy,h,terrainCover,streetMaterial});
  // Register the exact rendered replacement roof in the existing house
  // directory instead of drawing a duplicate LoD2 skin just for the index.
@@ -14619,6 +14824,22 @@ bachVerges45({T,scene,h,terrainCover});
   const x=45.4,z=-54.7,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.84,z);controls.target.set(53.8,16.3,-63.9);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ const roter99Camera=(near)=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=near?7.04:narrow?10.50:13.12,z=near?-344.42:narrow?-349.95:-350.79,y=h(x,z);
+  camera.fov=narrow?(near?82:82):(near?63:63);camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+(near?2.16:4.84),z);controls.target.set(near?31.84:35.47,near?16.10:17.13,near?-346.47:-355.09);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('roterGasthof99View').onclick=()=>roter99Camera(false);
+ $('gasthofErker99View').onclick=()=>roter99Camera(true);
+ $('gasthofPortal99View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=narrow?25.62:28.30,z=narrow?-361.91:-359.13,y=h(x,z);
+  camera.fov=narrow?81:59;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.93,z);controls.target.set(43.94,15.11,-363.64);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  const fachwerk98Camera=(near)=>{

@@ -625,3 +625,11 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Für den Schriftzug wurde die frei lizenzierte Schrift DejaVu Sans Bold als Umrissvorlage verwendet. Blickpunkte im Quer- und Hochformat geprüft.
 - Der lokale Asphaltabschnitt an der Ulmer Straße bleibt auch bei eingeschaltetem Luftbild sichtbar und nutzt dieselben Straßenquerschnitte wie der restliche Straßenverlauf.
 - An der Einmündung wurden die beiden Asphaltflächen aus derselben Geometrie zugeschnitten, damit sie sich nicht überlagern und flackern.
+
+## 0.99 · Roter Gasthof: Erker, Eingang und gepflasterter Hof
+
+- [Hofgiebel und Erker im August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15774%2C9.85583&heading=122&pitch=-2) und [Straßenfront mit Eingang und Fensterfaschen](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15784%2C9.85596&heading=101&pitch=6), LGL DOP20, DGM und LoD2 `DEBW_001000c21oB`. Dachkontur und große Baukörper sind amtlich gestützt; der vordere Eingangsgiebel und der Erker wurden aus den sichtbaren Fassaden rekonstruiert. Die vom Straßenbild teilweise verdeckte Geometrie ist angenähert.
+- Neu: 44 ausgesparte Tür- und Fensteröffnungen, cremefarbene Fensterfaschen mit geometrischem Mäander, fünfflächiger Erker mit dunkler Blechhaube und der zweizeilige, räumliche Schriftzug GAST/HOF am Hofgiebel. Die separate Außentreppe führt zum vertieften Eingang und hat ein segmentiertes gewölbtes Vordach.
+- Der Hof ist als höhenfolgende, durchgehende Pflasterfläche modelliert. Efeu, Sträucher und Sockel bleiben eigene räumliche Elemente. Keine Fotos auf die Fassaden projiziert.
+- Geprüft: alle 44 Laibungen per Sichtstrahl, drei Punkte auf dem Hofbelag und die drei Kamerastandorte in Hoch- und Querformat.
+- Der Straßenbelag und der Gehweg treffen an der bestehenden Fahrbahnkante zusammen; die neue Gehwegfläche reicht bis zum Haussockel.

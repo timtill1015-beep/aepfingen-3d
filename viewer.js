@@ -51,7 +51,44 @@ async function run(renderer){
    const x=left+gx*(td.i0+i/td.f),z=top+gz*(td.j0+j/td.f);
    return garageGrade52(x,z,T.MathUtils.lerp(coarseTri(x,z),td.heights[j*td.cols+i]-base,weight));
  };
+ // Small refinement window around the mapped Saubach: the outer height
+ // and normals stay on their original coarse-cell edges.
+ const wm105=waterways.find(w=>w.name==='Saubach'),wline105=wm105?.points.slice(25,29).map(xy)??[];
+ const wi105=Math.floor((54-left)/gx),wj105=Math.floor((-428-top)/gz),we105=Math.ceil((98-left)/gx),wn105=Math.ceil((-371-top)/gz),sf105=16;
+ const xw105=left+wi105*gx,xe105=left+we105*gx,zw105=top+wj105*gz,ze105=top+wn105*gz;
+ const ds105=[0];for(let i=1;i<wline105.length;i++)ds105.push(ds105[i-1]+Math.hypot(wline105[i][0]-wline105[i-1][0],wline105[i][1]-wline105[i-1][1]));
+ const len105=ds105.at(-1),saubachCell105=(i,j)=>valid&&wline105.length===4&&i>=wi105&&i<we105&&j>=wj105&&j<wn105;
+ function project105(x,z){
+  let near={s:0,d:0,dist:Infinity};
+  for(let i=1;i<wline105.length;i++){
+   const [ax,az]=wline105[i-1],[bx,bz]=wline105[i],L=ds105[i]-ds105[i-1],ux=(bx-ax)/L,uz=(bz-az)/L,
+    t=T.MathUtils.clamp((x-ax)*ux+(z-az)*uz,0,L),X=ax+t*ux,Z=az+t*uz,dd=Math.hypot(x-X,z-Z);
+   if(dd<near.dist)near={s:ds105[i-1]+t,d:(x-X)*-uz+(z-Z)*ux,dist:dd};
+  }
+  return near;
+ }
+ const blend105=s=>T.MathUtils.smoothstep(Math.min(s,len105-s),.42,7.45);
+ const flow105=s=>8.55-.00455*s;
+ const half105=s=>.84+.068*Math.sin(s*.37)+.047*Math.sin(s*1.05);
+ function riverVertex105(i,j){
+  const x=xw105+gx*i/sf105,z=zw105+gz*j/sf105,y=coarseTri(x,z);
+  if(i===0||j===0||i===(we105-wi105)*sf105||j===(wn105-wj105)*sf105)return y;
+  const {s,d,dist}=project105(x,z);if(dist>=4.37)return y;
+  const A=half105(s),w=blend105(s)*(1-T.MathUtils.smoothstep(dist,A+1.85,4.35));
+  const inside=flow105(s)-.375+.043*Math.sin(s*1.54+d*5.15);
+  const shore=flow105(s)+.055+.065*Math.sin(s*.83+d);
+  const bank=flow105(s)+.69+.14*Math.sin(s*.63+d*1.79)+Math.min(.18,Math.max(0,y-flow105(s)-.64)*.68);
+  const profile=dist<A?T.MathUtils.lerp(inside,shore,T.MathUtils.smoothstep(dist,A*.55,A+.18)):T.MathUtils.lerp(shore,bank,T.MathUtils.smoothstep(dist,A-.10,A+1.83));
+  return T.MathUtils.lerp(y,profile,w);
+ }
+ function riverH105(x,z){
+  const u=(x-xw105)/gx*sf105,v=(z-zw105)/gz*sf105,
+    i=Math.max(0,Math.min((we105-wi105)*sf105-1,Math.floor(u))),j=Math.max(0,Math.min((wn105-wj105)*sf105-1,Math.floor(v)));
+  return triH(u-i,v-j,riverVertex105(i,j),riverVertex105(i,j+1),riverVertex105(i+1,j+1),riverVertex105(i+1,j));
+ }
+
  const terrainHeight=(x,z)=>{
+  if(valid&&wline105.length===4&&x>=xw105&&x<=xe105&&z>=zw105&&z<=ze105)return riverH105(x,z);
   if(valid&&x>=gx0&&x<=gx1&&z>=gz0&&z<=gz1)return garageHeight52(x,z);
   if(!td)return coarseTri(x,z);
   const fu=((x-left)/gx-td.i0)*td.f,fv=((z-top)/gz-td.j0)*td.f;
@@ -144,7 +181,7 @@ async function run(renderer){
    terrainTiles35.add(tile);
   }
  }
- makeTerrainTiles35({width:gridW35,depth:gridD35,step:32,type:'Ort',inactive:(i,j)=>localCell(i,j)||garageCell52(i,j),
+ makeTerrainTiles35({width:gridW35,depth:gridD35,step:32,type:'Ort',inactive:(i,j)=>localCell(i,j)||garageCell52(i,j)||saubachCell105(i,j),
    point:(i,j)=>({x:left+i*gx,y:datum35(i,j),z:top+j*gz,n:getN35(i,j)})});
  if(td){
   const w=td.cols-1,d=td.rows-1;
@@ -168,6 +205,10 @@ async function run(renderer){
   const x=gx0+gx*i/gf,z=gz0+gz*j/gf;
   return {x,z,y:garageVertex52(i,j),n:normal35(x,z)};
  }});
+ if(saubachCell105(wi105,wj105))makeTerrainTiles35({width:(we105-wi105)*sf105,depth:(wn105-wj105)*sf105,step:64,type:'Saubachbett',point:(i,j)=>{
+   const x=xw105+i*gx/sf105,z=zw105+j*gz/sf105;
+   return {x,z,y:riverVertex105(i,j),n:normal35(x,z)};
+ }});
  // Clip overlays against the same coarse and fine terrain triangles.
  function terrainCover(points,offset,uvFun){
   const outer=points.map(([x,z])=>new T.Vector2(x,z)),indices=T.ShapeUtils.triangulateShape(outer,[]);
@@ -184,7 +225,7 @@ async function run(renderer){
    const face=ix.map(i=>outer[i]),xs=face.map(p=>p.x),zs=face.map(p=>p.y);
    for(let j=Math.max(0,Math.floor((Math.min(...zs)-top)/gz));j<=Math.min(Math.round((bottom-top)/gz)-1,Math.floor((Math.max(...zs)-top)/gz));j++){
     for(let i=Math.max(0,Math.floor((Math.min(...xs)-left)/gx));i<=Math.min(Math.round((right-left)/gx)-1,Math.floor((Math.max(...xs)-left)/gx));i++){
-     const count=localCell(i,j)?td.f:garageCell52(i,j)?gf:1,dx=gx/count,dz=gz/count;
+     const count=saubachCell105(i,j)?sf105:localCell(i,j)?td.f:garageCell52(i,j)?gf:1,dx=gx/count,dz=gz/count;
      for(let jj=0;jj<count;jj++)for(let ii=0;ii<count;ii++){
      const x=left+i*gx+ii*dx,z=top+j*gz+jj*dz;
      if(x+dx<Math.min(...xs)||x>Math.max(...xs)||z+dz<Math.min(...zs)||z>Math.max(...zs))continue;
@@ -228,6 +269,7 @@ async function run(renderer){
    const begin=h(...line[0]),end=h(...line.at(-1)), isBridge=item.bridge;
    for(let i=1;i<line.length;i++){
     const [x0,z0]=line[i-1],[x1,z1]=line[i],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.01)continue;
+    if(joinedWater&&item===wm105&&wline105.length===4&&i>=26&&i<=28){before+=len;continue;}
     const nx=-dz/len*w,nz=dx/len*w;const chunks=Math.ceil(len/(joinedWater?1.15:type==='water'?3:5));
     const offset=type==='water'?.15:type==='rail'?.24:.17;
     for(let n=0;n<chunks;n++){
@@ -767,6 +809,91 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   g.userData.g104.drive=[xz(p(L*.5,0,0)),xz(p(L*.5,2.2,0))];
  }
  ulmerBruecke104();
+ function saubachAue105(){
+  if(!saubachCell105(wi105,wj105))return;
+  const root=new T.Group();root.name='Saubach · geformtes Bachbett und Ufer an der Ulmer Brücke';scene.add(root);
+  const water=new T.Group();water.name='Saubach · durchgehende flache Wasserfläche am Steg';hydro.add(water);
+  const V=(x,y,z)=>new T.Vector3(x,y,z),cent=s=>{
+   let i=ds105.findIndex((v,i)=>i>0&&v>=s);if(i<1)i=ds105.length-1;
+   const a=wline105[i-1],b=wline105[i],f=(s-ds105[i-1])/(ds105[i]-ds105[i-1]);return a.map((k,j)=>k+(b[j]-k)*f);
+  };
+  function loc(s,d,y){
+   const C=cent(s),A=cent(Math.max(0,s-.45)),B=cent(Math.min(len105,s+.45)),L=Math.hypot(B[0]-A[0],B[1]-A[1]);
+   return V(C[0]-(B[1]-A[1])*d/L,y,C[1]+(B[0]-A[0])*d/L);
+  }
+  const pos=[],col=[],uv=[],shore=[],gravel=[],leaf=[],leCol=[];
+  let seed=1053844;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
+  const paint=(list,a,b,c,d)=>list.push(a,b,c,a,c,d);
+  function g(name,parent,m,pts,uv=null,rgb=null){
+   const geom=new T.BufferGeometry();
+   geom.setAttribute('position',new T.Float32BufferAttribute(pts.flatMap(p=>p.toArray()),3));geom.setAttribute('uv',new T.Float32BufferAttribute(uv??pts.flatMap(p=>[p.x*.76,p.z*.76]),2));
+   if(rgb)geom.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geom.computeVertexNormals();geom.computeBoundingSphere();
+   const o=new T.Mesh(geom,m);o.name=name;o.receiveShadow=true;parent.add(o);return o;
+  }
+  const n=Math.ceil(len105/.385),M=9;
+  for(let i=0;i<n;i++)for(let j=0;j<M;j++){
+   const s=i*len105/n,t=(i+1)*len105/n,d=-1+2*j/M,e=-1+2*(j+1)/M;
+   const at=(s,d)=>{
+    const C=cent(s),blend=blend105(s),w=T.MathUtils.lerp(.95,half105(s)*.998,blend),Y=T.MathUtils.lerp(coarseTri(...C)+.15,flow105(s),blend);
+    return loc(s,d*w,Y+.005*blend*Math.sin(s*9.8+d*5.2)*Math.cos(d*4.3-s*6.7));
+   };
+   const P=[at(s,d),at(t,d),at(t,e),at(s,e)];
+   for(const k of [0,1,2,0,2,3]){
+    const a=k===0||k===3?s:t,b=k<2?d:e;
+    const c=new T.Color().setRGB(.055+.021*Math.sin(a*1.72+b*3.6),.108+.035*Math.cos(a*1.08-b*6.1),.093+.017*Math.cos(a*1.41+b*8.9));
+    if(Math.abs(b)>.73)c.multiplyScalar(.68+.09*Math.sin(a*1.26));pos.push(P[k]);uv.push(a*.44,(b+1)*.84);col.push(c.r,c.g,c.b);
+   }
+  }
+  const pixel=new Uint8Array(64*64*4);
+  for(let j=0;j<64;j++)for(let i=0;i<64;i++){
+   const k=(j*64+i)*4,a=i*Math.PI/32,b=j*Math.PI/32;
+   pixel.set([Math.round(128+17*Math.sin(a*4+b*3)+8*Math.cos(a*7-b*4)),Math.round(128+18*Math.cos(a*2+b*4)+7*Math.sin(a*9+b*5)),250,255],k);
+  }
+  const ripples=new T.DataTexture(pixel,64,64);ripples.wrapS=ripples.wrapT=T.RepeatWrapping;ripples.magFilter=T.LinearFilter;ripples.minFilter=T.LinearFilter;ripples.needsUpdate=true;
+  const wm=new T.MeshStandardMaterial({color:0xffffff,roughness:.27,metalness:.21,side:T.DoubleSide,vertexColors:true,normalMap:ripples,normalScale:new T.Vector2(.29,.29)});
+  const channel=g('Saubach · schmaler Wasserspiegel mit Längswellen',water,wm,pos,uv,col);
+  const earth=streetMaterial('gravel_58',1.33,.54,0x89755c),herb=streetMaterial('grass_path_2',1.64,.42,0x758647);
+  const at=(s,d,dy=.018)=>{const a=loc(s,d,0);a.y=h(a.x,a.z)+dy;return a;};
+  // Draped soil retains the same triangles as the refined terrain, so it
+  // cannot flicker or poke out as a strip above the bank.
+  for(const side of [-1,1]){
+   const ins=[],outs=[];
+   for(let i=0;i<=85;i++){
+    const s=6.1+(len105-12.4)*i/85,fade=T.MathUtils.smoothstep(Math.min(i,85-i),0,11);
+    const I=half105(s)*.65+.045*Math.sin(s*2.7),B=I+fade*(.69+.17*Math.sin(s*.76)+.09*Math.sin(s*2.3))+.009;
+    ins.push(xz105(s,side*I));outs.push(xz105(s,side*B));
+   }
+   const o=new T.Mesh(terrainCover([...ins,...outs.reverse()],.013,(x,z)=>[x*.86,z*.86]),earth);
+   o.name='Saubach · schmale feuchte Schotter- und Erdkante';o.receiveShadow=true;root.add(o);
+  }
+  function xz105(s,d){const a=loc(s,d,0);return [a.x,a.z];}
+  const blueDeck=scene.getObjectByName('Blauer Fußgängersteg · eigenes Betondeck'),viewBase=scene.getObjectByName('Brücke · Ulmer Straße');
+  const box=new T.Box3().setFromObject(blueDeck),box2=new T.Box3().setFromObject(viewBase),plantBlock=p=>(p.x>box.min.x-.5&&p.x<box.max.x+.3&&p.z>box.min.z-.4&&p.z<box.max.z+.5)||(p.x>box2.min.x-.3&&p.x<box2.max.x+.4&&p.z>box2.min.z-.4&&p.z<box2.max.z+.3);
+  const reed=[0x4f6330,0x7d8948,0x65713c,0x607a42,0x394b2b,0x7c7845].map(c=>new T.Color(c));let tuftCount=0;
+  for(let i=0;i<2570;i++){
+   const s=6+r()*(len105-12),side=i%2?1:-1,d=side*(.92+r()*3.24),p=at(s,d,-.025);
+   if(plantBlock(p)||p.y<flow105(s)-.01||r()>.84+.14*Math.sin(s*.53+d*1.04))continue;
+   const tall=.12+Math.pow(r(),1.72)*.67,w=.021+r()*.054;tuftCount++;
+   for(let j=0;j<6;j++){
+    const a=r()*6.283,X=Math.cos(a),Z=Math.sin(a),J=p.clone().add(V(X*.07*r(),0,Z*.07*r())),B=J.clone().add(V(X*w,0,Z*w)),C=J.clone().add(V(Z*.105,tall*.56,-X*.108)),D=C.clone().add(V(X*w*.72,.012,Z*w*.72)),E=C.clone().add(V(Z*.17,tall*.53,-X*.17));
+    leaf.push(J,B,C,C,B,D,C,D,E);
+    const color=reed[(i+j)%reed.length].clone().multiplyScalar(.66+r()*.40);for(let k=0;k<9;k++)leCol.push(color.r,color.g,color.b);
+   }
+  }
+  g('Saubach · freistehende Seggen und Grashalme',root,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.96,side:T.DoubleSide}),leaf,null,leCol);
+  const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.95}),1000),o=new T.Object3D();
+  let stoneCount=0;
+  for(let i=0;i<1000;i++){
+   const s=5.8+r()*(len105-11.6),d=(.79+r()*.96)*(i%2?1:-1),p=at(s,d,.003);
+   if(plantBlock(p)||p.y<flow105(s)-.083)continue;
+   const w=.026+r()*.116,H=w*(.21+r()*.26);o.position.copy(p);o.scale.set(w,H,w*(.5+r()*.64));o.rotation.set(.21*r(),r()*6.283,.21*r());o.updateMatrix();
+   const k=.74+r()*.29;stones.setMatrixAt(stoneCount,o.matrix);stones.setColorAt(stoneCount++,new T.Color(0x9b8d70).multiplyScalar(k));
+  }
+  stones.count=stoneCount;stones.computeBoundingSphere();stones.name='Saubach · einzelne Kiesel und größere Lesesteine';stones.receiveShadow=true;root.add(stones);
+  root.userData.h105={tuftCount,stoneCount,channel:channel.name,len105,probes:[8,14,20,25,32,39,44].map(s=>[...cent(s),flow105(s)])};
+ }
+ saubachAue105();
+
 
  $('water').hidden=!waterways.length;$('water').onclick=()=>{hydro.visible=!hydro.visible;$('water').setAttribute('aria-pressed',String(hydro.visible));};
  const photoButton=$('photo');
@@ -909,7 +1036,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const m=new T.Mesh(g,material);if([2,3,4,5].some(i=>cityBatches[i]===batch))m.castShadow=m.receiveShadow=true;m.userData.owners=batch.owners;scene.add(m);meshes.push(m);
  }
  if(trees.length){
-  const repl102=adlerBaeume102(T,scene,trees,h,xy);
+  const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);
   const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i))return false;const [x,z]=xy([lon,lat]);return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
   const canopy=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.94}),simplifiedTrees.length*2);
@@ -3361,19 +3488,20 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
  q.userData.h99={holeCount:holes.length,holes,bay,frontDoor:porchU,court:[[13.04,-335.48],[20.79,-340.45],[32.63,-336.33]],sign:'GASTHOF',ornamentFaces:ornaments.length/3};
 }
 
-function adlerBaeume102(T,scene,trees,h,xy){
- const profiles={
+function adlerBaeume102(T,scene,trees,h,xy,zone){
+ const isBrook=zone==='saubach';
+ const profiles=isBrook?{730:[3.55,3.98,.33,.72,0x526c39],756:[4.33,3.99,.41,.42,0x4c6434],775:[4.28,3.62,.35,.68,0x5d7540]}:{
   772:[1.55,1.31,.45,.10,0x546a38],865:[1.78,1.56,.20,.28,0x566d35],
   878:[2.02,1.73,.30,.16,0x465b2a],919:[2.22,1.93,.36,.19,0x5c7238],
   926:[2.67,2.28,.45,.23,0x536e3d],934:[1.97,1.62,.31,.17,0x677348],
   959:[2.23,1.99,.40,.25,0x4a6139],969:[2.91,2.55,.47,.21,0x486136]
  };
- const root=new T.Group();root.name='Adler-Hof · acht individuelle Baumkronen';scene.add(root);
+ const root=new T.Group();root.name=isBrook?'Saubach · drei differenzierte Uferbäume':'Adler-Hof · acht individuelle Baumkronen';scene.add(root);
  const V=(x,y,z)=>new T.Vector3(x,y,z),up=V(0,1,0),point=(a,b,t)=>a.clone().lerp(b,t);
  const branchPos=[],branchColor=[],leafPos=[],leafColor=[],replaced=new Set(),details=[];
  for(const raw of Object.keys(profiles)){
   const id=+raw,[lon,lat,H]=trees[id]??[],[rx,rz,clear,bend,tint]=profiles[id], [x,z]=Number.isFinite(lon)?xy([lon,lat]):[0,0];
-  if(!Number.isFinite(H)||x<-8||x>55||z>-280||z<-390)continue;
+  if(!Number.isFinite(H)||(isBrook?(x<61||x>106||z<-422||z>-382):(x<-8||x>55||z>-280||z<-390)))continue;
   const Y=h(x,z),g=V(x,Y-.05,z),q=V(x+bend,Y+H*.61,z-bend*.38);
   let seed=id*8191+5851;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
   const az=r()*6.283,clr=new T.Color(tint);const startB=branchPos.length,startL=leafPos.length;
@@ -3387,6 +3515,7 @@ function adlerBaeume102(T,scene,trees,h,xy){
    }
   }
   function leaf(c,s,dir){
+   if(isBrook)s*=1.33;
    const u=V(Math.cos(dir),-.30+.82*r(),Math.sin(dir)).normalize().multiplyScalar(s),
     v=V(-Math.sin(dir),-.44+.7*r(),Math.cos(dir)).normalize().multiplyScalar(s*(.29+r()*.24));
    const a=c.clone().addScaledVector(u,-.54),b=c.clone().addScaledVector(v,.91).addScaledVector(u,-.12),d=c.clone().addScaledVector(u,.67),
@@ -3438,8 +3567,8 @@ function adlerBaeume102(T,scene,trees,h,xy){
   const o=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness}));
   o.name=name;o.castShadow=o.receiveShadow=true;root.add(o);
  };
- mesh('Adler-Hof · gewachsene Stämme, Astgabeln und Zweige',branchPos,branchColor,.98);
- mesh('Adler-Hof · Blattgeometrie mit geknickten Mittelrippen',leafPos,leafColor,.93);
+ mesh((isBrook?'Saubach':'Adler-Hof')+' · gewachsene Stämme, Astgabeln und Zweige',branchPos,branchColor,.98);
+ mesh((isBrook?'Saubach':'Adler-Hof')+' · Blattgeometrie mit geknickten Mittelrippen',leafPos,leafColor,.93);
  root.userData.trees102=details;
  return replaced;
 }
@@ -15457,6 +15586,15 @@ bachVerges45({T,scene,h,terrainCover});
   camera.position.set(x,h(x,z)+(side?2.55:2.52),z);controls.target.set(79.4,10.96,-400.41);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ const water105Camera=(side)=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=side?88.71:84.46,z=side?-389.74:-381.28;
+  camera.fov=narrow?83:60;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,h(x,z)+(side?2.45:3.34),z);controls.target.set(81.35,9.43,-397.85);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('saubachUfer105View').onclick=()=>water105Camera(false);
+ $('saubachWasser105View').onclick=()=>water105Camera(true);
  $('ulmerBruecke104View').onclick=()=>saubach104Camera(false);
  $('ulmerSteg104View').onclick=()=>saubach104Camera(true);
  $('adlerBaeume102View').onclick=()=>{

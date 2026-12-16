@@ -15684,17 +15684,45 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const footLen=.38,headLen=.59,treadSt=(lenSt-footLen-headLen)/nSt,halfSt=.78;
   const stepCap=streetMaterial('rock_wall_02',1.33,.46,0xb7b0a1);
   const stepFront=streetMaterial('plastered_wall',1.47,.47,0x93918a);
-  const stepLedge=new T.MeshStandardMaterial({color:0xb0a796,roughness:.91});
-  // Each tread has a vertical riser, capstone and slightly worn edge.
-  piece(stairGroup,new T.BoxGeometry(footLen+.24,.185,2*halfSt),stepCap,footLen*.5-.07,-.092,0);
+  const stepStone127=stepCap.clone();stepStone127.vertexColors=true;stepStone127.roughness=.97;
+  function stoneUV127(geo,unit,phase=0){
+   const p=geo.attributes.position,n=geo.attributes.normal,uv=[];
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));
+    if(ny>=nx&&ny>=nz)uv.push(z/unit+phase,x/unit-phase);
+    else if(nx>=nz)uv.push(z/unit+phase,y/unit-phase);
+    else uv.push(x/unit+phase,y/unit-phase);
+   }
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  }
+  const foot127=piece(stairGroup,new T.BoxGeometry(footLen+.24,.185,2*halfSt),stepCap,footLen*.5-.07,-.092,0);
+  foot127.name='Kirchhofaufgang · unteres Steinpodest';
+  stoneUV127(foot127.geometry,1.33,.19);
   for(let i=0;i<nSt;i++){
    const x=footLen+treadSt*(i+.5),y=(i+1)*riseSt;
-   piece(stairGroup,new T.BoxGeometry(treadSt+.012,riseSt+.88,2*halfSt),stepFront,x,y-(riseSt+.88)*.5,0);
-   piece(stairGroup,new T.BoxGeometry(treadSt+.018,.070,2*halfSt+.026),stepCap,x-.011,y-.029,0);
-   piece(stairGroup,new T.BoxGeometry(.035,.047,2*halfSt+.031),stepLedge,x-treadSt*.5-.014,y-.014,0);
-   if(i%4===0)piece(stairGroup,new T.BoxGeometry(treadSt-.014,.004,.015),wallCap,x,y+.007,.21-i*.022);
+   const riser=piece(stairGroup,new T.BoxGeometry(treadSt+.012,riseSt+.88,2*halfSt),stepFront,x,y-(riseSt+.88)*.5,0);
+   riser.name='Kirchhofaufgang · Setzstufe '+(i+1);
+   stoneUV127(riser.geometry,1.47,y*.19);
+   // One shaped stone nosing per step, not a second bright strip over the tread.
+   const front=-treadSt*.5-.031,back=treadSt*.5-.002;
+   const profile127=new T.Shape();
+   profile127.moveTo(front,-.057);profile127.lineTo(front,-.008);profile127.lineTo(front+.011,.006);
+   profile127.lineTo(back,.006);profile127.lineTo(back,-.065);profile127.lineTo(front+.008,-.065);profile127.closePath();
+   const depth=2*halfSt+.026,geo=new T.ExtrudeGeometry(profile127,{depth,bevelEnabled:false,steps:1});
+   geo.translate(0,0,-depth*.5);stoneUV127(geo,1.33,i*.293);
+   const v=geo.attributes.position,n=geo.attributes.normal,colors=[];
+   const tone=.95+.06*Math.sin((i+1)*2.02);
+   for(let j=0;j<v.count;j++){
+    const rim=Math.max(0,Math.abs(n.getX(j))*.04+.04*Math.max(0,1-Math.abs(v.getX(j)-front)/.065));
+    const k=tone+rim+.022*Math.sin(v.getZ(j)*7.4+i*4.1);
+    colors.push(k,k*.994,k*.982);
+   }
+   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+   const tread=piece(stairGroup,geo,stepStone127,x,y,0);
+   tread.name='Kirchhofaufgang · gefaste Steinstufe '+(i+1);
   }
-  piece(stairGroup,new T.BoxGeometry(headLen+.13,.231,2*halfSt+.17),stepCap,lenSt-headLen*.48,heightSt-.11,0);
+  const head127=piece(stairGroup,new T.BoxGeometry(headLen+.13,.231,2*halfSt+.17),stepCap,lenSt-headLen*.48,heightSt-.11,0);
+  head127.name='Kirchhofaufgang · oberes Steinpodest';stoneUV127(head127.geometry,1.33,.43);
   const cheekMat=streetMaterial('plastered_wall',1.61,.62,0x767972);
   for(const z of [-halfSt-.141,halfSt+.141]){
    const line=new T.Shape();
@@ -15710,19 +15738,39 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
    const headCap=piece(stairGroup,new T.BoxGeometry(.65,.079,.310),stepCap,lenSt-.245,heightSt+.09,z);
    headCap.rotation.z=-Math.atan2(.27,.65);
   }
-  // Slim handhold along the wall: the main boundary railing remains separate from the stair.
-  const wallHand=new T.MeshStandardMaterial({color:0x5e625a,roughness:.75,metalness:.29});
-  const rod25=(p,q,r)=>{
-   const d=q.clone().sub(p),mid=p.clone().lerp(q,.5),m=piece(stairGroup,new T.CylinderGeometry(r,r,d.length(),9),wallHand,mid.x,mid.y,mid.z);
-   m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
+  // Single handrail already represented on the stair. Its fit is derived
+  // from the actual cheek cap geometry, not an independently drawn ramp.
+  const rail127=new T.Group();rail127.name='Kirchhofaufgang · Handlauf mit fünf Befestigungen';
+  stairGroup.add(rail127);
+  const steel127=new T.MeshStandardMaterial({color:0x555a56,roughness:.48,metalness:.59});
+  const base127=new T.MeshStandardMaterial({color:0x444946,roughness:.7,metalness:.41});
+  const capZ127=-halfSt-.141,cheekA127=.18,cheekB127=lenSt-.55;
+  const cheekTilt127=Math.atan2(heightSt+.24-.298,cheekB127-cheekA127);
+  const cheekTop127=x=>.298+Math.tan(cheekTilt127)*(x-cheekA127)+.041/Math.cos(cheekTilt127);
+  const rod127=(name,p,q,r,mat=steel127)=>{
+   const d=q.clone().sub(p),mid=p.clone().lerp(q,.5);
+   const m=piece(rail127,new T.CylinderGeometry(r,r,d.length(),12),mat,mid.x,mid.y,mid.z);
+   m.name=name;m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
+   return m;
   };
   const topRails=[];
-  for(const t of [.06,.30,.55,.80,.96]){
-   const x=footLen+(lenSt-footLen-headLen)*t,y=.29+heightSt*t,z=-halfSt-.13;
-   const lo=new T.Vector3(x,y,z),hi=lo.clone().add(new T.Vector3(0,.66,0));
-   rod25(lo,hi,.014);topRails.push(hi);
+  for(const [i,t] of [.065,.29,.52,.755,.933].entries()){
+   const x=T.MathUtils.lerp(cheekA127,cheekB127,t),y=cheekTop127(x);
+   const plate=piece(rail127,new T.CylinderGeometry(.038,.038,.015,12),base127,x,y+.003,capZ127);
+   plate.rotation.z=cheekTilt127;plate.name='Handlauf · angeschraubte Fußplatte '+(i+1);
+   for(const z of [-.024,.024]){
+    const bolt=piece(rail127,new T.CylinderGeometry(.005,.005,.006,6),steel127,x,y+.014,capZ127+z);
+    bolt.rotation.z=cheekTilt127;bolt.name='Handlauf · Sechskantschraube';
+   }
+   const lo=new T.Vector3(x,y-.009,capZ127),hi=new T.Vector3(x,y+.66,capZ127);
+   rod127('Handlauf · Pfosten '+(i+1),lo,hi,.016);
+   topRails.push(hi);
   }
-  for(let j=1;j<topRails.length;j++)rod25(topRails[j-1],topRails[j],.023);
+  const dRail127=topRails.at(-1).clone().sub(topRails[0]).normalize();
+  const ends127=[topRails[0].clone().addScaledVector(dRail127,-.12),topRails.at(-1).clone().addScaledVector(dRail127,.13)];
+  rod127('Handlauf · durchgehendes Rundrohr',...ends127,.023);
+  for(const v of ends127)piece(rail127,new T.SphereGeometry(.023,12,8),steel127,v.x,v.y,v.z).name='Handlauf · geschlossene Rohrkappe';
+  rail127.userData.posts127=topRails.map(p=>[p.x,cheekTop127(p.x),p.z]);
   stairGroup.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   bakeStaticDetails(stairGroup);
 
@@ -18174,7 +18222,7 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
  };
  $('stairView').onclick=()=>{
   stopFlight();$('detail').textContent='';
-  const x=88.25,z=-70.63,y=h(x,z);
+  const x=88.67,z=-71.85,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(83.4,y+1.65,-73.95);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();

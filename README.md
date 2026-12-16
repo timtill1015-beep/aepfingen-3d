@@ -44,3 +44,6 @@ Drei modellierte Asphalt-Reparaturspuren sind dezente Farbabstufungen innerhalb 
 
 ## Version 1.26: Kirchhofweg und niedrige Wegmauer
 Der Treppenfuß geht direkt in die Gehwegfläche über. Das frühere zweite Pflastermesh ist entfernt; das Höhenprofil ist am Aufgang lokal feiner unterteilt und am Rinnenrand unverändert. Pflaster, Wiese und Geländekachel sind unter den unteren Tritten ausgeschnitten. Die Abdeckung der niedrigen Wegmauer hat eine matte Steintextur; ihre Eckpunkte sind mit den angrenzenden Abschnitten geteilt. `node scripts/check-kirchweg126.mjs` prüft die Geometrie im Modell, nicht vor Ort.
+
+## Version 1.27: Handlauf und Steinstufen am Kirchhof
+Der vorhandene einseitige Handlauf folgt der modellierten Mauerabdeckung. Fünf Pfosten sitzen auf Fußplatten; das Rohr ist durchgehend. Die Treppe hat gefaste Steinkanten mit maßstäblich abgebildeter Textur statt zusätzlicher heller Leisten. Der Nahblick zeigt den Handlauf aus leicht schräger Perspektive. Details sind rekonstruiert, nicht vor Ort vermessen.

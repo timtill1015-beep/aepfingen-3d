@@ -35,7 +35,7 @@ scene.updateMatrixWorld(true);
 const q=scene.getObjectByName('Breite Straße · weißer Giebel und Solarscheune');
 assert.ok(q);
 const ref=q.userData.openings70,b=q.userData.solar70;
-assert.equal(ref.length,23);
+assert.equal(ref.length,22);
 assert.equal(b.reduce((a,m)=>a+m.N,0),118);
 assert.equal(q.getObjectsByProperty('name','Sichtbare rote Rollladenblende').length,3);
 for(const {name,p,normal,kind} of ref){

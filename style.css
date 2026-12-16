@@ -14,3 +14,6 @@
 .panoref {margin:9px 0;color:#e5e8dc}
 .panoref small {display:block;margin-top:3px;opacity:.8}
 .panoref a {color:#ebd9aa}
+.house-directory {display:flex;align-items:center;gap:8px;margin:9px 0;color:#e5e8dc;font-size:12px}
+.house-directory select {min-width:0;flex:1;min-height:44px;background:#d8e6d0;color:#192725;border:1px solid #fff4;border-radius:8px;padding:4px 7px;font:inherit;font-weight:650}
+.house-directory select:focus-visible {outline:2px solid #fcf1af}

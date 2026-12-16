@@ -256,3 +256,23 @@ Bildbezug: [Straßenblick auf die beiden weißen Häuser](https://www.google.com
 [Hecke und Holzfassade](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15565,9.85932&heading=75&pitch=7),
 August 2023. Abmessungen von Fenstern, Balkonen und Pflaster sind geschätzt.
 Fotos wurden nicht als Fassadentexturen übernommen.
+
+## 0.49: 60 einzelne Häuser
+
+Das Menü „60 Häuser“ springt zu jedem der 60 bearbeiteten Gebäude.
+Die IDs und Baukörper stammen aus dem amtlichen LGL-LoD2-Modell. Für 41
+Gebäude wurden die vorhandenen, individuell erstellten 3D-Entwürfe
+eingebaut, überwiegend Dachflächen, Firste, Überstände und Dachabschlüsse
+nach Luftbild. Bei Nummer 33 bleibt der unbelegte Vorplatz weg. Für die
+übrigen 19 stammen die Dachflächen aus den amtlichen Polygonen; Farben
+sind aus innen liegenden Luftbildpixeln geschätzt, Kanten und Material
+sind modellierte Annäherungen. Bei Nummer 13 wurde nur die nördliche
+Dachfläche überarbeitet, da sich die südliche im Grundmodell mit dem
+kartierten Straßenrand überschneidet.
+
+60 eindeutige Gebäude im 3D-Modell erkannt; je 60 Kamerasprünge für
+Hochformat und Desktop geprüft. Gegen den kartierten Fahrbahnkern
+geprüft, keine zusätzlichen Durchfahrtshindernisse durch die neuen
+Details erkannt. Dieser Test prüft das Modell, nicht den Feldzustand.
+Nicht alle 60 Fassaden sind historisch oder fotografisch belegt; keine
+Fenster oder Haustüren für die unbekannten Straßenseiten erfunden.

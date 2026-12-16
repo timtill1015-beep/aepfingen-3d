@@ -1533,6 +1533,1840 @@ function yards48({T,scene,h,xy,roads,terrainCover,streetMaterial}){
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xe9e5db,roughness:.95,side:T.DoubleSide}));mesh.name='Hintere Straße · östliche Randmarkierung';scene.add(mesh);
  }
  edgeMarks48();
+
+ // BEGIN AEPFINGEN HOUSES 49
+ const houseDirectory49=[[1,"DEBW_001000c21sj",233.44,-53,10.24,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[2,"DEBW_001000c21su",319.43,-122.15,10.882,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[3,"DEBW_001000c21pk",205.61,-34.96,5.031,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[4,"DEBW_001000c21sw",336.94,-162.96,4.634,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[5,"DEBW_001000i6yzN",283.48,-101.14,5.664,"Hintere Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[6,"DEBW_001000c21ss",276.63,-97.09,6.723,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[7,"DEBW_001000c21B6",345.97,-137.32,10.747,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[8,"DEBW_001000c21tT",285.31,-137.31,9.614,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[9,"DEBW_001000pJAZX",10.29,-166.16,9.438,"Schulstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[10,"DEBW_001000c21pY",40.2,-180.09,8.273,"Breite Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[11,"DEBW_001000c21pM",115.18,-182.94,10.903,"Hauptstraße","Gebäudedetails aus LoD2 und Luftbild"],[12,"DEBW_001000c21oW",104.47,-284.76,11.715,"Hauptstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[13,"DEBW_001000c21q8",-4.52,-166.14,10.35,"Schulstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[14,"DEBW_001000rZDd0",451.18,-211.68,9,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[15,"DEBW_001000c21pR",88.99,-191.08,9.768,"Breite Straße","Gebäudedetails aus LoD2 und Luftbild"],[16,"DEBW_001000c21pQ",81.73,-188.92,8.883,"Breite Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[17,"DEBW_001000c21nW",-7.67,-129.16,10.812,"Schulstraße","Gebäudedetails aus LoD2 und Luftbild"],[18,"DEBW_001000i6yzl",431.58,-197.11,7.634,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[19,"DEBW_001000c21o7",0.21,-56.5,11.446,"Schulstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[20,"DEBW_001000i6yzz",477.78,-228.03,8.073,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[21,"DEBW_001000c21pZ",61.64,-182.81,10.278,"Breite Straße","Gebäudedetails aus LoD2 und Luftbild"],[22,"DEBW_001000c21o0",9.41,-101.85,8.794,"Schulstraße","Gebäudedetails aus LoD2 und Luftbild"],[23,"DEBW_001000c21ob",-19.66,-56.11,10.239,"Schulstraße","Gebäudedetails aus LoD2 und Luftbild"],[24,"DEBW_001000c21pG",118.6,95.25,9.409,"Bachstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[25,"DEBW_001000c21nV",-11.5,-115.59,4.838,"Schulstraße","Gebäudedetails aus LoD2 und Luftbild"],[26,"DEBW_001000c21pi",111.29,-240.9,9.637,"Hauptstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[27,"DEBW_001000c21qp",14.95,-128.57,9,"Schulstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[28,"DEBW_001000c21pC",148.55,132.63,5.548,"Bachstraße","Gebäudedetails aus LoD2 und Luftbild"],[29,"DEBW_001000c21ox",42.04,-203.16,8.309,"Breite Straße","Gebäudedetails aus LoD2 und Luftbild"],[30,"DEBW_001000i6yAo",138.28,-159.16,8.026,"Hauptstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[31,"DEBW_001000c21q9",-14.62,-168.22,10.498,"Breite Straße","Gebäudedetails aus LoD2 und Luftbild"],[32,"DEBW_001000c21pF",120.56,71.23,11.184,"Bachstraße","Gebäudedetails aus LoD2 und Luftbild"],[33,"DEBW_001000c21pj",110.62,-223,5.121,"Breite Straße","Dachdetails aus LoD2 und Luftbild"],[34,"DEBW_001000c21rm",-7.08,85.2,8.539,"Hauptstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[35,"DEBW_001000c21s9",149.84,200.58,7.36,"Bachstraße","Gebäudedetails aus LoD2 und Luftbild"],[36,"DEBW_001000c21B5",364.88,-140.96,7.533,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[37,"DEBW_001000c21rg",134.09,221.56,10.437,"Bachstraße","Gebäudedetails aus LoD2 und Luftbild"],[38,"DEBW_001000c21tf",432.51,-234.59,8.435,"Hintere Straße","Gebäudedetails aus LoD2 und Luftbild"],[39,"DEBW_001000c21qk",-93.76,-165.72,8.01,"Breite Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[40,"DEBW_001000c21vH",26.73,-381.51,10.289,"Hauptstraße","Gebäudedetails aus LoD2 und Luftbild"],[41,"DEBW_001000c21s2",23.13,199.11,8.414,"Sulminger Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[42,"DEBW_001000rZDd3",25.82,-27.14,9,"Schulstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[43,"DEBW_001000c21oX",96.81,-281.53,11.419,"Hauptstraße","Gebäudedetails aus LoD2 und Luftbild"],[44,"DEBW_001000c21sa",152.28,217.72,8.992,"Bachstraße","Gebäudedetails aus LoD2 und Luftbild"],[45,"DEBW_001000c21tE",398.95,-216.92,8.407,"Hintere Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[46,"DEBW_001000c21Bb",195.83,231.65,10.379,"Sulminger Straße","Gebäudedetails aus LoD2 und Luftbild"],[47,"DEBW_001000c21rd",115.21,219.52,9.643,"Sulminger Straße","Gebäudedetails aus LoD2 und Luftbild"],[48,"DEBW_001000c21rI",-41.57,176.97,10.903,"Hauptstraße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[49,"DEBW_001000c21ow",46.35,-208.34,7.733,"Breite Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[50,"DEBW_001000c21oI",92.88,-349.55,6.212,"Hauptstraße","Gebäudedetails aus LoD2 und Luftbild"],[51,"DEBW_001000c21nT",-17.86,-101.88,9.656,"Schulstraße","Gebäudedetails aus LoD2 und Luftbild"],[52,"DEBW_001000c21s3",25.71,204.13,8.647,"Sulminger Straße","Gebäudedetails aus LoD2 und Luftbild"],[53,"DEBW_001000c21oj",-87.49,-56.39,11.732,"Schulstraße","Gebäudedetails aus LoD2 und Luftbild"],[54,"DEBW_001000gaqmV",105.05,238.12,6.092,"Sulminger Straße","Amtliches Dach mit rekonstruierter Oberfläche und Dachkanten"],[55,"DEBW_001000c21pT",90.37,-136.21,11.069,"Hauptstraße","Gebäudedetails aus LoD2 und Luftbild"],[56,"DEBW_001000c21sg",174.12,229.18,6.914,"Sulminger Straße","Gebäudedetails aus LoD2 und Luftbild"],[57,"DEBW_001000c21ro",-18.98,96.02,12.211,"Hauptstraße","Gebäudedetails aus LoD2 und Luftbild"],[58,"DEBW_001000c21rb",68.72,207.22,11.601,"Sulminger Straße","Gebäudedetails aus LoD2 und Luftbild"],[59,"DEBW_001000c21nQ",-1.05,-25.7,9.835,"Schulstraße","Gebäudedetails aus LoD2 und Luftbild"],[60,"DEBW_001000c21r8",30.18,174.92,10.343,"Sulminger Straße","Gebäudedetails aus LoD2 und Luftbild"]];
+ // Maßhaltiger Dachaufbau direkt aus LGL-LoD2-Ringen; kein Foto als Textur.
+function lodRoof49({T,scene,city,streetMaterial},id,tint){
+ const row=city.find(b=>b[0]===id);if(!row)return;
+ const pos=[],uv=[],fascia=[], edges=new Map();
+ const vkey=v=>v.map(n=>Math.round(n*100)).join(',');
+ const out=(list,p,y=0)=>list.push(p[0],p[1]+y,p[2]);
+ const up=.045, bottom=-.047;
+ for(const [kind,rings] of row[3]){
+  if(kind!==2)continue;
+  // The mapped Schulstraße edge clips the south roof of house 13 in the
+  // source model. Refine the north face only until alignment is verified.
+  if(id==='DEBW_001000c21q8'&&rings[0].some((v,i)=>i%3===2&&v>-168))continue;
+  const vertices=rings.map(r=>Array.from({length:r.length/3},(_,i)=>r.slice(i*3,i*3+3)));
+  if(vertices[0].length<3)continue;
+  const a=new T.Vector3(),b=new T.Vector3();
+  const triangles=T.ShapeUtils.triangulateShape(vertices[0].map(p=>new T.Vector2(p[0],p[2])),vertices.slice(1).map(r=>r.map(p=>new T.Vector2(p[0],p[2]))));
+  const flat=vertices.flat();
+  for(const [i,j,k] of triangles){
+   const q=[flat[i],flat[j],flat[k]];
+   a.set(...q[1]).sub(new T.Vector3(...q[0]));b.set(...q[2]).sub(new T.Vector3(...q[0]));a.cross(b);
+   if(a.lengthSq()<1e-10)continue;
+   if(a.y<0)[q[1],q[2]]=[q[2],q[1]],a.negate();
+   a.normalize();const along=new T.Vector3(a.z,0,-a.x).normalize();
+   if(along.lengthSq()<.5)along.set(1,0,0);
+   const slope=new T.Vector3().crossVectors(a,along).normalize();
+   for(const p of q){out(pos,p,up);const v=new T.Vector3(...p);uv.push(v.dot(along)/2.45,v.dot(slope)/2.45);}
+  }
+  for(const ring of vertices) for(let i=0;i<ring.length;i++){
+   const p=ring[i],q=ring[(i+1)%ring.length];if(Math.hypot(p[0]-q[0],p[2]-q[2])<.15)continue;
+   const key=[vkey(p),vkey(q)].sort().join('|');const e=edges.get(key)??{p,q,n:0};e.n++;edges.set(key,e);
+  }
+ }
+ for(const {p,q,n} of edges.values())if(n===1){out(fascia,p,up);out(fascia,q,up);out(fascia,p,bottom);out(fascia,p,bottom);out(fascia,q,up);out(fascia,q,bottom);}
+ if(!pos.length)return;
+ const make=(vertices,material,name,coords)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));if(coords)g.setAttribute('uv',new T.Float32BufferAttribute(coords,2));g.computeVertexNormals();g.computeBoundingSphere();const m=new T.Mesh(g,material);m.name=name;m.receiveShadow=true;scene.add(m);};
+ const col=tint===null?new T.Color(0x87726b):new T.Color(tint);
+ make(pos,streetMaterial('roof_tiles_14',2.45,.49,col.getHex()),'Dachflächen · amtliche Form, Material angenähert',uv);
+ if(fascia.length)make(fascia,new T.MeshStandardMaterial({color:col.clone().multiplyScalar(.69),side:T.DoubleSide,roughness:.92}),'Dachkanten · ohne Überstand in die Fahrbahn');
+}
+
+ // LGL BW LoD2, data/village.json, Dachfläche 8. DOP20 RGB (dl-de/by-2-0),
+// data/orthophoto.jpg um Pixel (1834,1309): graubraunes Satteldach,
+// westliche Traufe parallel zur Hinteren Straße. Keine Fassadenöffnungen
+// ablesbar. Überstände, Stärke und Farbton sind Näherungen.
+function houseBatch01({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21sj';
+  const face=city.find(b=>b[0]===id)?.[3]?.[8];
+  if(face?.[0]!==2 || face[1][0].length!==12) return;
+  const ring=face[1][0];
+  const [south,north,ne,se]=[0,3,6,9].map(i=>new T.Vector3().fromArray(ring,i));
+  const along=north.clone().sub(south).normalize();
+  const slope=se.clone().sub(south).normalize();
+  const normal=along.clone().cross(slope).normalize();
+  if(normal.y<0) normal.negate();
+  // Die Deckfläche liegt knapp über dem bestehenden LoD2-Dach.
+  const top=[south,north,ne,se].map((p,i)=>p.clone()
+    .addScaledVector(along,i===0||i===3?-.19:.19)
+    .addScaledVector(slope,i>=2?.39:0)
+    .addScaledVector(normal,.045));
+  const vertices=top.concat(top.map(p=>p.clone().addScaledVector(normal,-.14)));
+  const positions=[],colors=[];
+  function quad(a,b,c,d,hex){
+    const color=new T.Color(hex);
+    for(const i of [a,b,c,a,c,d]){
+      positions.push(...vertices[i].toArray());
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  quad(0,1,2,3,0x806e69);
+  quad(7,6,5,4,0x514540);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    quad(i,i+4,j+4,j,i===2?0x514640:0x695951);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const roof=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.89}));
+  roof.name=id+' · Hintere Straße · Westdach';
+  roof.receiveShadow=true;
+  scene.add(roof);
+  return roof;
+}
+
+// LGL BW, dl-de/by-2-0: data/village.json (LoD2) und data/orthophoto.jpg
+// DOP20 RGB, Bildmitte des Hauses ca. (1961,1206) im 3072 x 2816 Raster.
+// Graubraunes Satteldach, NW-Traufe an der Hinteren Straße. Farbwerte,
+// Überstände und Stärke der Dachabschlüsse angenähert. Keine Fassadenannahmen.
+function houseBatch02({T,scene,city,h,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21su');
+ if(!row)return;
+ const roofs=row[3].filter(f=>f[0]===2).map(f=>f[1][0]);
+ if(roofs.length!==2||roofs.some(r=>r.length!==12))return;
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.89}),5);
+ mesh.name='Haus 02 · DEBW_001000c21su · Dach Hintere Straße';
+ let i=0;
+ function beam(a,b,normal,depth,width,color){
+  const axis=b.clone().sub(a).normalize();
+  const mat=new T.Matrix4().makeBasis(axis,normal,new T.Vector3().crossVectors(axis,normal));
+  mat.scale(new T.Vector3(a.distanceTo(b)+.50,depth,width));
+  mat.setPosition(a.clone().lerp(b,.5));
+  mesh.setMatrixAt(i,mat);
+  mesh.setColorAt(i++,new T.Color(color));
+ }
+ const up=new T.Vector3(0,1,0);
+ for(const [index,r] of roofs.entries()){
+  const [a,b,c,d]=[0,3,6,9].map(k=>new T.Vector3().fromArray(r,k));
+  const slope=a.clone().sub(d).add(b.clone().sub(c)).multiplyScalar(.5);
+  const span=slope.length();
+  slope.normalize();
+  const normal=new T.Vector3().crossVectors(b.clone().sub(a),slope).normalize();
+  if(normal.y<0)normal.negate();
+  // Deckfläche 5 cm über dem Bestandsdach, 32 cm entlang der Neigung verlängert.
+  const shift=slope.clone().multiplyScalar(span/2+.15).addScaledVector(normal,-.025);
+  beam(d.clone().add(shift),c.clone().add(shift),normal,.15,span+.34,0x806e69);
+  const edge=slope.clone().multiplyScalar(.29).addScaledVector(up,-.12);
+  beam(a.add(edge),b.add(edge),up,.17,.085,0x584c47);
+  if(index===0)beam(d.addScaledVector(up,.075),c.addScaledVector(up,.075),up,.115,.20,0x695853);
+ }
+ mesh.computeBoundingSphere();
+ scene.add(mesh);
+}
+
+// LGL BW: data/village.json (LoD2), data/orthophoto.jpg (DOP20,
+// 48.1549344 N, 9.8583417 E). Helles graues Pultdach am Weg südlich
+// der Hinteren Straße. Farbton, Überstand und Blendenstärke geschätzt.
+function houseBatch03({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21pk';
+  const ring=city.find(b=>b[0]===id)?.[3].find(f=>f[0]===2)?.[1][0];
+  if(!ring || ring.length!==12 || scene.getObjectByName(id+'-Dach'))return;
+  // NW, SW, SO, NO. Die östliche Ortgangkante folgt dem Gefälle.
+  const corners=[0,3,6,9].map(i=>new T.Vector3().fromArray(ring,i));
+  const center=corners.reduce((sum,p)=>sum.add(p),new T.Vector3()).multiplyScalar(.25);
+  const position=[],color=[],index=[];
+  function quad(points,tint){
+    const base=position.length/3, c=new T.Color(tint);
+    for(const p of points){
+      position.push(p.x,p.y,p.z);
+      color.push(c.r,c.g,c.b);
+    }
+    index.push(base,base+1,base+2,base,base+2,base+3);
+  }
+  function layer(scale,dy){
+    return corners.map(p=>{
+      const v=p.clone().sub(center).multiplyScalar(scale).add(center);
+      v.y+=dy;
+      return v;
+    });
+  }
+  const top=layer(1.026,.055), bottom=layer(1.026,-.095), inner=layer(1,-.095);
+  quad(top,0xb6b1b1);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    quad([top[i],bottom[i],bottom[j],top[j]],i===1?0xd7d4cb:0x918d89);
+    quad([bottom[i],inner[i],inner[j],bottom[j]],0x78746f);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(position,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(color,3));
+  geo.setIndex(index);
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.83}));
+  mesh.name=id+'-Dach';
+  scene.add(mesh);
+}
+
+// LGL BW LoD2, village.json: südöstliche Traufe und First.
+// DOP20 RGB, data/orthophoto.jpg um Pixel (1987,1145): warmes Rotbraun.
+// Dachstärke, Überstand, Firstprofil und Farbton angenähert. Keine Fassadenöffnungen ableitbar.
+function houseBatch04({T,scene,city,h,streetMaterial}){
+ const id='DEBW_001000c21sw';
+ if(!city.some(row=>row[0]===id)||scene.getObjectByName(id+'-Dach'))return;
+ const a=new T.Vector3(334.64,27.41,-158.42);
+ const b=new T.Vector3(341.99,27.41,-162.70);
+ const r=new T.Vector3(333.27,29.15,-160.80);
+ const run=b.clone().sub(a), length=run.length();
+ const slope=a.clone().sub(r);
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:0xc18467,roughness:.88}),2);
+ mesh.name=id+'-Dach';
+ const frame=new T.Object3D();
+ frame.position.copy(a).lerp(b,.5).sub(slope.clone().multiplyScalar(.5));
+ frame.position.y+=.028;
+ frame.rotation.set(-Math.asin(slope.y/slope.length()),-Math.atan2(run.z,run.x),0,'YXZ');
+ frame.scale.set(length+.12,.105,slope.length()+.24);
+ frame.updateMatrix();
+ mesh.setMatrixAt(0,frame.matrix);
+ frame.position.copy(r).addScaledVector(run,.5);
+ frame.position.y+=.085;
+ frame.rotation.x=0;
+ frame.scale.set(length+.14,.15,.23);
+ frame.updateMatrix();
+ mesh.setMatrixAt(1,frame.matrix);
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+}
+
+function houseBatch05(args){lodRoof49(args,"DEBW_001000i6yzN",15197670);}
+// LGL BW (dl-de/by-2-0): village.json LoD2, Flächen 8/9.
+// DOP20 RGB, data/orthophoto.jpg um Pixel (1898,1243): rotbraune Dachzone.
+// Hintere Straße im Norden, Sicht durch Nachbarbau eingeschränkt.
+// Farbton, Deckstärke, Firstprofil und Traufüberstand angenähert.
+function houseBatch06({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21ss';
+  const row=city.find(b=>b[0]===id);
+  if(!row || scene.getObjectByName(id+'-Dach')) return;
+  const ring=row[3][9][1][0];
+  const [east,ne,nw,step,corner,west]=[0,3,6,9,12,15].map(i=>new T.Vector3().fromArray(ring,i));
+  const positions=[], colors=[];
+  function quad(a,b,c,d,tint){
+    const color=new T.Color(tint);
+    for(const v of [a,b,c,a,c,d]){
+      positions.push(v.x,v.y,v.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  const up=(v,y)=>v.clone().add(new T.Vector3(0,y,0));
+  const overhang=ne.clone().sub(east).multiplyScalar(.045);
+  const a=ne.clone().add(overhang), b=nw.clone().add(overhang);
+  // Den 20-cm-Versatz am Westgiebel beibehalten.
+  const base=[east,a,b,step,corner,west];
+  const top=base.map(v=>up(v,.065));
+  for(const [i,j,k,l] of [[0,1,2,3],[0,3,4,5]])
+    quad(top[i],top[j],top[k],top[l],0x835044);
+  for(let i=0;i<6;i++){
+    const j=(i+1)%6;
+    quad(base[i],base[j],top[j],top[i],0x653e32);
+  }
+  quad(ne,nw,b,a,0x563e34);
+  const side=ne.clone().sub(east).setY(0).normalize();
+  const profile=v=>[[.115,-.04],[.065,.105],[0,.145],[-.065,.105],[-.115,-.04]]
+    .map(([offset,y])=>up(v,y).addScaledVector(side,offset));
+  const w=profile(west),e=profile(east);
+  for(let i=0;i<4;i++) quad(w[i],e[i],e[i+1],w[i+1],0x995f4c);
+  for(const end of [w,e]){
+    quad(end[0],end[1],end[3],end[4],0x805043);
+    quad(end[1],end[2],end[3],end[1],0x805043);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}));
+  mesh.name=id+'-Dach';
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+
+function houseBatch07({T,scene,city,h,streetMaterial}){
+  // LGL BW, dl-de/by-2-0: data/village.json (LoD2), data/orthophoto.jpg
+  // DOP20, ca. Pixel (2000,1184): rotbraune Dachdeckung, First parallel
+  // zur Hinteren Straße. Farbton, Überstand und Kantenstärke angenähert.
+  const id='DEBW_001000c21B6';
+  const row=city.find(b=>b[0]===id);
+  if(!row || scene.getObjectByName(id+'-Dach')) return;
+  const roofs=row[3].filter(f=>f[0]===2);
+  if(roofs.length!==2 || roofs.some(f=>f[1][0].length!==12)) return;
+  const positions=[],colors=[];
+  function quad(a,b,c,d,hex){
+    const color=new T.Color(hex);
+    for(const v of [a,b,c,a,c,d]){
+      positions.push(v.x,v.y,v.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  for(const [, [ring]] of roofs){
+    // Südwestlicher Giebel frei, Nordostseite am Nachbarbau bündig.
+    const pts=[0,3,6,9].map(i=>new T.Vector3().fromArray(ring,i));
+    const [a,b,c,d]=pts[0].x<pts[1].x ? pts : [pts[1],pts[0],pts[3],pts[2]];
+    const out=d.clone().sub(c).normalize().multiplyScalar(.18);
+    a.add(out); d.add(out);
+    for(const p of [a,b,c,d]) p.y+=.075;
+    a.addScaledVector(a.clone().sub(d).normalize(),.28);
+    b.addScaledVector(b.clone().sub(c).normalize(),.28);
+    const lower=p=>p.clone().add(new T.Vector3(0,-.115,0));
+    const A=lower(a),B=lower(b),D=lower(d);
+    quad(a,b,c,d,0x96675b);
+    quad(a,A,B,b,0x65483c);
+    quad(d,D,A,a,0x79564a);
+    quad(A,B,lower(c),D,0x594236);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}));
+  mesh.name=id+'-Dach';
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+
+// Hintere Straße · LGL BW, dl-de/by-2-0, LoD2 und DOP20 RGB
+// data/orthophoto.jpg (1912,1183): blaues Raster auf der Südostseite.
+// Als Solarfeld interpretiert. Aufteilung, Abstände und Farben angenähert.
+function houseBatch08({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21tT';
+  const row=city.find(b=>b[0]===id);
+  if(!row || scene.getObjectByName(id+'-solar')) return;
+  const ring=row[3].find(([kind,[r]])=>kind===2 && r.includes(-128.51))?.[1][0];
+  if(!ring || ring.length!==24) return;
+  const p=Array.from({length:8},(_,i)=>new T.Vector3().fromArray(ring,3*i));
+  const axis=p[6].clone().sub(p[7]).normalize();
+  const length=p[6].distanceTo(p[7]);
+  const down=new T.Vector3(-axis.z,0,axis.x);
+  const along=v=>v.clone().sub(p[7]).dot(axis);
+  // Untere Reihe folgt beiden langen Traufstücken, Aussparung am Rücksprung.
+  const positions=[],colors=[],indices=[];
+  function panel(a,b,c,d,shade){
+    const corners=[a,b,c,d],center=new T.Vector3();
+    corners.forEach(v=>center.addScaledVector(v,.25));
+    const base=positions.length/3;
+    const frame=new T.Color(0x9ca5af),glass=new T.Color(shade);
+    for(const [rise,inset,color] of [[0,0,frame],[.055,0,frame],[.055,.055,glass]]){
+      for(const v of corners){
+        const q=v.clone().lerp(center,inset);
+        positions.push(q.x-285.31,q.y-30+rise,q.z+137.31);
+        colors.push(color.r,color.g,color.b);
+      }
+    }
+    for(let i=0;i<8;i++){
+      const j=base+i,k=i%4===3?j-3:j+1;
+      indices.push(j,k,k+4,j,k+4,j+4);
+    }
+    indices.push(base+8,base+9,base+10,base+8,base+10,base+11);
+  }
+  function point(u,v){
+    const t=u/length;
+    const slope=(1-t)*(30-p[0].y)/p[0].clone().sub(p[7]).dot(down)
+      +t*(30-p[5].y)/p[5].clone().sub(p[6]).dot(down);
+    const q=p[7].clone().addScaledVector(axis,u).addScaledVector(down,v);
+    q.y+=.16-v*slope;
+    return q;
+  }
+  function strip(start,end,count,v,w){
+    const step=(end-start)/count;
+    for(let i=0;i<count;i++){
+      const a=start+i*step+.016,b=start+(i+1)*step-.016;
+      panel(point(a,v),point(a,w),point(b,w),point(b,v),i%3===0?0x405976:0x364f6e);
+    }
+  }
+  strip(.32,length-.32,14,1.22,2.64);
+  strip(.32,length-.32,14,2.69,4.11);
+  strip(.32,along(p[1])-.12,7,4.16,5.58);
+  strip(along(p[4])+.12,length-.32,3,4.16,5.48);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.27,side:T.DoubleSide}));
+  mesh.name=id+'-solar';
+  mesh.position.set(285.31,30,-137.31);
+  scene.add(mesh);
+}
+
+function houseBatch09(args){lodRoof49(args,"DEBW_001000pJAZX",6711922);}
+function houseBatch10(args){lodRoof49(args,"DEBW_001000c21pY",9272707);}
+// LGL BW, dl-de/by-2-0, www.lgl-bw.de. data/orthophoto.jpg (DOP20,
+// Mittelpunkt ca. Pixel 1660/1114): rotbraunes Dach, Osttraufe an der
+// Hauptstraße. data/village.json, LoD2 Fläche 10 liefert alle vier Kanten.
+// Farbton, Profilstärken und Überstand angenähert. Keine Fassadenöffnungen ableitbar.
+function houseBatch11({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21pM';
+  const face = city.find(row => row[0] === id)?.[3]?.[10];
+  if (face?.[0] !== 2 || face[1][0].length !== 12 || scene.getObjectByName(id+'-Ostdach')) return;
+  const [south,a,b,north] = [0,3,6,9].map(i => new T.Vector3().fromArray(face[1][0],i));
+  const along = b.clone().sub(a).normalize();
+  const down = a.clone().sub(south).normalize();
+  const normal = down.clone().cross(along).normalize();
+  if (normal.y < 0) normal.negate();
+  const pieces = [];
+  function strip(start,end,width,height,color) {
+    const axis = end.clone().sub(start);
+    const length = axis.length();
+    axis.normalize();
+    const across = axis.clone().cross(normal).normalize();
+    const up = across.clone().cross(axis);
+    const matrix = new T.Matrix4().makeBasis(axis,up,across);
+    matrix.scale(new T.Vector3(length,height,width));
+    matrix.setPosition(start.clone().lerp(end,.5));
+    pieces.push([matrix,new T.Color(color)]);
+  }
+  const offset = (p,u,v,w) => p.clone().addScaledVector(along,u)
+    .addScaledVector(down,v).addScaledVector(normal,w);
+  const s = offset(south,-.14,0,.035), n = offset(north,.14,0,.035);
+  const e = offset(a,-.14,.23,.035), f = offset(b,.14,.23,.035);
+  // Dünne Dachhaut mit Überstand, Ortgänge, Traufbrett und First.
+  strip(s.clone().lerp(e,.5),n.clone().lerp(f,.5),s.distanceTo(e),.095,0xa66850);
+  strip(s,e,.105,.17,0x854c38);
+  strip(n,f,.105,.17,0x854c38);
+  strip(e,f,.115,.18,0x714734);
+  strip(s,n,.205,.185,0x92543e);
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.88}),pieces.length);
+  pieces.forEach(([matrix,color],i) => {
+    mesh.setMatrixAt(i,matrix);
+    mesh.setColorAt(i,color);
+  });
+  mesh.name = id+'-Ostdach';
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+function houseBatch12(args){lodRoof49(args,"DEBW_001000c21oW",7959676);}
+function houseBatch13(args){lodRoof49(args,"DEBW_001000c21q8",8683136);}
+// LGL BW, dl-de/by-2-0: village.json (LoD2) und orthophoto.jpg (DOP20,
+// Pixel ca. 2156/1073). Dunkle Dachfläche an der Hinteren Straße.
+// Dachneigung nicht auflösbar: ebene LoD2-Fläche beibehalten.
+// Farbton, Stärke und kleiner Überstand an der NW-Straßenkante geschätzt.
+function houseBatch14({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000rZDd0';
+  const roof = city.find(b => b[0] === id)?.[3].find(f => f[0] === 2);
+  if (!roof || scene.getObjectByName(id + '-Dachrand')) return;
+  const ring = roof[1][0];
+  const outline = [];
+  for (let i = 0; i < ring.length; i += 3) {
+    let x = ring[i], z = ring[i+2];
+    // Nur die beiden Endpunkte der 9,43 m langen Straßenkante verschieben.
+    if ((x === 444.49 && z === -214.87) || (x === 452.41 && z === -219.98)) {
+      x -= .108;
+      z -= .168;
+    }
+    outline.push(new T.Vector2(x, -z));
+  }
+  const geo = new T.ExtrudeGeometry(new T.Shape(outline), {
+    depth: .14, bevelEnabled: false
+  });
+  geo.rotateX(-Math.PI/2);
+  geo.translate(0, ring[1] - .05, 0);
+  const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({
+    color: 0x484954, roughness: .86
+  }));
+  mesh.name = id + '-Dachrand';
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+// LGL BW LoD2, DEBW_001000c21pR, data/village.json.
+// LGL DOP20 RGB (data/orthophoto.jpg, ca. Pixel 1620/1103):
+// dunkle Nordfläche zur Breiten Straße. Farbton, Überstand und
+// Kantenstärken angenähert. Keine gesicherten Fassadenöffnungen.
+function houseBatch15({T,scene,city,h,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21pR');
+ if(!row)return;
+ const ring=row[3][6]?.[1][0];
+ if(!ring||ring.length!==12||ring[2]!==-195.39)return;
+ const [east,west,topW,topE]=[0,3,6,9].map(i=>new T.Vector3().fromArray(ring,i));
+ // Der westliche Anschluss bleibt bündig zum Nachbardach.
+ const extend=(a,b,d)=>a.clone().addScaledVector(a.clone().sub(b).normalize(),d);
+ const lipW=extend(west,topW,.29),lipE=extend(east,topE,.29);
+ const points=[],colors=[];
+ function quad(a,b,c,d,tint){
+  const color=new T.Color(tint);
+  for(const p of [a,b,c,a,c,d]){
+   points.push(p.x,p.y+.045,p.z);
+   colors.push(color.r,color.g,color.b);
+  }
+ }
+ const down=p=>p.clone().setY(p.y-.14);
+ quad(lipW,lipE,topE,topW,0x44434a);
+ quad(lipW,down(lipW),down(lipE),lipE,0x353439);
+ quad(lipE,down(lipE),down(topE),topE,0x514b49);
+ quad(down(lipW),west,east,down(lipE),0x554e49);
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.87}));
+ mesh.name='DEBW_001000c21pR · Norddach und Traufe';
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+}
+
+function houseBatch16(args){lodRoof49(args,"DEBW_001000c21pQ",8944250);}
+// LGL BW, dl-de/by-2-0: village.json (LoD2), orthophoto.jpg (DOP20,
+// Pixel ca. 1477/1196): rotes Satteldach westlich der Schulstraße.
+// Überstände, Stärke, Firstprofil und Farbtöne angenähert.
+function houseBatch17({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21nW';
+  const roof=city.find(b=>b[0]===id)?.[3].find(([k,[r]])=>k===2 && r.length===12);
+  if(!roof || scene.getObjectByName(id+'-Ostdach'))return;
+  const [south,north,ridgeN,ridgeS]=[0,3,6,9].map(i=>new T.Vector3().fromArray(roof[1][0],i));
+  const axis=north.clone().sub(south).normalize();
+  const out=south.clone().sub(ridgeS).normalize();
+  const up=new T.Vector3(0,1,0);
+  const positions=[],colors=[];
+  function strip(a,b,c,d,tint){
+    const color=new T.Color(tint);
+    for(const v of [a,b,c,a,c,d]){
+      positions.push(v.x,v.y,v.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  function section(s,n,dir,depth,y){
+    return [s,n].map((v,i)=>v.clone().addScaledVector(axis,i?.18:-.18)
+      .addScaledVector(dir,depth).addScaledVector(up,y));
+  }
+  function join([a,b],[d,c],color){strip(a,b,c,d,color);}
+  const top=section(ridgeS,ridgeN,out,0,.045);
+  const edge=section(south,north,out,.38,.045);
+  const under=section(south,north,out,.38,-.085);
+  const low=section(ridgeS,ridgeN,out,0,-.085);
+  join(top,edge,0xa96550);
+  join(edge,under,0x794736);
+  join(under,low,0x644436);
+  for(const i of [0,1])strip(top[i],edge[i],under[i],low[i],0x925440);
+  const east=new T.Vector3(-axis.z,0,axis.x).normalize();
+  let prev;
+  for(let i=0;i<=6;i++){
+    const angle=Math.PI*i/6;
+    const next=section(ridgeS,ridgeN,east,.12*Math.cos(angle),.025+.12*Math.sin(angle));
+    if(prev)join(prev,next,0xb37459);
+    prev=next;
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}));
+  mesh.name=id+'-Ostdach';
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+
+// LGL Baden-Württemberg, www.lgl-bw.de, dl-de/by-2-0
+// village.json LoD2: versetzte Nordwesttraufe, westlicher Ortgang und First.
+// orthophoto.jpg DOP20 RGB (48.1563926, 9.8613879): dunkles Dach an der Kurve.
+// Profilstärken, Überstände und Farbton angenähert. Keine Fassadenöffnungen.
+function houseBatch18({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000i6yzl';
+  const row=city.find(b=>b[0]===id);
+  if(!row)return;
+  const roof=row[3].find(([kind,[ring]])=>kind===2 && ring.includes(424.17));
+  if(!roof)return;
+  const ring=roof[1][0], vertices=[];
+  const point=i=>new T.Vector3().fromArray(ring,3*i);
+  // Geschlossene Dachrandprofile in einem Mesh, Außenrichtung links im Lageplan.
+  function edge(a,b,out,depth,rise,inside=.045){
+    const n=new T.Vector3(b.z-a.z,0,a.x-b.x).normalize();
+    const corner=(p,d,y)=>p.clone().addScaledVector(n,d).add(new T.Vector3(0,y,0));
+    const section=p=>[corner(p,-inside,rise),corner(p,out,rise),
+      corner(p,out,-depth),corner(p,-inside,-depth)];
+    const v=[...section(a),...section(b)];
+    function quad(i,j,k,l){
+      for(const index of [i,j,k,i,k,l])vertices.push(...v[index].toArray());
+    }
+    quad(0,1,2,3);
+    quad(7,6,5,4);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      quad(i,i+4,j+4,j);
+    }
+  }
+  for(let i=1;i<5;i++)edge(point(i+1),point(i),.16,.145,.035);
+  edge(point(6),point(5),.105,.13,.046);
+  edge(point(6),point(0),.095,.075,.075,.095);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geometry.computeVertexNormals();
+  const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0x404552,roughness:.83}));
+  mesh.name=id+' · Hintere Straße · Dachrand und First';
+  scene.add(mesh);
+}
+
+function houseBatch19(args){lodRoof49(args,"DEBW_001000c21o7",6379613);}
+// LGL BW, dl-de/by-2-0. data/orthophoto.jpg (ca. 2195,1048):
+// dunkles graues Dach, NW-Giebel an der Hinteren Straße. First, Knicke
+// und Traufen aus data/village.json (LoD2). Farbe, Ortgangüberstand
+// und Kantenstärke angenähert. Keine aus dem Luftbild abgeleiteten Öffnungen.
+function houseBatch20({T,scene,city,h,streetMaterial}){
+ const id='DEBW_001000i6yzz';
+ const row=city.find(b=>b[0]===id);
+ if(!row)return;
+ const faces=row[3].filter(f=>f[0]===2);
+ if(faces.length!==2)return;
+ const positions=[],colors=[];
+ const tile=new T.Color(0x50515c),trim=new T.Color(0x363841);
+ function triangle(a,b,c,color){
+  for(const p of [a,b,c]){
+   positions.push(p.x,p.y,p.z);
+   colors.push(color.r,color.g,color.b);
+  }
+ }
+ const ridge=new T.Vector3(6.60,0,10.37).normalize();
+ for(const [,rings] of faces){
+  const ring=rings[0],top=[];
+  for(let i=0;i<ring.length;i+=3){
+   const p=new T.Vector3().fromArray(ring,i);
+   // Die drei Punkte des Straßengiebels parallel zum First vorziehen.
+   if(p.z < -230.8)p.addScaledVector(ridge,-.24);
+   p.y+=.065;
+   top.push(p);
+  }
+  const plan=top.map(p=>new T.Vector2(p.x,p.z));
+  for(const [a,b,c] of T.ShapeUtils.triangulateShape(plan,[]))
+   triangle(top[a],top[c],top[b],tile);
+  const low=top.map(p=>p.clone().addScaledVector(new T.Vector3(0,1,0),-.18));
+  for(let i=0;i<top.length;i++){
+   const j=(i+1)%top.length;
+   if(top[i].y>35.5 && top[j].y>35.5)continue;
+   triangle(top[i],top[j],low[j],trim);
+   triangle(top[i],low[j],low[i],trim);
+  }
+  // Unterseite des Überstands am Ortgang.
+  for(let i=0;i<top.length;i++){
+   const j=(i+1)%top.length;
+   if(top[i].z>=-230.8 || top[j].z>=-230.8)continue;
+   const a=low[i].clone().addScaledVector(ridge,.25);
+   const b=low[j].clone().addScaledVector(ridge,.25);
+   triangle(low[i],low[j],b,trim);
+   triangle(low[i],b,a,trim);
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}));
+ mesh.name=id+' · Hintere Straße · Dach und Ortgang';
+ scene.add(mesh);
+}
+
+// LGL BW, data/village.json, DEBW_001000c21pZ, Dachflächen 8/9.
+// DOP20 RGB (data/orthophoto.jpg, ca. Pixel 1580/1115) zeigt dunkle
+// Nordseite zur Breiten Straße. Überstand, Profil und Farbton angenähert.
+function houseBatch21({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21pZ';
+  const roof = city.find(b => b[0] === id)?.[3][8][1][0];
+  if (!roof) return;
+  const vertices = [];
+  function profile(i,j,section) {
+    const dx = roof[j]-roof[i], dz = roof[j+2]-roof[i+2];
+    const length = Math.hypot(dx,dz);
+    const ends = [i,j].map(k => section.map(([out,up]) => [
+      roof[k]+out*dz/length, roof[k+1]+up, roof[k+2]-out*dx/length
+    ]));
+    const [a,b] = ends;
+    for (let k=0;k<a.length;k++) {
+      const n=(k+1)%a.length;
+      vertices.push(...a[k],...a[n],...b[n],...a[k],...b[n],...b[k]);
+    }
+    for (const end of ends) for (let k=2;k<end.length;k++)
+      vertices.push(...end[0],...end[k-1],...end[k]);
+  }
+  // Traufe von West nach Ost, Neigung aus der Nordfläche.
+  const pitch=(roof[1]-roof[10])/Math.hypot(roof[0]-roof[9],roof[2]-roof[11]);
+  profile(9,6,[[-.04,.04*pitch+.015],[.28,-.28*pitch+.015],
+               [.28,-.28*pitch-.14],[-.04,.04*pitch-.14]]);
+  profile(0,3,[[-.12,-.13],[-.12,-.065],[-.04,.045],[.04,.045],[.12,-.065],[.12,-.13]]);
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geometry.computeVertexNormals();
+  const mesh = new T.Mesh(geometry,new T.MeshStandardMaterial({
+    color:0x39383f,roughness:.88,side:T.DoubleSide
+  }));
+  mesh.name = id+' · Nordtraufe und First (angenähert)';
+  scene.add(mesh);
+}
+
+function houseBatch22({T,scene,city,h,streetMaterial}){
+  // LGL LoD2, village.json: Westdach zur Schulstraße. LGL DOP20
+  // data/street/lgl-dop20-kirchumfeld.webp (u=.322,v=.124):
+  // rotbraune Deckung, heller Traufrand. Farbton, Profil und Überstand
+  // angenähert. Keine gesicherte Ansicht der Fenster oder Dachaufbauten.
+  const row=city.find(b=>b[0]==='DEBW_001000c21o0');
+  const face=row?.[3]?.[7];
+  if(face?.[0]!==2 || face[1][0].length!==12)return;
+  const [a,b,c,d]=[0,3,6,9].map(i=>new T.Vector3().fromArray(face[1][0],i));
+  const group=new T.Group();
+  group.name='Schulstraße · DEBW_001000c21o0 · Westdach';
+  const unit=(p,q)=>q.clone().sub(p).normalize();
+  const along=unit(a,b);
+  const north=a.clone().addScaledVector(unit(d,a),.19);
+  const south=b.clone().addScaledVector(unit(c,b),.19);
+  north.y+=.035;
+  south.y+=.035;
+  c.y+=.035;
+  d.y+=.035;
+  const geo=new T.BufferGeometry().setFromPoints([north,south,c,d]);
+  geo.setIndex([0,1,2,0,2,3]);
+  const length=north.distanceTo(south);
+  geo.setAttribute('uv',new T.Float32BufferAttribute([
+    0,0,length/1.65,0,length/1.65,south.distanceTo(c)/1.65,0,north.distanceTo(d)/1.65
+  ],2));
+  geo.computeVertexNormals();
+  const skin=new T.Mesh(geo,streetMaterial('roof_tiles_14',1.65,.38,0x966f64));
+  skin.receiveShadow=true;
+  group.add(skin);
+  function profile(p,q,geometry,color){
+    const part=new T.Mesh(geometry,new T.MeshStandardMaterial({color,roughness:.83}));
+    part.position.lerpVectors(p,q,.5);
+    part.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),unit(p,q));
+    group.add(part);
+    return part;
+  }
+  const edge=profile(north,south,new T.BoxGeometry(.115,length,.115),0xc0b5a7);
+  edge.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),along);
+  edge.geometry.rotateX(Math.PI/2);
+  edge.position.y-=.065;
+  profile(d,c,new T.CylinderGeometry(.112,.112,d.distanceTo(c),8),0x926657);
+  scene.add(group);
+  return group;
+}
+
+// LGL BW: village.json, DEBW_001000c21ob, LoD2-Dachflächen 6 und 7.
+// DOP20 data/street/lgl-dop20-kirchumfeld.webp (Pixel 138/308):
+// graubraunes Dach, Ost-West-First, Südtraufe zur Schulstraße.
+// Überstände, Kantenstärken und Farbtöne geschätzt. Keine Fassadenöffnungen ableitbar.
+function houseBatch23({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21ob', name=id+'-Dach';
+  const faces=city.find(b=>b[0]===id)?.[3];
+  if(!faces || scene.getObjectByName(name)) return;
+  const pos=[],rgb=[],idx=[];
+  function quad(a,b,c,d,tint){
+    const i=pos.length/3, color=new T.Color(tint);
+    for(const p of [a,b,c,d]){
+      pos.push(p.x,p.y,p.z);
+      rgb.push(color.r,color.g,color.b);
+    }
+    idx.push(i,i+1,i+2,i,i+2,i+3);
+  }
+  const lower=p=>p.clone().add(new T.Vector3(0,-.13,0));
+  for(const k of [6,7]){
+    const ring=faces[k]?.[1]?.[0];
+    if(faces[k]?.[0]!==2 || ring?.length!==12) return;
+    // Beide Ringe laufen von der Traufe zum First in entgegengesetzter X-Richtung.
+    const [a,b,c,d]=[0,3,6,9].map(i=>new T.Vector3().fromArray(ring,i));
+    const axis=b.clone().sub(a).normalize();
+    const slope=a.clone().sub(d);
+    slope.multiplyScalar(.34/Math.hypot(slope.x,slope.z));
+    const A=a.add(slope).addScaledVector(axis,-.28);
+    const B=b.add(slope).addScaledVector(axis,.28);
+    const C=c.addScaledVector(axis,.28), D=d.addScaledVector(axis,-.28);
+    for(const p of [A,B,C,D]) p.y+=.035;
+    quad(A,B,C,D,0x897d77);
+    quad(lower(D),lower(C),lower(B),lower(A),0x65554b);
+    for(const [u,v] of [[A,B],[B,C],[D,A]])
+      quad(u,lower(u),lower(v),v,0xb6aca0);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}));
+  mesh.name=name;
+  scene.add(mesh);
+}
+
+function houseBatch24(args){lodRoof49(args,"DEBW_001000c21pG",7891055);}
+// LGL BW, dl-de/by-2-0. data/village.json, LoD2 DEBW_001000c21nV.
+// data/orthophoto.jpg (1472,1216): rötliches Dach westlich der Schulstraße.
+// Profilmaße und Farbton angenähert. Keine Fassadenöffnungen ableitbar.
+function houseBatch25({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21nV';
+  const name = id + '-Dachabschluss';
+  const south = city.find(b => b[0] === id)?.[3]
+    .find(([kind,[r]]) => kind === 2 && r.length === 12)?.[1][0];
+  if (!south || scene.getObjectByName(name)) return;
+  const [east, peak, westPeak, west] = [0,3,6,9].map(i =>
+    new T.Vector3().fromArray(south,i));
+  // Nordost-Rücksprung frei halten. Nur der südliche Ortgang ist durchgehend.
+  const edges = [
+    [east,peak,.16,.12,.02],
+    [westPeak,peak,.18,.20,.055],
+    [west,east,.14,.14,-.025]
+  ];
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(1,1,1),
+    new T.MeshStandardMaterial({color:0xa3624e,roughness:.88}),edges.length);
+  mesh.name = name;
+  edges.forEach(([a,b,height,width,lift],i) => {
+    const axis = b.clone().sub(a);
+    const scale = new T.Vector3(axis.length()+.08,height,width);
+    const center = a.clone().lerp(b,.5);
+    center.y += lift;
+    const z = axis.normalize().clone().cross(new T.Vector3(0,1,0)).normalize();
+    const frame = new T.Matrix4().makeBasis(axis,z.clone().cross(axis),z);
+    mesh.setMatrixAt(i,frame.scale(scale).setPosition(center));
+  });
+  scene.add(mesh);
+}
+
+function houseBatch26(args){lodRoof49(args,"DEBW_001000c21pi",12425356);}
+function houseBatch27(args){lodRoof49(args,"DEBW_001000c21qp",11769487);}
+// LGL BW, dl-de/by-2-0. data/village.json: LoD2, Westgiebel zur Bachstraße.
+// data/orthophoto.jpg (DOP20, ca. Pixel 1709/1586): rötliche Dachflächen.
+// Farbton, Profilbreiten und Überstände angenähert. Keine Fassadenöffnungen belegt.
+function houseBatch28({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21pC';
+  const row=city.find(b=>b[0]===id);
+  if(!row)return;
+  const roofs=row[3].filter(f=>f[0]===2);
+  if(roofs.length!==2)return;
+  const positions=[],indices=[];
+  function edge(a,b,width,depth){
+    const along=b.clone().sub(a).normalize();
+    const side=new T.Vector3(-along.z,0,along.x).normalize().multiplyScalar(width/2);
+    const base=positions.length/3;
+    for(const p of [a.clone().addScaledVector(along,-.06),b.clone().addScaledVector(along,.06)]){
+      for(const [s,y] of [[-1,-depth],[1,-depth],[1,.045],[-1,.045]])
+        positions.push(p.x+s*side.x,p.y+y,p.z+s*side.z);
+    }
+    for(const [i,j,k,l] of [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]])
+      indices.push(base+i,base+j,base+k,base+i,base+k,base+l);
+  }
+  for(const [n,[,[ring]]] of roofs.entries()){
+    if(ring.length!==12)return;
+    const [a,b,c,d]=[0,3,6,9].map(i=>new T.Vector3().fromArray(ring,i));
+    edge(a,b,.20,.12);
+    edge(b,c,.22,.11);
+    edge(d,a,.22,.11);
+    if(n===0)edge(c,d,.24,.07);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x98675a,roughness:.88}));
+  mesh.name=id+' · Ortgänge, Traufen und First';
+  scene.add(mesh);
+}
+
+function houseBatch29({T,scene,city,h,streetMaterial}){
+  // LGL LoD2, data/village.json: südliche Dachkante mit 1 m tiefem Vorsprung.
+  // data/orthophoto.jpg bei 48.1564471, 9.8561367: rotbraunes Dach zur
+  // Breiten Straße. Überstand, Stärke und Farbton angenähert. Keine Fenster.
+  const id='DEBW_001000c21ox';
+  if(!city.some(row=>row[0]===id)||scene.getObjectByName(id+'-Traufe'))return;
+  const edge=[[36.82,19.41,-198.27],[41.08,19.42,-199.24],
+              [41.3,18.63,-198.26],[45.45,18.62,-199.18],
+              [45.23,19.42,-200.15],[49.01,19.42,-200.99]];
+  const positions=[];
+  function quad(a,b,c,d){
+    positions.push(...a,...c,...b,...a,...d,...c);
+  }
+  // Projektionsrichtung senkrecht zum First, Gefälle aus der LoD2-Dachfläche.
+  function section([x,y,z]){
+    const point=(s,t)=>[x+.217*s,y+.025-.797*s-t,z+.976*s];
+    return [point(-.04,0),point(.32,0),point(.32,.145),point(-.04,.145)];
+  }
+  for(const i of [0,2,4]){
+    const a=section(edge[i]),b=section(edge[i+1]);
+    quad(...a);
+    quad(...b.slice().reverse());
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      quad(a[j],b[j],b[k],a[k]);
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:0x904f40,roughness:.88}));
+  mesh.name=id+'-Traufe';
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+
+function houseBatch30(args){lodRoof49(args,"DEBW_001000i6yAo",6449009);}
+// LGL BW, dl-de/by-2-0. village.json LoD2 liefert Traufe und First.
+// orthophoto.jpg (DOP20 RGB, 48.1561329 N 9.8553729 E) zeigt die
+// dunkle Nordfläche an der Breiten Straße. Farbton, Stärke und
+// Überstände geschätzt. Keine Fassadenöffnungen aus dem Luftbild ableitbar.
+function houseBatch31({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21q9', name=id+'-Norddach';
+  const roof=city.find(b=>b[0]===id)?.[3].find(f=>f[0]===2 && f[1][0][2]<-172)?.[1][0];
+  if(roof?.length!==12 || scene.getObjectByName(name)) return;
+  // Osttraufe, Westtraufe, Westfirst, Ostfirst. Osten bündig am Anschluss.
+  const [a,b,c,d]=[0,3,6,9].map(i=>new T.Vector3().fromArray(roof,i));
+  const west=b.clone().sub(a).normalize();
+  const down=b.clone().sub(c).normalize();
+  const normal=down.clone().cross(west).normalize();
+  const top=[a,b,c,d].map((p,i)=>p.clone()
+    .addScaledVector(west,i===1||i===2?.18:0)
+    .addScaledVector(down,i<2?.26:0)
+    .addScaledVector(normal,.045));
+  const points=top.concat(top.map(p=>p.clone().addScaledVector(normal,-.115)));
+  const geo=new T.BufferGeometry().setFromPoints(points);
+  geo.setIndex([0,2,1,0,3,2, 4,5,6,4,6,7,
+    0,1,5,0,5,4, 1,2,6,1,6,5, 2,3,7,2,7,6, 3,0,4,3,4,7]);
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({
+    color:0x514e50,roughness:.88,flatShading:true
+  }));
+  mesh.name=name;
+  mesh.receiveShadow=true;
+  mesh.castShadow=true;
+  scene.add(mesh);
+}
+
+// LGL BW, dl-de/by-2-0, village.json LoD2 und orthophoto.jpg DOP20
+// 48.1539794, 9.8571952. Straße im Osten. Farbe, Überstand und
+// Maße des dunklen Aufbaus östlich des Firsts sind angenähert.
+function houseBatch32({T,scene,city,h,streetMaterial}){
+ const id='DEBW_001000c21pF';
+ if(!city.some(row=>row[0]===id)||scene.getObjectByName(id+'-Dach'))return;
+ const v=(...p)=>new T.Vector3(...p);
+ const n=v(122.53,22.28,61.46),s=v(119.92,22.28,81.05);
+ const axis=s.clone().sub(n).normalize(),points=[],colors=[];
+ function face(a,b,c,d,color){
+  const rgb=new T.Color(color);
+  for(const p of [a,b,c,a,c,d]){
+   points.push(p.x,p.y,p.z);
+   colors.push(rgb.r,rgb.g,rgb.b);
+  }
+ }
+ function beam(a,b,w,height,color){
+  const r=b.clone().sub(a).cross(v(0,1,0)).normalize().multiplyScalar(w/2);
+  const ring=p=>[1,-1].map(k=>p.clone().addScaledVector(r,k));
+  const q=[...ring(a),...ring(b).reverse()],t=q.map(p=>p.clone().add(v(0,height,0)));
+  face(...q,color);face(...t,color);
+  for(let i=0;i<4;i++){const j=(i+1)%4;face(q[i],q[j],t[j],t[i],color)}
+ }
+ // Ostfläche und beide Abschnitte der Westfläche mit LoD2-Versprung.
+ const N=n.clone().addScaledVector(axis,-.22),S=s.clone().addScaledVector(axis,.22);
+ const edge=(p,r)=>p.clone().lerp(r,-.042);
+ const e=edge(v(127.9,15.82,62.17),n).addScaledVector(axis,-.22);
+ const f=edge(v(125.3,15.82,81.72),s).addScaledVector(axis,.22);
+ const m=n.clone().lerp(s,.73);
+ const a=edge(v(117.15,16.03,60.74),n).addScaledVector(axis,-.22);
+ const b=edge(v(115.35,16.15,75.07),m),c=edge(v(113.88,14.44,74.88),m);
+ const d=edge(v(113.21,14.48,80.2),s).addScaledVector(axis,.22);
+ for(const [u,w,l,r] of [[N,S,f,e],[N,m,b,a],[m,S,d,c]]){
+  const top=[u,w,l,r].map(p=>p.clone().add(v(0,.105,0)));
+  face(...top,0xa3634c);
+  face(l,r,top[3],top[2],0x644438);
+  face(u,r,top[3],top[0],0x81533e);
+  face(w,l,top[2],top[1],0x81533e);
+ }
+ beam(N,S,.24,.21,0xad6d52);
+ beam(e,f,.15,.13,0x645953);
+ const p=n.clone().lerp(s,.31).add(v(.87,-1.47,.115));
+ beam(p.clone().addScaledVector(axis,-.27),p.clone().addScaledVector(axis,.27),.46,1.63,0x694e43);
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}));
+ mesh.name=id+'-Dach';mesh.receiveShadow=true;scene.add(mesh);
+}
+
+// LGL BW, dl-de/by-2-0: village.json LoD2 + orthophoto.jpg (Pixel 1653,1054).
+// Rotbraunes Satteldach und heller Vorplatz. Überstand, Stärke, Farben,
+// Belagsgrenze geschätzt. Keine Fassadenöffnungen aus dem DOP abgeleitet.
+function houseBatch33({T,scene,city,h,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21pj');
+ if(!row)return;
+ const pos=[],colors=[];
+ function quad(a,b,c,d,color){
+  const rgb=new T.Color(color);
+  for(const p of [a,b,c,a,c,d]){
+   pos.push(...p);
+   colors.push(rgb.r,rgb.g,rgb.b);
+  }
+ }
+ const gable=row[3][4][1][0];
+ const peak=gable.slice(6,9);
+ const rear=row[3][5][1][0].slice(6,9);
+ const axis=new T.Vector3(...peak).sub(new T.Vector3(...rear)).normalize();
+ for(const start of [0,3]){
+  const edge=gable.slice(start,start+3);
+  function point(t,s,dy){
+   return peak.map((v,i)=>v+t*(edge[i]-v)+s*axis.getComponent(i)+(i===1?dy:0));
+  }
+  const back=-Math.hypot(peak[0]-rear[0],peak[2]-rear[2])-.22;
+  const top=[point(0,.32,.08),point(1.075,.32,.08),point(1.075,back,.08),point(0,back,.08)];
+  const low=top.map(([x,y,z])=>[x,y-.14,z]);
+  quad(...top,0x995f52);
+  quad(...low,0x64493c);
+  for(let i=0;i<3;i++)quad(top[i],top[i+1],low[i+1],low[i],0x754b3e);
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}));
+ mesh.name='Breite Straße · '+row[0];
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+}
+
+function houseBatch34(args){lodRoof49(args,"DEBW_001000c21rm",10322555);}
+// LGL BW (dl-de/by-2-0), data/village.json, DEBW_001000c21s9:
+// Satteldach, Westtraufe an der Bachstraße. DOP20 data/orthophoto.jpg
+// um Pixel (1711,1687) zeigt ein dunkles Dach. Farbton, Deckstärke
+// und schmaler Überstand sind Näherungen. Keine Fassadenöffnungen belegt.
+function houseBatch35({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21s9';
+  const row=city.find(b=>b[0]===id);
+  if(!row || scene.getObjectByName(id+'-Dach')) return;
+  const positions=[], colors=[];
+  function triangle(a,b,c,color){
+    for(const p of [a,b,c]){
+      positions.push(p.x,p.y,p.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  const cover=new T.Color(0x605958), edge=new T.Color(0x423e3d);
+  for(const [kind,[ring]] of row[3]){
+    if(kind!==2) continue;
+    // Beide Dachflächen um die Firstmitte strecken, damit die
+    // Firstlinie geschlossen bleibt und die Dachneigung erhalten bleibt.
+    const top=[];
+    for(let i=0;i<ring.length;i+=3){
+      const p=new T.Vector3().fromArray(ring,i);
+      p.x+=(p.x-149.855)*.04;
+      p.z+=(p.z-200.585)*.04;
+      p.y+=(p.y-21.36)*.04+.055;
+      top.push(p);
+    }
+    const base=top.map(p=>new T.Vector3(p.x,p.y-.13,p.z));
+    const tris=T.ShapeUtils.triangulateShape(top.map(p=>new T.Vector2(p.x,p.z)),[]);
+    for(const [a,b,c] of tris){
+      triangle(top[a],top[c],top[b],cover);
+      triangle(base[a],base[b],base[c],edge);
+    }
+    top.forEach((p,i)=>{
+      const j=(i+1)%top.length;
+      if(ring[i*3+1]===21.36 && ring[j*3+1]===21.36) return;
+      triangle(p,top[j],base[j],edge);
+      triangle(p,base[j],base[i],edge);
+    });
+  }
+  if(!positions.length) return;
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide}));
+  mesh.name=id+'-Dach';
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+
+// LGL BW (dl-de/by-2-0), data/orthophoto.jpg um Pixel 2028/1178:
+// dunkler rotbrauner Dachstreifen entlang der Straße im Nordwesten.
+// data/village.json, LoD2 Fläche 7 liefert First, Traufe und Neigung.
+// Farbton, 16 cm horizontaler Überstand und 10 cm Stärke angenähert.
+// Keine Fassadenöffnungen aus dem Luftbild ableitbar.
+function houseBatch36({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21B5';
+  const name = id + '-Strassendach';
+  const face = city.find(b => b[0] === id)?.[3]?.[7];
+  if (face?.[0] !== 2 || face[1][0].length !== 12 || scene.getObjectByName(name)) return;
+  const ring = face[1][0];
+  const points = [0,3,6,9].map(i => new T.Vector3().fromArray(ring,i));
+  for (const i of [2,3]) {
+    const slope = points[i].clone().sub(points[3-i]);
+    points[i].addScaledVector(slope, .16 / Math.hypot(slope.x,slope.z));
+  }
+  const positions = [];
+  for (const dy of [.045,-.055]) {
+    for (const p of points) positions.push(p.x,p.y+dy,p.z);
+  }
+  const indices = [0,1,2,0,2,3,4,6,5,4,7,6];
+  for (let i=0;i<4;i++) {
+    const j=(i+1)%4;
+    indices.push(i,i+4,j,j,i+4,j+4);
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  g.setIndex(indices);
+  const flat = g.toNonIndexed();
+  g.dispose();
+  flat.computeVertexNormals();
+  const mesh = new T.Mesh(flat,new T.MeshStandardMaterial({color:0x80544b,roughness:.88}));
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+// LGL BW (dl-de/by-2-0), data/village.json, LoD2 DEBW_001000c21rg:
+// Ostgiebel zur Bachstraße, nach Norden verlängerte Dachschräge.
+// data/orthophoto.jpg (DOP20, ca. Pixel 1688/1720): dunkle Nordseite,
+// blaugraues Feld im Süden. Funktion und Teilung nicht ablesbar.
+// Farben, Feldgrenzen, Überstand und Profilstärken sind Näherungen.
+function houseBatch37({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21rg';
+  const name = id + '-Ostgiebel';
+  const parts = city.find(b => b[0] === id)?.[3];
+  if (!parts || scene.getObjectByName(name)) return;
+  const point = (face,i) => new T.Vector3().fromArray(parts[face][1][0],3*i);
+  const south = point(10,0), peak = point(10,1), west = point(10,2);
+  const step = point(11,0), north = point(11,1), corner = point(11,7);
+  const across = west.clone().sub(peak);
+  const positions = [], colors = [], indices = [];
+  // Flache geschlossene Profile in einem gemeinsamen Mesh.
+  function slab(a,b,span,depth,tint) {
+    const base = positions.length/3, color = new T.Color(tint);
+    for (const offset of [new T.Vector3(),depth]) {
+      for (const p of [a,b,b.clone().add(span),a.clone().add(span)]) {
+        positions.push(...p.clone().add(offset).toArray());
+        colors.push(color.r,color.g,color.b);
+      }
+    }
+    const reverse = b.clone().sub(a).cross(span).dot(depth)<0;
+    for (const [i,j,k,l] of [[0,3,2,1],[4,5,6,7],[0,1,5,4],
+      [1,2,6,5],[2,3,7,6],[3,0,4,7]]) {
+      for (const n of reverse ? [i,l,k,i,k,j] : [i,j,k,i,k,l]) indices.push(base+n);
+    }
+  }
+  const outward = across.clone().setLength(-.19);
+  const down = new T.Vector3(0,-.16,0);
+  for (const [a,b] of [[south,peak],[peak,corner],[corner,step],[step,north]]) {
+    slab(a,b,outward,down,0x483e39);
+  }
+  // Nur der eigene Teil des zusammenhängenden Dachfelds.
+  const slope = south.clone().sub(peak);
+  const normal = slope.clone().cross(across).normalize();
+  if (normal.y<0) normal.negate();
+  const start = peak.clone().addScaledVector(across,.06)
+    .addScaledVector(slope,.13).addScaledVector(normal,.075);
+  slab(start,start.clone().addScaledVector(across,.91),
+    slope.multiplyScalar(.79),normal.multiplyScalar(.055),0x637787);
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const mesh = new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}));
+  mesh.name = name;
+  scene.add(mesh);
+}
+
+// LGL BW LoD2, village.json, Flächen 10/11. LGL DOP20, dl-de/by-2-0,
+// data/orthophoto.jpg um (2129,1039), östlich der Einmündung.
+// Westlicher Ortgang zur Hinteren Straße, helle südliche Dachfläche
+// mit dunklem Rechteck nahe dem Ostende unterhalb des Firsts.
+// Funktion des Felds offen. Farben, Maße und Überstände angenähert.
+function houseBatch38({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21tf';
+  const faces=city.find(b=>b[0]===id)?.[3];
+  if(faces?.[10]?.[0]!==2 || faces[11]?.[0]!==2) return;
+  const point=(face,i)=>new T.Vector3().fromArray(faces[face][1][0],3*i);
+  const west=point(10,2), east=point(10,1);
+  const axis=east.clone().sub(west).normalize();
+  const positions=[], colors=[];
+  function slab(origin,u,v,width,length,depth,tint){
+    const n=u.clone().cross(v).normalize();
+    if(n.y<0)n.negate();
+    const corners=Array.from({length:8},(_,i)=>origin.clone()
+      .addScaledVector(u,i&1?width:0).addScaledVector(v,i&2?length:0)
+      .addScaledVector(n,i&4?depth:0));
+    for(const [a,b,c,d] of [[4,5,7,6],[0,2,3,1],[0,1,5,4],
+                             [1,3,7,5],[3,2,6,7],[2,0,4,6]]){
+      const color=new T.Color(tint).multiplyScalar(a===4?1:.64);
+      for(const i of [a,b,c,a,c,d]){
+        positions.push(...corners[i].toArray());
+        colors.push(color.r,color.g,color.b);
+      }
+    }
+  }
+  for(const [end,tint] of [[point(11,4),0x554f50],[point(10,5),0xaaa19b]]){
+    const run=end.clone().sub(west);
+    const length=run.length();
+    const down=run.normalize();
+    const normal=axis.clone().cross(down).normalize();
+    if(normal.y<0)normal.negate();
+    slab(west.clone().addScaledVector(axis,-.24).addScaledVector(normal,-.12),
+         axis,down,.43,length+.18,.19,tint);
+  }
+  const slope=point(10,0).sub(east).normalize();
+  const up=slope.clone().cross(axis).normalize();
+  const start=east.clone().addScaledVector(axis,-4.95)
+    .addScaledVector(slope,1.05).addScaledVector(up,.055);
+  slab(start,axis,slope,4.35,1.88,.085,0x848383);
+  slab(start.clone().addScaledVector(axis,.07).addScaledVector(slope,.07)
+    .addScaledVector(up,.085),axis,slope,4.21,1.74,.024,0x45495b);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({
+    vertexColors:true,side:T.DoubleSide,roughness:.82
+  }));
+  mesh.name=id+' · Westortgang und südliches Dachfeld';
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+  return mesh;
+}
+
+function houseBatch39(args){lodRoof49(args,"DEBW_001000c21qk",9474717);}
+// LGL BW (dl-de/by-2-0), village.json LoD2: Nordgiebel, Osttraufe,
+// First und versetzte Westseite. DOP20 RGB orthophoto.jpg um Pixel
+// 1528/820: rotbraunes Dach am Straßenknick. Farbton, Überstand,
+// Firstabdeckung und Randstärke geschätzt. Keine Fassadenöffnungen ableitbar.
+function houseBatch40({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21vH';
+  const name = id + '-Dach';
+  const roofs = city.find(b => b[0] === id)?.[3].filter(f => f[0] === 2);
+  if (roofs?.length !== 2 || scene.getObjectByName(name)) return;
+  const positions = [], colors = [];
+  function triangle(a,b,c,tint) {
+    const color = new T.Color(tint);
+    for (const p of [a,b,c]) {
+      positions.push(p.x,p.y,p.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  function quad(a,b,c,d,tint) {
+    triangle(a,b,c,tint);
+    triangle(a,c,d,tint);
+  }
+  for (const [, [ring]] of roofs) {
+    const points = [];
+    for (let i=0; i<ring.length; i+=3) {
+      const p = new T.Vector3().fromArray(ring,i);
+      p.y += .085;
+      points.push(p);
+    }
+    const plan = points.map(p => new T.Vector2(p.x,p.z));
+    for (const [a,b,c] of T.ShapeUtils.triangulateShape(plan,[]))
+      triangle(points[a],points[b],points[c],0x925f51);
+    // Ortgänge und Traufe als schmale, nach außen verlängerte Dachstreifen.
+    function edge(i,j,dx,dy,dz) {
+      const a=points[i], b=points[j], offset=new T.Vector3(dx,dy,dz);
+      const c=b.clone().add(offset), d=a.clone().add(offset);
+      const down=new T.Vector3(0,-.135,0);
+      quad(a,b,c,d,0x925f51);
+      quad(d,c,c.clone().add(down),d.clone().add(down),0x68463a);
+    }
+    if (points.length === 5) {
+      edge(3,4,.085,0,-.159);
+      edge(2,3,.14,-.2,.075);
+      const lift=new T.Vector3(0,.085,0);
+      for (const sign of [-1,1]) {
+        const side=new T.Vector3(sign*.07,-.06,sign*.038);
+        const a=points[0], b=points[4];
+        quad(a.clone().add(lift),b.clone().add(lift),b.clone().add(side),a.clone().add(side),0x804d40);
+      }
+    } else {
+      edge(0,1,.085,0,-.159);
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh = new T.Mesh(geo,new T.MeshStandardMaterial({
+    vertexColors:true,side:T.DoubleSide,roughness:.88
+  }));
+  mesh.name=name;
+  mesh.castShadow=mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+
+function houseBatch41(args){lodRoof49(args,"DEBW_001000c21s2",7168361);}
+function houseBatch42(args){lodRoof49(args,"DEBW_001000rZDd3",9537415);}
+// LGL LoD2, data/village.json: Ostgiebel zur Hauptstraße, First und Traufen.
+// LGL-Orthofoto data/orthophoto.jpg um Pixel (1632,969): rotbraune Nordseite,
+// blau gerasterte Südseite, als Solarfeld interpretiert. Raster, Farben,
+// Aufbauhöhe und Ortgangquerschnitt geschätzt. Keine Fassadenöffnungen belegt.
+function houseBatch43({T,scene,city,h,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21oX');
+ if(!row)return;
+ const [south,north]=[8,7].map(i=>row[3][i][1][0]);
+ const point=(ring,i)=>new T.Vector3().fromArray(ring,3*i);
+ const a=point(south,3), b=point(south,2), c=point(south,1), d=point(south,0);
+ const parts=[];
+ function beam(p,q,up,width,depth,color,lift){
+   const x=q.clone().sub(p).normalize();
+   const z=x.clone().cross(up).normalize(), y=z.clone().cross(x);
+   const matrix=new T.Matrix4().makeBasis(x,y,z);
+   matrix.scale(new T.Vector3(p.distanceTo(q),depth,width));
+   matrix.setPosition(p.clone().lerp(q,.5).addScaledVector(y,lift));
+   parts.push([matrix,new T.Color(color)]);
+ }
+ const normal=b.clone().sub(a).crossVectors(c.clone().sub(b),b.clone().sub(a)).normalize();
+ const at=(u,v)=>a.clone().lerp(d,v).lerp(b.clone().lerp(c,v),u);
+ beam(at(.045,.5),at(.955,.5),normal,6.64,.075,0x93979d,.09);
+ for(let i=0;i<10;i++)for(let j=0;j<4;j++){
+   const u=.05+i*.09,v=.5+(j-1.5)*.212;
+   beam(at(u,v),at(u+.087,v),normal,1.59,.045,0x415878,.15);
+ }
+ const east=b.clone().sub(a).normalize();
+ for(const end of [c,point(north,2)])beam(b,end,east,.19,.16,0x78483b,.055);
+ const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.56}),parts.length);
+ parts.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color);});
+ mesh.name='DEBW_001000c21oX · Solarfeld und Ortgänge';
+ scene.add(mesh);
+}
+
+// LGL BW, LoD2 DEBW_001000c21sa, Dachflächen 8/9.
+// data/orthophoto.jpg um Pixel 1714/1712: schräg stehendes Dach östlich
+// der Bachstraße. Keine lesbaren Öffnungen. Überstand, Stärke und Farben
+// angenähert. Westgiebel zur Straße, östlicher Anschluss bleibt unverändert.
+function houseBatch44({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21sa', name=id+'-Ortgang';
+  const faces=city.find(b=>b[0]===id)?.[3];
+  if(!faces || scene.getObjectByName(name)) return;
+  const point=(i,j)=>new T.Vector3().fromArray(faces[i][1][0],3*j);
+  const ridge=point(9,0), end=point(9,3);
+  const west=ridge.clone().sub(end).normalize();
+  const positions=[], colors=[], indices=[];
+  function quad(a,b,c,d,color){
+    const k=positions.length/3, tint=new T.Color(color);
+    for(const v of [a,b,c,d]){
+      positions.push(v.x,v.y,v.z);
+      colors.push(tint.r,tint.g,tint.b);
+    }
+    indices.push(k,k+1,k+2,k,k+2,k+3);
+  }
+  const shift=(v,x,y)=>v.clone().addScaledVector(west,x).add(new T.Vector3(0,y,0));
+  const top=shift(ridge,.32,.035), bottom=shift(top,0,-.17);
+  const cap=shift(top,0,.085), far=shift(end,0,.12);
+  for(const [a,b] of [[point(8,4),point(8,1)],[point(9,1),point(9,2)]]){
+    const slope=a.clone().sub(ridge).normalize();
+    const edge=shift(a,.32,.035), low=shift(edge,0,-.17);
+    quad(top,edge,shift(a,-.02,.035),shift(ridge,-.02,.035),0x654942);
+    quad(top,bottom,low,edge,0xb6a797);
+    quad(bottom,shift(ridge,0,-.135),shift(a,0,-.135),low,0x64554a);
+    quad(edge,low,shift(b,0,-.135),shift(b,0,.035),0x514b47);
+    const lip=top.clone().addScaledVector(slope,.16);
+    quad(cap,lip,shift(end,0,.035).addScaledVector(slope,.16),far,0x76544a);
+    const k=positions.length/3;
+    for(const v of [cap,top,lip]){positions.push(v.x,v.y,v.z); colors.push(.14,.065,.05);}
+    indices.push(k,k+1,k+2);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  const mesh=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  mesh.name=name;
+  scene.add(mesh);
+}
+
+function houseBatch45(args){lodRoof49(args,"DEBW_001000c21tE",7432561);}
+// LGL BW (dl-de/by-2-0), village.json LoD2 und orthophoto.jpg
+// bei Pixel 1778/1733: rotbraune Südfläche parallel zur Sulminger Straße.
+// Farbton, 20 cm Traufüberstand und 10 cm Stärke geschätzt.
+function houseBatch46({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21Bb', name = id + '-Suedtraufdach';
+  const ring = city.find(b => b[0] === id)?.[3]
+    .find(([type,[r]]) => type === 2 && r[2] > 235)?.[1][0];
+  if (!ring || scene.getObjectByName(name)) return;
+  const top = [0,3,6,9].map(i => new T.Vector3().fromArray(ring,i));
+  for (const i of [0,1]) {
+    const slope = top[i].clone().sub(top[3-i]);
+    top[i].addScaledVector(slope,.20 / slope.z);
+  }
+  for (const v of top) v.y += .065;
+  const geo = new T.BufferGeometry().setFromPoints([
+    ...top,...top.map(v => v.clone().add(new T.Vector3(0,-.10,0)))
+  ]);
+  const indices = [0,1,2,0,2,3,4,6,5,4,7,6];
+  for (let i=0;i<4;i++) {
+    const j=(i+1)%4;
+    indices.push(i,i+4,j+4,i,j+4,j);
+  }
+  geo.setIndex(indices);
+  const mesh = new T.Mesh(geo,new T.MeshStandardMaterial({
+    color:0xa16e59,roughness:.89,flatShading:true
+  }));
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+// LGL BW (dl-de/by-2-0), data/village.json: asymmetrisches Satteldach.
+// data/orthophoto.jpg (DOP20, ca. Pixel 1660/1715): helle rötliche
+// Dachseite zur Sulminger Straße. Farbe, Stärke und Überstände geschätzt.
+// Keine Fassadenöffnungen aus der Draufsicht abgeleitet.
+function houseBatch47({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21rd';
+  const name = id + '-Strassendach';
+  const roof = city.find(b => b[0] === id)?.[3].find(
+    ([kind,[r]]) => kind === 2 && r.length === 12 && r[1] === 19.25
+  );
+  if (!roof || scene.getObjectByName(name)) return;
+  const ring = roof[1][0];
+  const [a,b,c,d] = [0,3,6,9].map(i => new T.Vector3().fromArray(ring,i));
+  const across = b.clone().sub(a).normalize();
+  const down = a.clone().sub(d).normalize();
+  const vertices = [];
+  for (const y of [0.045,-0.105]) {
+    for (const [p,side,eave] of [[a,-1,true],[b,1,true],[c,1,false],[d,-1,false]]) {
+      const v = p.clone().addScaledVector(across,side*0.14);
+      if (eave) v.addScaledVector(down,0.28);
+      vertices.push(v.x,v.y+y,v.z);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setIndex([0,1,2,0,2,3, 4,6,5,4,7,6,
+              0,4,5,0,5,1, 1,5,6,1,6,2,
+              2,6,7,2,7,3, 3,7,4,3,4,0]);
+  const mesh = new T.Mesh(g,new T.MeshStandardMaterial({
+    color:0xb58068,roughness:0.91,flatShading:true
+  }));
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+function houseBatch48(args){lodRoof49(args,"DEBW_001000c21rI",9335921);}
+function houseBatch49(args){lodRoof49(args,"DEBW_001000c21ow",7887197);}
+// LGL BW (dl-de/by-2-0), village.json, DEBW_001000c21oI:
+// Pultdach am Nachbarbau, freier Ortgang im Südwesten, Traufe im Nordwesten.
+// orthophoto.jpg (DOP20, ca. 0,7 m/Pixel) zeigt den bräunlichen Dachbereich
+// an der Hauptstraße. Farbton, Überstand und Brettstärke sind Annäherungen.
+function houseBatch50({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21oI', name=id+'-Dachrand';
+  if(!city.some(row=>row[0]===id)||scene.getObjectByName(name))return;
+  const a=new T.Vector3(89.24,12.94,-349.71);
+  const b=new T.Vector3(94.27,12.94,-353.08);
+  const c=new T.Vector3(91.70,16.15,-346.02);
+  const side=b.clone().sub(a).normalize().multiplyScalar(-.18);
+  const down=a.clone().sub(c).multiplyScalar(.18/Math.hypot(2.46,3.69));
+  const corner=a.clone().add(side).add(down);
+  const end=b.clone().add(down), high=c.clone().add(side);
+  const points=[], colors=[];
+  function quad(p,q,r,s,tint){
+    const color=new T.Color(tint);
+    for(const v of [p,q,r,p,r,s]){
+      points.push(v.x,v.y,v.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  function edge(p,q,r,s){
+    const lower=v=>v.clone().add(new T.Vector3(0,-.145,0));
+    quad(p,q,r,s,0x855b50);
+    quad(q,lower(q),lower(r),r,0x58423a);
+    quad(lower(p),lower(s),lower(r),lower(q),0x493932);
+  }
+  edge(a,corner,end,b);
+  edge(c,high,corner,a);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.computeVertexNormals();
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}));
+  mesh.name=name;
+  scene.add(mesh);
+}
+
+// LGL BW LoD2, village.json, Flächen 8/9. DOP20 Kirchumfeld
+// (data/street/lgl-dop20-kirchumfeld.webp, Pixel 147/67):
+// rötliche Südfläche, verschattete Nordfläche, durchgehender First.
+// Modulfeld östlich auf 21nU. Keine Fassadenöffnungen ablesbar.
+// Farbton, Firstprofil, Traufüberstand und Stärke angenähert.
+function houseBatch51({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21nT';
+  const faces=city.find(b=>b[0]===id)?.[3];
+  if(faces?.[8]?.[0]!==2 || faces[9]?.[0]!==2) return;
+  const pos=[], colors=[];
+  function quad(a,b,c,d,tint){
+    const color=new T.Color(tint);
+    for(const v of [a,b,c,a,c,d]){
+      pos.push(v.x,v.y,v.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  for(const [index,order] of [[8,[0,3,6,12]],[9,[6,9,0,3]]]){
+    const ring=faces[index][1][0];
+    const [a,b,c,d]=order.map(i=>new T.Vector3().fromArray(ring,i));
+    const shift=(p,y)=>p.clone().setY(p.y+y);
+    const edge=(p,q)=>shift(p.clone().lerp(q,1.055),.045);
+    const e=edge(b,c), f=edge(a,d);
+    quad(shift(a,.045),shift(b,.045),e,f,0xb57760);
+    quad(e,shift(e,-.14),shift(f,-.14),f,0x684339);
+    quad(shift(a,.14),shift(b,.14),shift(b,.045).lerp(e,.031),
+         shift(a,.045).lerp(f,.031),0x935643);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({
+    vertexColors:true,roughness:.88,side:T.DoubleSide
+  }));
+  mesh.name=id+' · Schulstraße · Satteldach';
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+  return mesh;
+}
+
+// LGL BW LoD2, data/village.json, Giebel 0 und Dachflächen 6/7.
+// DOP20 data/orthophoto.jpg um (1527,1692): rotbraunes Satteldach,
+// Nordwestgiebel zur Sulminger Straße. Überstand, Stärke und Farbe geschätzt.
+// Keine im Luftbild nicht belegten Fassadenöffnungen.
+function houseBatch52({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21s3';
+  const faces=city.find(b=>b[0]===id)?.[3];
+  const ring=faces?.[0]?.[1]?.[0];
+  if(ring?.length!==9 || faces[6]?.[0]!==2 || faces[7]?.[0]!==2) return;
+  const [east,west,peak]=[0,3,6].map(i=>new T.Vector3().fromArray(ring,i));
+  const out=peak.clone().sub(new T.Vector3().fromArray(faces[6][1][0],9));
+  out.y=0;
+  out.normalize();
+  const positions=[], colors=[];
+  function quad(a,b,c,d,hex){
+    const color=new T.Color(hex);
+    for(const v of [a,b,c,a,c,d]){
+      positions.push(v.x,v.y,v.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  for(const foot of [east,west]){
+    const down=foot.clone().sub(peak).normalize();
+    const a=peak.clone().addScaledVector(out,-.04);
+    a.y+=.045;
+    const b=foot.clone().addScaledVector(out,-.04).addScaledVector(down,.16);
+    b.y+=.045;
+    const c=b.clone().addScaledVector(out,.29);
+    const d=a.clone().addScaledVector(out,.29);
+    const [e,f,g,k]=[a,b,c,d].map(v=>v.clone().setY(v.y-.14));
+    quad(a,b,c,d,0x925f51);
+    quad(d,c,g,k,0x72483d);
+    quad(b,f,g,c,0x644139);
+    quad(e,k,g,f,0x594237);
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const verge=new T.Mesh(geo,new T.MeshStandardMaterial({
+    side:T.DoubleSide,vertexColors:true,roughness:.9
+  }));
+  verge.name=id+' · Sulminger Straße · Ortgänge';
+  verge.receiveShadow=true;
+  scene.add(verge);
+  return verge;
+}
+
+// LGL BW LoD2, village.json, Fläche 7. DOP20 RGB (dl-de/by-2-0),
+// orthophoto.jpg um (1359,1304): helle ziegelrote Südfläche mit
+// durchgehender Traufe zur Schulstraße. Dunkler Fleck nicht eindeutig.
+// Überstand, Brettstärke und Farben geschätzt. Keine Fassadenöffnungen.
+function houseBatch53({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21oj';
+  const face=city.find(b=>b[0]===id)?.[3]?.[7];
+  if(face?.[0]!==2 || face[1][0].length!==12) return;
+  const [w,e,re,rw]=[0,3,6,9].map(i=>new T.Vector3().fromArray(face[1][0],i));
+  const east=e.clone().sub(w).normalize();
+  const vertices=[],colors=[];
+  function quad(a,b,c,d,tint){
+    const color=new T.Color(tint);
+    for(const v of [a,b,c,a,c,d]){
+      vertices.push(v.x,v.y,v.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  function edge(base,ridge,sign){
+    const top=ridge.clone().addScaledVector(east,sign*.18);
+    top.y+=.045;
+    const lip=base.clone().addScaledVector(east,sign*.18)
+      .addScaledVector(base.clone().sub(ridge).normalize(),.38);
+    lip.y+=.045;
+    return [top,lip,lip.clone().setY(lip.y-.14),top.clone().setY(top.y-.14)];
+  }
+  const [a,b,c,d]=edge(w,rw,-1),[p,q,r,s]=edge(e,re,1);
+  quad(a,b,q,p,0xbc8065);
+  quad(b,c,r,q,0x714e3e);
+  quad(a,d,c,b,0x895d47);
+  quad(p,q,r,s,0x895d47);
+  quad(d,s,r,c,0x76513f);
+  quad(a,p,s,d,0x965e48);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.computeVertexNormals();
+  const roof=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  roof.name=id+'-Schulstrasse-Suedtraufe';
+  roof.receiveShadow=true;
+  scene.add(roof);
+}
+
+function houseBatch54(args){lodRoof49(args,"DEBW_001000gaqmV",6116953);}
+// LGL BW (dl-de/by-2-0): village.json LoD2, DOP20 data/street/lgl-dop20-hintere-strasse.webp
+// Ostgiebel zur Hauptstraße. Rotbraunes Dach, südliches Solarfeld mit heller
+// Unterbrechung. Raster, Aufbau, Farben und Überstände angenähert.
+function houseBatch55({T,scene,city,h,streetMaterial}){
+ const id='DEBW_001000c21pT', name=id+'-Dach';
+ if(!city.some(b=>b[0]===id)||scene.getObjectByName(name))return;
+ const west=new T.Vector3(83.51,21.65,-137.54), east=new T.Vector3(97.19,21.65,-134.78);
+ const x=east.clone().sub(west).normalize(), pos=[], colors=[];
+ function quad(a,b,c,d,hex){
+  const color=new T.Color(hex);
+  for(const p of [a,b,c,a,c,d]){
+   pos.push(p.x,p.y,p.z);
+   colors.push(color.r,color.g,color.b);
+  }
+ }
+ for(const south of [true,false]){
+  const edge=south?new T.Vector3(96.16,17.62,-129.66):new T.Vector3(98.25,17.49,-140);
+  const slope=edge.sub(east), normal=slope.clone().cross(x).normalize();
+  if(normal.y<0)normal.negate();
+  const point=(u,v,w)=>west.clone().addScaledVector(x,u).addScaledVector(slope,v).addScaledVector(normal,w);
+  function slab(u,v,width,length,w,depth,top,side){
+   const ring=t=>[[u,v],[u+width,v],[u+width,v+length],[u,v+length]].map(([i,j])=>point(i,j,t));
+   const a=ring(w),b=ring(w+depth);
+   quad(...b,top);
+   for(let i=0;i<4;i++){const j=(i+1)%4;quad(a[i],a[j],b[j],b[i],side)}
+  }
+  slab(-.21,-.006,14.38,1.055,-.095,.155,0x964f46,0x603e34);
+  if(!south)continue;
+  for(let row=0;row<4;row++)for(let col=0;col<18;col++){
+   if(!row&&col>=10&&col<=13)continue;
+   slab(.05+col*.77,.05+row*.239,.734,.231,.067,.088,
+    (row+col)%3?0x465362:0x505c69,0xabb0b3);
+  }
+  slab(9.42,.106,.64,.108,.056,.79,0xded7c7,0xb7a692);
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();
+ const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.72}));
+ mesh.name=name;mesh.receiveShadow=true;scene.add(mesh);
+}
+
+// LGL BW, dl-de/by-2-0. data/village.json (LoD2): kurzer Südhang,
+// versetzter First und beide Ortgänge. data/orthophoto.jpg (DOP20,
+// ca. Pixel 1746/1730): Dach direkt nördlich der Sulminger Straße.
+// Braunton, Überstand und Brettstärke angenähert. Keine Fassadenöffnungen ableitbar.
+function houseBatch56({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21sg';
+  const name = id + '-Suedtraufkante';
+  const ring = city.find(b => b[0] === id)?.[3]
+    .find(f => f[0] === 2 && f[1][0].length === 12)?.[1][0];
+  if (!ring || scene.getObjectByName(name)) return;
+  const [east, ridgeE, ridgeW, west] = [0,3,6,9].map(i =>
+    new T.Vector3().fromArray(ring,i));
+  const across = east.clone().sub(west).normalize();
+  const positions = [], indices = [];
+  function strip(a,b,c,d) {
+    const base = positions.length / 3;
+    for (const dy of [.035,-.115]) {
+      for (const p of [a,b,c,d]) positions.push(p.x,p.y+dy,p.z);
+    }
+    for (const face of [[0,1,2,3],[7,6,5,4],[0,4,5,1],
+                        [1,5,6,2],[2,6,7,3],[3,7,4,0]]) {
+      const [i,j,k,l] = face.map(n => base+n);
+      indices.push(i,j,k,i,k,l);
+    }
+  }
+  function edge(e,r,side) {
+    const out = p => p.clone().addScaledVector(across,side*.14);
+    const lip = e.clone().lerp(r,-.08);
+    strip(r,e,out(e),out(r));
+    return [out(e),out(lip)];
+  }
+  const [a,b] = edge(west,ridgeW,-1);
+  const [d,c] = edge(east,ridgeE,1);
+  strip(a,b,c,d);
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);
+  const mesh = new T.Mesh(geo,new T.MeshStandardMaterial({
+    color:0x73534a, roughness:.88, flatShading:true, side:T.DoubleSide
+  }));
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+function houseBatch57({T,scene,city,h,streetMaterial}){
+  // LGL BW, dl-de/by-2-0: village.json (LoD2), orthophoto.jpg (DOP20,
+  // Pixel 1461/1531). Südostgiebel zur Hauptstraße, helle rotbraune
+  // südliche Dachfläche. Überstand, Brettstärke und Farbton angenähert.
+  const row=city.find(b=>b[0]==='DEBW_001000c21ro');
+  if(!row)return;
+  const vertices=[],indices=[];
+  for(const face of [6,4]){
+    const edge=row[3][face][1][0];
+    const a=new T.Vector3().fromArray(edge);
+    const b=new T.Vector3().fromArray(edge,3);
+    const ridge=a.y>b.y?a:b;
+    const run=new T.Vector3(-14.86+23.15,0,98.42-94.02).normalize();
+    const base=vertices.length/3;
+    for(const dy of [-.14,.025]){
+      for(const depth of [-.045,.24]){
+        for(const p of [a,b]){
+          const v=p.clone().addScaledVector(run,depth);
+          v.y+=dy;
+          // Gemeinsamer Firstpunkt für beide Ortgänge.
+          if(p!==ridge)v.addScaledVector(p.clone().sub(ridge).normalize(),.18);
+          vertices.push(v.x,v.y,v.z);
+        }
+      }
+    }
+    for(const [i,j,k,l] of [[0,1,3,2],[4,6,7,5],[0,4,5,1],
+                            [2,3,7,6],[0,2,6,4],[1,5,7,3]]){
+      indices.push(base+i,base+j,base+k,base+i,base+k,base+l);
+    }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({
+    color:0x986551,roughness:.88,flatShading:true,side:T.DoubleSide
+  }));
+  mesh.name='DEBW_001000c21ro · Ortgänge Hauptstraße';
+  scene.add(mesh);
+}
+
+// LGL BW (dl-de/by-2-0), village.json LoD2 und orthophoto.jpg DOP20,
+// 48.1527565 N 9.8564963 E. Helle Südtraufe zur Sulminger Straße,
+// dunkler Firstbereich. Farbgrenze, Dachüberstand und Stärke geschätzt.
+// Keine Aussage zu Deckmaterial, Solarmodulen oder Fassadenöffnungen.
+function houseBatch58({T,scene,city,h,streetMaterial}){
+  const id='DEBW_001000c21rb', name=id+'-Suedtraufe';
+  if(!city.some(row=>row[0]===id)||scene.getObjectByName(name))return;
+  const v=(...p)=>new T.Vector3(...p);
+  const a=v(63.60,24.13,205.83), b=v(73.82,24.13,208.62);
+  const c=v(62.55,20.18,209.72), d=v(72.76,20.17,212.52);
+  const axis=b.clone().sub(a).normalize();
+  const pos=[], colors=[];
+  function edge(t,y){
+    return [a.clone().lerp(c,t).addScaledVector(axis,-.18),
+            b.clone().lerp(d,t).addScaledVector(axis,.18)]
+      .map(p=>{p.y+=y;return p});
+  }
+  function strip([l,r],[s,t],hex){
+    const color=new T.Color(hex);
+    for(const p of [l,s,r,r,s,t]){
+      pos.push(p.x,p.y,p.z);
+      colors.push(color.r,color.g,color.b);
+    }
+  }
+  const ridge=edge(0,.065), split=edge(.23,.065), lip=edge(1.065,.065);
+  const bottom=edge(1.065,-.075), base=edge(0,-.075);
+  strip(ridge,split,0x44464c);
+  strip(split,lip,0x9099ab);
+  strip(lip,bottom,0x5b6069);
+  strip(bottom,base,0x555459);
+  strip(base,ridge,0x44464c);
+  for(const i of [0,1])strip([ridge[i],lip[i]],[base[i],bottom[i]],0x646976);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  g.computeVertexNormals();
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide}));
+  mesh.name=name;
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+
+// LGL BW (dl-de/by-2-0), village.json LoD2 und data/street/lgl-dop20-kirchumfeld.webp
+// Pixel ca. (235,469): östlicher Abschnitt des durchlaufenden rötlichen
+// Satteldachs südlich der Schulstraße. Profil und Farbtöne angenähert.
+function houseBatch59({T,scene,city,h,streetMaterial}) {
+  const id = 'DEBW_001000c21nQ', name = id + '-Nordtraufe-First';
+  const roof = city.find(b => b[0] === id)?.[3].find(([kind,[r]]) =>
+    kind === 2 && r[0] === 3.36 && r[2] === -28.93);
+  if (!roof || scene.getObjectByName(name)) return;
+  const r = roof[1][0], vertices = [], colors = [];
+  const point = i => new T.Vector3().fromArray(r,3*i);
+  // Geschlossene Profile in einem Mesh, ohne Verlängerung zum Nachbarhaus.
+  function profile(a,b,section,tint) {
+    const axis = b.clone().sub(a).normalize();
+    const out = new T.Vector3(-axis.z,0,axis.x);
+    const color = new T.Color(tint);
+    const ring = p => section.map(([d,y]) => p.clone().addScaledVector(out,d)
+      .add(new T.Vector3(0,y,0)));
+    const A = ring(a), B = ring(b);
+    function tri(...pts) {
+      for (const p of pts) {
+        vertices.push(p.x,p.y,p.z);
+        colors.push(color.r,color.g,color.b);
+      }
+    }
+    for (let i=0;i<A.length;i++) {
+      const j=(i+1)%A.length;
+      tri(A[i],A[j],B[j]);
+      tri(A[i],B[j],B[i]);
+      if (i>0 && j) {
+        tri(A[0],A[j],A[i]);
+        tri(B[0],B[i],B[j]);
+      }
+    }
+  }
+  profile(point(0),point(1),[[0,.035],[.16,-.14],[.16,-.24],[0,-.07]],0x77483d);
+  profile(point(3),point(2),[[-.11,-.11],[-.07,.04],[0,.075],[.07,.04],[.11,-.11]],0xb37a62);
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh = new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide}));
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+}
+
+// LGL BW: village.json LoD2, Dachfläche 8. orthophoto.jpg bei
+// 48.1530469, 9.8559769: ziegelrote Südwestfläche parallel zur Straße.
+// Farbton, Überstände und Dachstärke geschätzt. Keine Fassadenöffnungen ableitbar.
+function houseBatch60({T,scene,city,h,streetMaterial}){
+ const id='DEBW_001000c21r8', name=id+'-Strassendach';
+ const roof=city.find(row=>row[0]===id)?.[3]?.[8];
+ if(roof?.[0]!==2 || roof[1][0].length!==12 || scene.getObjectByName(name))return;
+ const [se,s,n,nw]=[0,3,6,9].map(i=>new T.Vector3().fromArray(roof[1][0],i));
+ const along=se.clone().sub(nw).normalize(), down=nw.clone().sub(n).normalize();
+ const top=[n,s,se,nw].map((p,i)=>p.addScaledVector(along,i===0||i===3?-.17:.17)
+   .addScaledVector(down,i>=2?.34:0).add(new T.Vector3(0,.045,0)));
+ const bottom=top.map(p=>p.clone().add(new T.Vector3(0,-.14,0)));
+ const positions=[],colors=[];
+ function quad(a,b,c,d,hex){
+   const color=new T.Color(hex);
+   for(const p of [a,b,c,a,c,d]){
+     positions.push(p.x,p.y,p.z);
+     colors.push(color.r,color.g,color.b);
+   }
+ }
+ quad(...top,0xb76a50);
+ quad(...bottom,0x735142);
+ for(let i=0;i<4;i++){
+   const j=(i+1)%4;
+   quad(top[i],top[j],bottom[j],bottom[i],0x92503b);
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geometry.computeVertexNormals();
+ const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}));
+ mesh.name=name;
+ mesh.receiveShadow=true;
+ scene.add(mesh);
+}
+
+ const houseBuilders49=[houseBatch01,houseBatch02,houseBatch03,houseBatch04,houseBatch05,houseBatch06,houseBatch07,houseBatch08,houseBatch09,houseBatch10,houseBatch11,houseBatch12,houseBatch13,houseBatch14,houseBatch15,houseBatch16,houseBatch17,houseBatch18,houseBatch19,houseBatch20,houseBatch21,houseBatch22,houseBatch23,houseBatch24,houseBatch25,houseBatch26,houseBatch27,houseBatch28,houseBatch29,houseBatch30,houseBatch31,houseBatch32,houseBatch33,houseBatch34,houseBatch35,houseBatch36,houseBatch37,houseBatch38,houseBatch39,houseBatch40,houseBatch41,houseBatch42,houseBatch43,houseBatch44,houseBatch45,houseBatch46,houseBatch47,houseBatch48,houseBatch49,houseBatch50,houseBatch51,houseBatch52,houseBatch53,houseBatch54,houseBatch55,houseBatch56,houseBatch57,houseBatch58,houseBatch59,houseBatch60];
+ const houseDetail49=new T.Group();houseDetail49.name='60 Häuser · Dach- und Fassadendetails';
+ scene.add(houseDetail49);
+ for(const [n,id] of houseDirectory49){
+  const group=new T.Group();group.name='Haus '+n+' · '+id;group.userData.building49=id;
+  houseBuilders49[n-1]({T,scene:group,city,h,streetMaterial});
+  if(group.children.length)houseDetail49.add(group);
+ }
+ // END AEPFINGEN HOUSES 49
+
  houseSt48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  houseSy48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
  houseSr48({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
@@ -4808,6 +6642,18 @@ bachVerges45({T,scene,h,terrainCover});
    controls.enableDamping=true;openPanel(false);startFlight();
   };
  }
+
+ $('houseDirectory49').onchange=()=>{
+   const q=houseDirectory49[Number($('houseDirectory49').value)-1];if(!q)return;
+   stopFlight();
+   const [n,,x,z,H,road,detail]=q,y=h(x,z);
+   camera.fov=innerWidth<innerHeight?75:57;camera.updateProjectionMatrix();controls.enableDamping=false;
+   controls.target.set(x,y+H*.47,z);
+   camera.position.set(x-14,y+H+12,z+16);camera.lookAt(controls.target);controls.update();
+   controls.enableDamping=true;
+   $('detail').textContent='Haus '+n+' · '+road+' · '+detail;
+   openPanel(false);
+ };
  $('eastHouses46View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=248.3,z=-108.7;

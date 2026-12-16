@@ -361,3 +361,18 @@ Pflanzsteinrand, Sträucher und ein kurzer Grasstreifen. Die Straßennaht
 wurde an 47 Querpunkten geprüft, in der Szene beträgt die maximale
 Höhendifferenz an diesen Stellen 1,5 cm. Kamerasprung im Menü:
 „Hintere Straße · östliche Häuserzeile“.
+
+## 0.55: Steinmauer und nördlicher Straßenrand
+
+Gegenüber den östlichen Häusern wurden zwei Mauerabschnitte mit
+einzelnen Natursteinen und versetzten Fugen, eine durchgehende
+Pflasterrinne, ein modellierter Straßeneinlauf und die schmale
+Straßenleuchte ergänzt. Die Einfahrt zwischen den Abschnitten bleibt
+frei. Die Hecke steht hinter statt vor der Mauer. Eine geschichtete
+Konifere ersetzt einen generischen Baum am vorhandenen nDOM-Punkt;
+unterschiedliche Strauchkissen ergänzen den begrünten Hang. Form und
+Lage der Details wurden mit [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15568,9.85947&heading=93&pitch=3)
+und Luftbild verglichen. Maße und Materialdetails sind angenähert.
+
+Modellprüfung: 68 Punkte am Straßenübergang und 48 in der offenen
+Einfahrt. Direktansicht „Hintere Straße · Steinmauer“.

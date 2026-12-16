@@ -755,3 +755,13 @@ folgen 725 zusätzliche Ziegel der LGL-Dachfläche. Grundlage:
 [Street View Hauptstraße 10, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15857%2C9.85480&heading=211&pitch=6).
 Positionen der Hofdetails sind aus der Aufnahme rekonstruiert; Fahrzeuge
 wurden bewusst nicht als dauerhafte Geometrie übernommen.
+
+### 1.18 · Schaugarten am westlichen Ortsrand
+
+Nach der Straßenansicht bei [Hauptstraße 1, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1587959%2C9.8540292&heading=219&pitch=0)
+wurden Plattenweg und Kiesbeete, Bretterschuppen mit geformtem Wellblech,
+ein weiteres Gewächshaus mit 30 einzelnen Scheiben, geflochtener Sichtschutz,
+Maschendraht, Rankbogen, Rundpavillon und die charakteristische Thuja-Reihe
+räumlich nachgebaut. Der Weg und der Straßenrand folgen dem vorhandenen
+Straßenprofil und Geländemodell. Gartenelemente wurden aus dem Panorama
+geschätzt; Fotos, Schrift und wechselnde Gegenstände wurden nicht kopiert.

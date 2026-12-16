@@ -65,3 +65,6 @@ Im sichtbaren Teil der Hofwand hinter dem Spielturm ersetzt eine Backsteinfassad
 
 ## Version 1.33: Torschwelle an der Bachstraße
 Vor dem Tor schließt ein weniger als 75 cm tiefer mineralischer Vortritt an den Rasen an. Er und die neu eingepasste Steinschwelle ersetzen die Grasfläche an dieser Stelle, statt sie zu überlagern. Der Sockel folgt dem Gelände. Auf den [Straßenaufnahmen von 2019](https://kartaview.org/details/1571501/44) ist der Boden unmittelbar vor dem Tor weitgehend verdeckt; der genaue Anschluss ist deshalb eine Modellannahme. Keine Zufahrt zum Tor ergänzt.
+
+## Version 1.34: Bachstraßen-Einmündung
+Vier weiße Striche laufen am Rand der Hauptstraße über die Einmündung. Farbe und feine Asphaltfuge liegen im Straßenmaterial statt auf einer zweiten Fläche. Am Südrand schließt ein Pflasterbogen an den Gehweg an. Das dreieckige Kreuzungsschild hat eine eigene Metallplatte, einen Pfosten und rückseitige Schellen. Vorlage: [KartaView 1571501/43](https://kartaview.org/details/1571501/43) und [1571501/44](https://kartaview.org/details/1571501/44) (2019, © Grab und Beitragende, CC BY-SA 4.0). Positionen, Markierungsmaße und Details sind Annäherungen, keine aktuelle Beschilderungsauskunft.

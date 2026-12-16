@@ -16696,6 +16696,60 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
     [99.29,33.75],[105.16,35.88],bachCut44[1]];
   const lane36=[...northBach36,...southBach36.slice().reverse(),eastSouth[4]];
   const bachMat36=streetMaterial('asphalt_04',3.65,.57,0xc3bdb0);
+  // KartaView 1571501/43–44: four interrupted white edge marks across the
+  // side-road mouth. Integrate paint into both asphalt materials so a mark
+  // can cross their common edge without an extra near-coplanar mesh.
+  const A134=bachSouth36,B134=bachNorth36;
+  const n134=new T.Vector2(B134[0]-A134[0],B134[1]-A134[1]).normalize();
+  const e134=new T.Vector2(-n134.y,n134.x);
+  const mark134=[.16,.388,.614,.84].map((t,i)=>{
+   const [x,z]=eastSouth[4];
+   const pivot=new T.Vector2(x,z);
+   const from=t<.50?new T.Vector2(...A134):pivot;
+   const to=t<.50?pivot:new T.Vector2(...B134);
+   const q=from.clone().lerp(to,(t%0.5)*2),d=to.clone().sub(from).normalize();
+   return [q.x+e134.x*.34,q.y+e134.y*.34,d.x,d.y,[.54,.48,.56,.49][i],.091];
+  });
+  const patchSeam134=[[71.79,22.37],[72.84,22.67],[74.46,22.08],[76.27,21.94]];
+  const v134=(u,v)=>'vec2('+u.toFixed(5)+','+v.toFixed(5)+')';
+  function paint134(mat,meters){
+   const oldCompile=mat.onBeforeCompile,oldKey=mat.customProgramCacheKey.call(mat);
+   mat.customProgramCacheKey=()=>oldKey+'-bach-mouth-134-'+meters;
+   mat.userData.mark134=mark134;
+   mat.onBeforeCompile=shader=>{
+    oldCompile.call(mat,shader);
+    const marks=mark134.map(([x,z,a,b,w,r])=>'d134=min(d134,bachDash134(p134,'+v134(x,z)+','+v134(a,b)+','+v134(w,r)+'));').join('\n');
+    const repairs=patchSeam134.slice(1).map(([x,z],i)=>'r134=min(r134,bachHairline134(p134,'+v134(...patchSeam134[i])+','+v134(x,z)+'));').join('\n');
+    shader.fragmentShader=shader.fragmentShader
+     .replace('#include <map_pars_fragment>',`#include <map_pars_fragment>
+float bachDash134(vec2 p,vec2 c,vec2 n,vec2 h){
+ vec2 v=p-c,d=abs(vec2(dot(v,n),dot(v,vec2(-n.y,n.x))))-h;
+ return length(max(d,0.))+min(max(d.x,d.y),0.);
+}
+float bachHairline134(vec2 p,vec2 a,vec2 b){
+ vec2 d=b-a;return length((p-a)-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));
+}
+`)
+     .replace('#include <map_fragment>',`#include <map_fragment>
+ vec2 p134=vMapUv*vec2(${meters.toFixed(2)},-${meters.toFixed(2)});
+ float foot134=max(length(dFdx(p134)),length(dFdy(p134)));
+ if(p134.x>68.0 && p134.x<77.4 && p134.y>14.7 && p134.y<25.1){
+  float d134=999.,r134=999.;
+  ${marks}
+  ${repairs}
+  float jag134=.008*sin(83.*p134.x+119.*p134.y)+.003*cos(233.*p134.y);
+  float aa134=max(.005,min(foot134*.72,.08));
+  float wear134=.78+.10*sin(p134.x*63.3+p134.y*51.7)+.07*cos(p134.y*154.2);
+  float stripe134=(1.-smoothstep(-aa134,aa134,d134+jag134))*wear134*(1.-smoothstep(.17,.61,foot134));
+  float hair134=(1.-smoothstep(.006,.026,r134+jag134))*(1.-smoothstep(.028,.13,foot134));
+  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.24*hair134),vec3(.73,.71,.64),stripe134);
+ }
+`);
+   };
+  }
+  paint134(asphalt3,4.4);paint134(bachMat36,3.65);
+  bach36.userData.mark134=mark134;
+
   const bg36=terrainCover(lane36,.12,(x,z)=>[x/3.65,-z/3.65]);
   const laneMesh36=new T.Mesh(bg36,bachMat36);laneMesh36.name='Bachstraße · Asphalt bis zur Hauptstraße';laneMesh36.receiveShadow=true;bach36.add(laneMesh36);
   const end44=roadEnds43.get(bachWest44)?.find(e=>e.name==='Bachstraße')?.rib;
@@ -16730,6 +16784,53 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const rim36=new T.Mesh(new T.TorusGeometry(.288,.016,8,36),recess36);rim36.rotation.x=-Math.PI*.5;rim36.position.y=.011;deck36.add(rim36);
   for(let n=-4;n<=4;n++)piece(deck36,new T.BoxGeometry(2*Math.sqrt(.258*.258-(n*.049)**2),.011,.010),recess36,0,.019,n*.049);
   bakeStaticDetails(bach36);
+  const signage134=new T.Group();signage134.name='Bachstraße · Kreuzungsschild am Südrand';scene.add(signage134);
+  const sx134=70.96,sz134=25.67,sy134=h(sx134,sz134);
+  signage134.position.set(sx134,sy134,sz134);signage134.rotation.y=-.39;
+  const galv134=new T.MeshStandardMaterial({color:0x777e81,roughness:.55,metalness:.50});
+  const red134=new T.MeshStandardMaterial({color:0xb62b30,roughness:.52,metalness:.04,side:T.DoubleSide});
+  const white134=new T.MeshStandardMaterial({color:0xeee9dc,roughness:.47,side:T.DoubleSide});
+  const ink134=new T.MeshStandardMaterial({color:0x202221,roughness:.70,side:T.DoubleSide});
+  const bollard134=new T.Mesh(new T.CylinderGeometry(.040,.049,3.03,12),galv134);
+  bollard134.name='Schild · verzinkter Pfosten';bollard134.position.y=1.415;bollard134.castShadow=true;bollard134.receiveShadow=true;signage134.add(bollard134);
+  function shape134(points,r=.032){
+   const v=points.map(a=>new T.Vector2(...a)),q=new T.Shape();
+   const at=(a,b)=>a.clone().add(b.clone().sub(a).normalize().multiplyScalar(r));
+   for(let i=0;i<v.length;i++){
+    const p=v[i],a=at(p,v[(i+v.length-1)%v.length]),b=at(p,v[(i+1)%v.length]);
+    if(i===0)q.moveTo(a.x,a.y);else q.lineTo(a.x,a.y);
+    q.quadraticCurveTo(p.x,p.y,b.x,b.y);
+   }
+   q.closePath();return q;
+  }
+  function face134(name,poly,y,z,m,r=.028,depth=0){
+   const s=shape134(poly,r),geo=depth?new T.ExtrudeGeometry(s,{depth,bevelEnabled:false,steps:1}):new T.ShapeGeometry(s,9);
+   const mesh=new T.Mesh(geo,m);mesh.name=name;mesh.position.set(0,y,z);mesh.receiveShadow=true;mesh.castShadow=!!depth;signage134.add(mesh);return mesh;
+  }
+  const triangle134=[[-.383,0],[.383,0],[0,.663]];
+  face134('Kreuzungsschild · abgerundete Metallplatte',triangle134,2.18,.047,galv134,.032,.030);
+  face134('Kreuzungsschild · roter Rand',triangle134,2.18,.079,red134,.032);
+  face134('Kreuzungsschild · heller Innenbereich',[[-.271,0],[.271,0],[0,.467]],2.241,.080,white134,.019);
+  face134('Kreuzungsschild · schwarzes Kreuzungssymbol',
+   [[-.062,.105],[.062,.105],[.062,.184],[.146,.146],[.146,.196],[.062,.245],[.062,.283],[0,.341],[-.062,.283],[-.062,.245],[-.146,.196],[-.146,.146],[-.062,.184]],2.245,.082,ink134,.006);
+  for(const y of [2.28,2.51]){
+   const band=new T.Mesh(new T.CylinderGeometry(.051,.051,.035,12),galv134);
+   band.position.y=y;band.name='Schild · rückseitige Rohrschelle';band.castShadow=true;signage134.add(band);
+   const steel=new T.Mesh(new T.BoxGeometry(.265,.041,.046),galv134);
+   steel.position.set(0,y,.034);steel.castShadow=true;steel.name='Schild · rückseitige Tragschiene';signage134.add(steel);
+  }
+  signage134.userData.photo134='https://kartaview.org/details/1571501/43';
+  // The KartaView sign is planted in the small paved corner, not in
+  // a bare patch of aerial imagery. Keep the existing grass tongue away
+  // from the mouth and close this one foreground join at the common edge.
+  const taper134=[[74.15,26.80],[73.47,27.58],[72.42,28.22],[70.90,29.18],[69.24,30.38],[67.50,31.37],[65.13,30.62]];
+  const southPave134=surface130('Bachstraße · Pflasterbogen am Schild',[[69.70,24.68],...taper134],
+   streetMaterial('setts_61',1.09,.46,0xb6ab95),.157);
+  const southGrass134=surface130('Bachstraße · südlicher Eckgrünstreifen',
+   [...taper134,[66.63,33.38],[69.20,34.31],[72.28,33.94],[74.65,32.02],[74.85,29.96],[74.68,27.46]],
+   streetMaterial('grass_path_2',2.24,.39,0x939871),.153);
+  southPave134.userData.border134=taper134;southGrass134.userData.border134=taper134;
+
   // DOP20: pale shoulder tapers on the south side of the Bachstraße entrance.
   // Plan alignment is from the orthophoto; individual joints and edge height are estimates.
   // The actual carriageway and its adjoining pavement mesh are not moved or resampled.
@@ -18715,6 +18816,13 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const x=88.67,z=-71.85,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(83.4,y+1.65,-73.95);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('bachPaint134View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=65.62,z=30.83,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?83:59;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.93,z);controls.target.set(73.91,y+.88,18.86);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('farmSill133View').onclick=()=>{

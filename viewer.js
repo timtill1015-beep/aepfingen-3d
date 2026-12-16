@@ -16193,15 +16193,33 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
    return Math.max(h(x,z)+.041,T.MathUtils.lerp(11.273,10.936,t)+raise+cross);
   };
   function surface28(poly,mat,extra,name){
-   const geo=terrainCover(poly,.205,(x,z)=>[x/1.3,-z/1.3]),p=geo.attributes.position;
+   const u=mat.userData.meters||1.3;
+   const geo=terrainCover(poly,.205,(x,z)=>[x/u,-z/u]),p=geo.attributes.position;
    for(let i=0;i<p.count;i++)p.setY(i,courtGrade32(p.getX(i),p.getZ(i))+extra);
    geo.computeVertexNormals();geo.computeBoundingSphere();
    const mesh=new T.Mesh(geo,mat);mesh.name=name;mesh.receiveShadow=true;court28.add(mesh);return mesh;
   }
   const grout28=streetMaterial('concrete_pavers',1.3,.53,0x948673);
   surface28(outline28,grout28,0,'Pflasterbett mit Niveauübergängen');
-  surface28(grass28,courtGrass24,.023,'Grüninsel am Kirchhofvorplatz');
-  surface28(treeBed34,courtGrass24,.023,'Kirchhof · Erdbeet für den Solitärbaum');
+  // The upper terrace uses per-vertex tints; these two separate ground meshes
+  // have no such attribute. Sharing that material rendered them nearly black.
+  const islandGrass128=streetMaterial('grass_path_2',1.52,.40,0x9ca57c);
+  const islandSoil128=streetMaterial('grass_path_2',.94,.37,0x9b8165);
+  const island128=surface28(grass28,islandGrass128,.023,'Grüninsel am Kirchhofvorplatz');
+  const root128=surface28(treeBed34,islandSoil128,.023,'Kirchhof · Erdbeet für den Solitärbaum');
+  function surfaceTones128(mesh,center=null){
+   const p=mesh.geometry.attributes.position,colors=[];
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i);
+    const variation=.95+.045*Math.sin(x*3.1+z*.91)+.027*Math.cos(x*6.23-z*4.11);
+    const root=center?T.MathUtils.lerp(.83,1,T.MathUtils.smoothstep(Math.hypot(x-center[0],z-center[1]),.14,.70)):1;
+    const k=variation*root;colors.push(k,k,k*(center ? .98 : 1));
+   }
+   mesh.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+   mesh.material.vertexColors=true;
+  }
+  surfaceTones128(island128);
+  surfaceTones128(root128,[87.21,-77.61]);
   const poses28=[],temp28=new T.Object3D();
   const stoneSize28=.095;
   for(let fan=0;fan<9;fan++){

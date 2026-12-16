@@ -47,3 +47,6 @@ Der Treppenfuß geht direkt in die Gehwegfläche über. Das frühere zweite Pfla
 
 ## Version 1.27: Handlauf und Steinstufen am Kirchhof
 Der vorhandene einseitige Handlauf folgt der modellierten Mauerabdeckung. Fünf Pfosten sitzen auf Fußplatten; das Rohr ist durchgehend. Die Treppe hat gefaste Steinkanten mit maßstäblich abgebildeter Textur statt zusätzlicher heller Leisten. Der Nahblick zeigt den Handlauf aus leicht schräger Perspektive. Details sind rekonstruiert, nicht vor Ort vermessen.
+
+## Version 1.28: Pflanzflächen am Kirchhof
+Die Grüninsel und das Baumbeet haben eigene Materialien, maßstäbliche Texturkoordinaten und abgestufte Grün- und Erdtöne. Fehlende Farbwerte hatten beide im Schatten nahezu schwarz erscheinen lassen. Echte Schatten bleiben erhalten. `node scripts/check-beete128.mjs` prüft auch den Rest der Szene auf vergleichbare Materialfehler.

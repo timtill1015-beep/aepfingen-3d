@@ -327,3 +327,17 @@ schließt an das unmodifizierte Modell an; die Steigung unmittelbar an der
 Garage wurde für die rekonstruierten Schwellen angepasst. Der Test
 misst die Modellhöhe, keine Vermessung vor Ort: 28 Proben an der
 Fahrbahnkante und 14 Torschwellenproben.
+
+## 0.53: Garten am Westportal
+
+Die Pflasterfläche der Doppelgarage führt jetzt als zusammenhängendes
+Mesh bis unter die Stufenkante des Westportals. Der zuvor separat
+überlagerte Zugang ist entfernt. Eine niedrige Zwischenstufe teilt
+den Höhenversatz zum Eingang. Der Hang zwischen den Gebäuden
+hat eine zusammenhängende Grasdecke statt der sichtbaren unscharfen
+Luftbildstreifen, dazu ein Mulchbeet, einzelne Sträucher und einen
+modellierten, verzweigten Gartenbaum. Die niedrige Wand mit
+Abdeckungen und Metallholmen sowie der weiter hinten stehende helle
+Sichtschutz greifen die [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15561,9.85895&heading=122&pitch=13)
+auf; Pflanzenarten, Abstände und kleine Höhen sind Annäherungen.
+Direktansicht „Hintere Straße · Westgarten“.

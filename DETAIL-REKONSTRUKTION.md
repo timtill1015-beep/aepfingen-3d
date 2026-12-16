@@ -341,3 +341,23 @@ Abdeckungen und Metallholmen sowie der weiter hinten stehende helle
 Sichtschutz greifen die [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15561,9.85895&heading=122&pitch=13)
 auf; Pflanzenarten, Abstände und kleine Höhen sind Annäherungen.
 Direktansicht „Hintere Straße · Westgarten“.
+
+## 0.54: Häuserzeile oberhalb des Holzgiebelhauses
+
+Zwei Häuser (LGL LoD2 c21si und c21su) und die niedrigen Verbindungsbauten
+c21sh und c21sv anhand der Straßenaufnahmen vom August 2023
+([links der Häuserzeile](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15568,9.85947&heading=93&pitch=3),
+[näher an den Toren](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15577,9.85971&heading=102&pitch=2))
+mit den amtlichen Baukörpern abgeglichen. Der graue Sockel, vertiefte
+Fenster, teilweise geschlossene Rollläden, vier einzelne Torgruppen,
+zwei unterschiedliche Seitenbalkone und die Dachabschlüsse sind
+dreidimensional modelliert. Die Fotoangaben sind ein sichtbarer Abgleich,
+keine Vermessung der Fenster oder der Tore; verdeckte Rückseiten bleiben
+unverändert.
+
+Kies- und Pflastervorplätze folgen dem Gelände und treffen an der
+bestehenden Straße auf dieselbe Höhe. Hinzu kamen der sichtbare
+Pflanzsteinrand, Sträucher und ein kurzer Grasstreifen. Die Straßennaht
+wurde an 47 Querpunkten geprüft, in der Szene beträgt die maximale
+Höhendifferenz an diesen Stellen 1,5 cm. Kamerasprung im Menü:
+„Hintere Straße · östliche Häuserzeile“.

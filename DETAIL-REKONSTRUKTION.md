@@ -399,3 +399,9 @@ Podesten, 16 an der gemeinsamen Kies-Pflaster-Kante. Aufnahme über
 - [Street View, August 2023, Blick zur Gartentreppe](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15568,9.85947&heading=157&pitch=3), visuell nach rechts gedreht; außerdem LGL LoD2 und Orthofoto. Es wurden keine Street-View-Bilder in die Anwendung eingebaut.
 - c21so: Die fotografierte Fassade ersetzt nur die beiden äußeren LoD2-Flächen 10/11. Das hohe Sprossenfenster, vier kleinere Fenster und der dunkle Bogen sind echte Öffnungen mit zurückgesetzten Innenflächen. Dachvolumen aus LoD2, farbige Dachziegel und rekonstruierter Ortgang. Fensterbreiten und Laibungstiefen sind aus Straßenansicht geschätzt, nicht vermessen.
 - i6yzN: heller mineralischer Putz, Brettschalung, zweiflügeliges Bretttor mit Bändern und Schwelle, Rinne und Fallrohr. Der Kiesvorplatz folgt dem Gelände; Hofdeckel und Nadelbaum sind sichtbare, angenäherte Einzelobjekte.
+
+## 0.58 · Dachüberstand, Hofanschlüsse, Oberflächen
+
+- Hofgiebel c21so: Die relativ tiefen Dachkanten aus der Street-View-Ansicht (August 2023) folgen jetzt an beiden Seiten den Ebenen 17/18 des LoD2-Modells (Index ab null). Die angenäherten Ausladungen von 43/46 cm sind nicht vermessen. Ziegel, Untersicht und gefaste Kanten sind separate Geometrie, auch beim Blick von unten.
+- Der untere Treppenanschluss bekommt eine geschlossene Seitenflanke bis ins Gelände. Der Grund bis zur Schuppenwand schließt an den Garten an, ohne einen neuen Streifen Luftbild durchscheinen zu lassen. Ein überzähliger generischer Hofdeckel entfällt; der nachgebildete Gussdeckel bleibt.
+- Eigene nahtlose Farb- und Normaltexturen für gekörnten Kies und gealtertes Holz (synthetische Materialstudien, keine Straßenfotos). Beim Kirchhof wird der bestehende Nordzufahrts-Kies von der steinwandartigen Textur auf passenden Schotter umgestellt. Die neue Menüansicht zeigt die Zufahrt direkt.

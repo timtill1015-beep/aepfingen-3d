@@ -587,3 +587,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Die Straßenfront hat acht echte Öffnungen mit Laibungen, braunen Rahmen, einem hellen Rollladen und drei hohen Fenstern unter dem Walmdach. Dazu kommen modellierte Ziegelreihen, Dachkanten, Rinnen, Fallrohre und ein schmaler Abzug. Nicht einsehbare Fassadendetails wurden nicht ergänzt.
 - Die geschwungene Kieszufahrt folgt dem Gelände. Hecke, junger Baum und Findling orientieren sich an der Momentaufnahme. Maße und Positionen dieser Details sind visuell geschätzt, nicht vermessen.
 - Sichtstrahlen prüfen alle acht Öffnungen. Vier Dach- und drei Untergrundproben sowie beide Blickpunkte im Quer- und Hochformat wurden getestet.
+
+## 0.94 · Solarhaus, Doppelgarage und Kieszufahrt an der Berblingerkurve
+
+- [Street View im August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15791%2C9.85460&heading=338&pitch=0) und LGL LoD2 `DEBW_001000c21vk` (Haus), `DEBW_001000c21vl` (Garage) und `DEBW_001000c21vt` (Versorgungskasten), mit DOP20 zum Lageabgleich. Amtliche Dachform und Baukörper bleiben erhalten.
+- Auf der sichtbaren südlichen Dachfläche liegen versetzte, einzeln geformte dunkle Ziegel, zwei ausgesparte Dachfenster und eine PV-Reihe auf Schienen. Fünf Module sind modelliert; exakte Anzahl und Maße lassen sich aus den Ansichten nicht sicher bestimmen. Keine Bilder als Fassadenbelag.
+- Die südliche Putzfront hat vertiefte Fenster. Die Garage hat zwei separat ausgesparte braune Tore. Ein Pflasterplatz am Versorgungskasten, zwei geformte Hecken und eine dem Gelände folgende Kieszufahrt mit 46 Bordstücken ergänzen die Ecke. Höhen und kleine Abstände sind angenähert.
+- Getestet: Sichtstrahlen an fünf Fassaden- und Toröffnungen, an beiden Dachfenstern und an allen fünf Modulen, drei Punkte auf der Zufahrt sowie beide Kamerablickpunkte in Hoch- und Querformat.

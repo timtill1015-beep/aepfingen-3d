@@ -269,7 +269,7 @@ async function run(renderer){
    const begin=h(...line[0]),end=h(...line.at(-1)), isBridge=item.bridge;
    for(let i=1;i<line.length;i++){
     const [x0,z0]=line[i-1],[x1,z1]=line[i],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.01)continue;
-    if(joinedWater&&item===wm105&&wline105.length===4&&i>=26&&i<=28){before+=len;continue;}
+    if(joinedWater&&item===wm105&&((wline105.length===4&&i>=26&&i<=28)||(i>=36&&i<=38))){before+=len;continue;}
     const nx=-dz/len*w,nz=dx/len*w;const chunks=Math.ceil(len/(joinedWater?1.15:type==='water'?3:5));
     const offset=type==='water'?.15:type==='rail'?.24:.17;
     for(let n=0;n<chunks;n++){
@@ -408,6 +408,7 @@ async function run(renderer){
    return result;
   }
   for(const item of ordered){
+   const connection120=[176,179,205,331].find(id=>item===roads[id]),first120=connection120===176||connection120===179;
    const coords=item===roads[77]?[...item.points,...roads[222].points.slice(1)]:item.points;
    const points=(coords??[]).map(xy),line=[];
    for(const p of points)if(!line.length||Math.hypot(p[0]-line.at(-1)[0],p[1]-line.at(-1)[1])>.008)line.push(p);
@@ -449,7 +450,7 @@ async function run(renderer){
    if(approach)near.set(item,bucket);
    const {pos,rgb}=bucket;
    for(let i=1;i<crossSections.length;i++){
-    if(item===roads[285]||(item===roads[81]&&i===line.length-1))continue;
+    if(item===roads[285]||(item===roads[81]&&i===line.length-1)||(connection120&&(first120?i===1:i===line.length-1)))continue;
     let before=west&&i===1?bachCut44:crossSections[i-1],after=crossSections[i];
     if(item===roads[81]&&i===line.length-2)after=junction107.main.rib.slice().reverse();
     if(item===roads[223]&&i===1)before=junction107.s.rib;
@@ -595,7 +596,7 @@ async function run(renderer){
   aerialBridges.add(mesh);modeledBridges43.add(item.name);
   return true;
  }
- surface(roads.filter(r=>r.bridge&&!joinedBridge43(r)),aerialBridges,'road');
+ surface(roads.filter(r=>r.bridge&&r!==roads[100]&&r!==roads[177]&&r!==roads[178]&&!joinedBridge43(r)),aerialBridges,'road');
  surface(waterways,hydro,'water',.87);surface(tracks,railGroup,'rail');
 // Street View August 2023 / DOP20, reconstructed visual dimensions, not surveyed.
 function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
@@ -1213,7 +1214,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  // buildings. Leaving their roof faces visible blocks the rebuilt carriageway.
  const lodBridge43={'DEBW_B010000BSbt':'Bachstraße','DEBW_B010000BQBf':'Hintere Straße','DEBW_B010000BQzu':'Ulmer Straße'};
  for(const [id,height,name,parts] of city){
-  if(modeledBridges43.has(lodBridge43[id])||id==='DEBW_001000c21pp'||id==='DEBW_001000c21pg'||id==='DEBW_001000rZDcX')continue;
+  if(modeledBridges43.has(lodBridge43[id])||id==='DEBW_B010000BQMu'||id==='DEBW_B010000BQqp'||id==='DEBW_001000c21pp'||id==='DEBW_001000c21pg'||id==='DEBW_001000rZDcX')continue;
   let hash=0;for(let i=0;i<id.length;i++)hash=(Math.imul(31,hash)+id.charCodeAt(i))>>>0;
   let sx=0,sz=0,sc=0;
   const owner=labels.push((name||'Gebäude')+' · LGL LoD2'+(height>0?' · '+height.toLocaleString('de-DE',{maximumFractionDigits:1})+' m':''))-1;
@@ -4091,6 +4092,215 @@ function balkonHof115({T,scene,city,h,terrainCover,streetMaterial,way}){
  q.userData.h116={openings:extraOpenings,solarCells,blackTiles,apron116};
 
  q.userData.h115={openings,stones:pavers.length/6,tiles:tilePos.length/12,roadProbes:[-1,2,5,8,11,13.6].map(u=>flat(floor(u,end(u)-.092))),planter:plant};
+}
+
+function b30West120({T,scene,city,roads,xy,h,terrainCover,streetMaterial,stream}){
+ const deckIds=[177,178],lower=roads[105];
+ if(!deckIds.every(i=>roads[i]?.bridge&&roads[i].points.length===2)||lower?.points?.length<3)return;
+ const q=new T.Group();q.name='B30 · Überführung West mit freier K7504 und Saubach';scene.add(q);
+ const V=(x,y,z)=>new T.Vector3(x,y,z),Q=(a,b,c,d)=>[a,b,c,a,c,d],flat=v=>[v.x,v.z];
+ const M=(color,roughness=.91,metalness=0,more={})=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide,...more});
+ const pavement=streetMaterial('asphalt_04',2.45,.42,0x939084),country=streetMaterial('asphalt_04',2.31,.45,0xa39e92),
+ concrete=streetMaterial('plastered_wall',2.09,.55,0xb4b0a4),
+ skirt=streetMaterial('concrete_pavers',1.57,.57,0xa69d89),zinc=M(0x9ca5a1,.54,.39),paint=M(0xe4ddca,.86),deckEdge=M(0xacaa9e),bearing=M(0x544d42),rust=M(0x786a54,.75,.30);
+ const at2=(A,B,t)=>A.map((v,i)=>T.MathUtils.lerp(v,B[i],t)),cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+ const unit=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return b.map((v,i)=>(v-a[i])/L);};
+ const state={seams:[],piles:[],under:[],drains:0,markings:0,cover:[],bridge:[],bank:[]};
+ function mesh(n,m,P,cols=null){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.flatMap(p=>p.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(P.flatMap(p=>[p.x*.53+p.z*.12,p.z*.47+p.y*.49]),2));if(cols)g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.computeVertexNormals();
+  const o=new T.Mesh(g,m);o.name=n;o.receiveShadow=true;q.add(o);return o;
+ }
+ function surf(n,m,r,offset){
+  const o=new T.Mesh(terrainCover(r,offset,(x,z)=>[x*.55,z*.55]),m);o.name=n;o.receiveShadow=true;q.add(o);return o;
+ }
+ const instances=new Map();
+ function beam(n,m,a,b,r=.037,sides=8){
+  const t=b.clone().sub(a),len=t.length();if(len<.001)return;
+  const key=n+'/'+m.uuid+'/'+sides;if(!instances.has(key))instances.set(key,{name:n,m,sides,items:[]});
+  instances.get(key).items.push(new T.Matrix4().compose(a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(V(0,1,0),t.normalize()),V(r,len,r)));
+ }
+ function panel(n,m,A,u0,u1,d0,d1,y0,y1,top=true){
+  const a=A.at(u0,y0,d0),b=A.at(u1,y0,d0),c=A.at(u1,y0,d1),d=A.at(u0,y0,d1),e=A.at(u0,y1,d0),f=A.at(u1,y1,d0),g=A.at(u1,y1,d1),k=A.at(u0,y1,d1);
+  const o=mesh(n,m,[...Q(a,b,f,e),...Q(b,c,g,f),...Q(c,d,k,g),...Q(d,a,e,k),...(top?Q(e,f,g,k):[])]);o.castShadow=true;return o;
+ }
+ const pair=deckIds.map(id=>{
+  let [a,b]=roads[id].points.map(xy);if(a[0]>b[0])[a,b]=[b,a];
+  const U=unit(a,b),N=[-U[1],U[0]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  return {id,a,b,L,U,N,at:(u,y,d=0)=>V(a[0]+u*U[0]+d*N[0],y,a[1]+u*U[1]+d*N[1])};
+ });
+ const lc=lower.points.slice(-3).map(xy),drive=unit(lc[2],lc[1]),side=[-drive[1],drive[0]],offset=(x,z,d)=>[x+side[0]*d,z+side[1]*d];
+ // Road deck grades come from the embankment beyond the two buried abutments,
+ // where the land-height raster represents B30 grade instead of the road below.
+ const averages=[-13.6,13.6].map((gap,i)=>pair.reduce((a,p)=>a+h(...flat(p.at((i?p.L:0)+gap,0))),0)/2+.246);
+ const width=4.46,totalWidth=5.20,crossSlope=.017;
+ const height=(F,u,d=0)=>T.MathUtils.lerp(averages[0],averages[1],T.MathUtils.clamp(u/F.L,0,1))-Math.abs(d)*crossSlope;
+ const p0=lc[2],delta=d=>[p0[0]+side[0]*d,p0[1]+side[1]*d];
+ function intersect(F,d,s=0){const p=delta(d),v=[p[0]-F.a[0]-s*F.N[0],p[1]-F.a[1]-s*F.N[1]];return cross(v,drive)/cross(F.U,drive);}
+ const offsets=[[179,331],[205,176]];
+ for(const [index,F] of pair.entries()){
+  const span=F.L,floor=(u,d,y=0)=>F.at(u,height(F,u,d)+y,d),top=[],under=[],edgeFaces=[],girders=[],stripe=[],walk=[];
+  for(let i=0,N=Math.ceil(span/.64);i<N;i++){
+   const a=span*i/N,b=span*(i+1)/N;
+   for(const [lo,hi] of [[-width,0],[0,width]])top.push(...Q(floor(a,lo,.007),floor(b,lo,.007),floor(b,hi,.007),floor(a,hi,.007)));
+   under.push(...Q(floor(a,-totalWidth,-1.03),floor(b,-totalWidth,-1.03),floor(b,totalWidth,-1.03),floor(a,totalWidth,-1.03)));
+   for(const d of [-1,1]){
+    const s=d*totalWidth,inner=d*width;
+    edgeFaces.push(...Q(floor(a,s,-1.03),floor(b,s,-1.03),floor(b,s,.17),floor(a,s,.17)));
+    walk.push(...Q(floor(a,inner,.10),floor(b,inner,.10),floor(b,s,.17),floor(a,s,.17)));
+    stripe.push(...Q(floor(a,d*3.94,.014),floor(b,d*3.94,.014),floor(b,d*4.06,.014),floor(a,d*4.06,.014)));
+   }
+   for(const s of [-3.6,-2.16,-.72,.72,2.16,3.60]){
+    const l=s-.19,r=s+.19;
+    girders.push(...Q(floor(a,l,-1.177),floor(b,l,-1.177),floor(b,r,-1.177),floor(a,r,-1.177)));
+    for(const d of [l,r])girders.push(...Q(floor(a,d,-1.177),floor(b,d,-1.177),floor(b,d,-1.025),floor(a,d,-1.025)));
+   }
+  }
+  for(const u of [0,span])edgeFaces.push(...Q(floor(u,-totalWidth,-1.032),floor(u,totalWidth,-1.03),floor(u,totalWidth,.103),floor(u,-totalWidth,.103)));
+  const deck=mesh('B30 · Fahrbahndeck '+index,pavement,top);deck.castShadow=true;
+  const so=mesh('B30 · geschlossene Betonunterseite '+index,concrete,under);so.castShadow=true;
+  mesh('B30 · Betonrand und Tropfkante '+index,deckEdge,edgeFaces).castShadow=true;
+  mesh('B30 · sechs Träger unter dem Deck '+index,concrete,girders).castShadow=true;
+  mesh('B30 · schmaler Randstreifen aus Beton '+index,concrete,walk);
+  for(let u=1.1;u<span-1;u+=10.4){
+   const b=Math.min(span-.17,u+5.23);stripe.push(...Q(floor(u,-.069,.018),floor(b,-.069,.018),floor(b,.069,.018),floor(u,.069,.018)));state.markings++;
+  }
+  mesh('B30 · Rand- und Leitlinien '+index,paint,stripe);
+  const rail=[];
+  for(const d of [-totalWidth+.056,totalWidth-.056]){
+   for(const y of [.205,1.21])beam('B30 · Längsprofile am Brückengeländer',zinc,floor(.04,d,y),floor(span-.04,d,y),.038,6);
+   for(let i=0,N=Math.ceil((span-.09)/.296);i<=N;i++){const u=.044+(span-.087)*i/N;beam('B30 · einzelne senkrechte Geländerstäbe',zinc,floor(u,d,.23),floor(u,d,1.18),i%9===0?.025:.014,5);}
+   const w=d>0?width+.25:-width-.25;
+   for(let i=0,N=Math.ceil(span/.79);i<N;i++){const a=span*i/N,b=span*(i+1)/N;
+    rail.push(...Q(floor(a,w,.51),floor(b,w,.51),floor(b,w,.73),floor(a,w,.73)));
+    rail.push(...Q(floor(a,w,.73),floor(b,w,.73),floor(b,w+(d>0?.068:-.068),.77),floor(a,w+(d>0?.068:-.068),.77)));
+   }
+   for(let u=.26;u<span;u+=1.70)beam('B30 · stählerner Leitplankenpfosten',zinc,floor(u,w,.078),floor(u,w,.76),.053,4);
+  }
+  mesh('B30 · profilierte Leitplanken '+index,zinc,rail);
+  // Four physical supports in a transverse row between carriageway below and river.
+  for(const d of [-3.64,-1.21,1.22,3.65]){
+   const u=intersect(F,4.52,d),p=F.at(u,0,d),floorY=h(p.x,p.z)-.19,cap=height(F,u,d)-1.034;
+   panel('B30 · echter Betonpfeiler',concrete,F,u-.41,u+.41,d-.449,d+.449,floorY,cap);
+   panel('B30 · Lagerplatte aus Beton',deckEdge,F,u-.51,u+.51,d-.535,d+.535,cap-.145,cap-.038);
+   state.piles.push(p.toArray());
+  }
+  for(const [k,u,sgn] of [[0,.61,-1],[1,span-.61,1]]){
+   const avg=(lo,hi)=>[floor(u,lo),floor(u,hi)].reduce((a,p)=>a+h(p.x,p.z),0)/2;
+   panel('B30 · Widerlager '+index+'/'+k,concrete,F,u-.49,u+.49,-totalWidth,totalWidth,Math.min(avg(-3,3)-.22,height(F,u)-2.46),height(F,u)-1.01);
+   const slopes=[];
+   for(let j=0;j<20;j++){
+    const v=-totalWidth+2*totalWidth*j/20,w=-totalWidth+2*totalWidth*(j+1)/20;
+    const P=(d,t)=>{const U=u-sgn*7.10*t,p=F.at(U,0,d);const y=h(p.x,p.z),beg=height(F,u,d)-1.19;
+     p.y=T.MathUtils.lerp(Math.max(y+.025,beg),y+.029,T.MathUtils.smoothstep(t,0,1));return p;};
+    for(let i=0;i<9;i++)slopes.push(...Q(P(v,i/9),P(w,i/9),P(w,(i+1)/9),P(v,(i+1)/9)));
+   }
+   mesh('B30 · gepflasterte Böschung am Widerlager '+index+'/'+k,skirt,slopes);
+   const s=k?span:0;
+   const inA=floor(s,-width+.035,.018),inB=floor(s,width-.035,.018);
+   beam('B30 · Fuge am Übergang',bearing,inA,inB,.027,6);
+   for(const d of [-width,width]){
+    const p=floor(s-(k?1.09:-1.09),d*(.962),.025),r=[];
+    for(let t=0;t<7;t++)r.push(...Q(p.clone().add(V((t-3)*.035,0,-.116)),p.clone().add(V((t-3)*.035+.014,0,-.116)),p.clone().add(V((t-3)*.035+.014,0,.116)),p.clone().add(V((t-3)*.035,0,.116))));
+    mesh('B30 · Ablaufrost am Fahrbahnrand',rust,r);state.drains++;
+   }
+  }
+  for(const [sideIndex,id] of offsets[index].entries()){
+   const end=sideIndex?F.b:F.a,s=sideIndex?span:0,sign=sideIndex?1:-1;
+   const way=roads[id].points.map(xy);
+   if(Math.hypot(...way.at(-1).map((w,j)=>w-end[j]))<.045)way.reverse();
+   const [E,near]=way;if(!near||Math.hypot(...E.map((w,j)=>w-end[j]))>.065)continue;
+   const L=Math.hypot(...near.map((w,j)=>w-E[j])),dir=unit(E,near),normal=[-dir[1]*sign,dir[0]*sign];
+   const roadWidth=t=>T.MathUtils.lerp(width,(roads[id].width??3.8)*.5,T.MathUtils.smoothstep(t,Math.min(13,L*.28),L-.01));
+   const P=(t,frac)=>{
+    const u=t/L,c=at2(E,near,u),k=T.MathUtils.smoothstep(t,0,5.6),N=at2(F.N,normal,k),d=roadWidth(t)*frac,x=c[0]+N[0]*d,z=c[1]+N[1]*d;
+    const y=Math.max(h(x,z)+.042,T.MathUtils.lerp(height(F,s,d)+.007,h(x,z)+.042,T.MathUtils.smoothstep(t,.055,13.50)));
+    return V(x,y,z);
+   };
+   const rows=[],lines=[];
+   for(let i=0,N=Math.ceil(L/.84);i<N;i++){
+    const a=L*i/N,b=L*(i+1)/N;
+    for(const [x,y] of [[-1,0],[0,1]])rows.push(...Q(P(a,x),P(b,x),P(b,y),P(a,y)));
+    if(a>20)continue;
+    for(const z of [-1,1])lines.push(...Q(P(a,z*.86).add(V(0,.009,0)),P(b,z*.86).add(V(0,.009,0)),P(b,z*.895).add(V(0,.009,0)),P(a,z*.895).add(V(0,.009,0))));
+   }
+   // Refine approach triangles against the actual terrain. At higher embankment
+   // crests the raster can't poke up through the asphalt; at the seam we keep the deck profile.
+   const attached=[];
+   for(let j=0;j<rows.length;j+=3){
+    const tri=rows.slice(j,j+3),g=terrainCover(tri.map(flat),.041,()=>[0,0]),p=g.attributes.position;
+    for(let k=0;k<p.count;k++){const x=p.getX(k),z=p.getZ(k),dx=x-E[0],dz=z-E[1],t=Math.max(0,Math.min(L,dx*dir[0]+dz*dir[1])),
+     c=at2(E,near,t/L),n=at2(F.N,normal,T.MathUtils.smoothstep(t,0,5.6)),d=(x-c[0])*n[0]+(z-c[1])*n[1],
+     y=T.MathUtils.lerp(height(F,s,d)+.007,h(x,z)+.042,T.MathUtils.smoothstep(t,.055,13.50));
+     attached.push(V(x,Math.max(p.getY(k),y),z));}
+    g.dispose();
+   }
+   mesh('B30 · höhengleiche Anfahrt '+index+'/'+sideIndex,pavement,attached);
+
+   mesh('B30 · Randlinien an der Anfahrt '+index+'/'+sideIndex,paint,lines);
+   state.seams.push({deck:deck.name,approach:'B30 · höhengleiche Anfahrt '+index+'/'+sideIndex,
+    points:[-3.52,0,3.52].map(x=>[flat(floor(s,x)),flat(P(.034,x/width)),flat(floor(s-sign*.034,x))])});
+  }
+  for(const lane of [-2.42,-1.2,0,1.2,2.42])for(let d=-3.96;d<=4;d+=.67){
+   const t=intersect(F,lane,d),p=floor(t,d),clear=height(F,t,d)-1.177-h(p.x,p.z)-.054;
+   state.under.push({point:flat(p),clear,deck:so.name});
+  }
+  state.bridge.push({start:F.a,end:F.b,span,top:averages});
+ }
+ // K7504 remains on its original level and continuous across the crossing.
+ const lo=lower.points.slice(-3).map(xy).concat(roads[81].points.slice(1,3).map(xy)),roadlo=[];
+ const edgeLo=lo.map((p,i)=>{
+  const u=unit(lo[Math.max(i-1,0)],lo[Math.min(i+1,lo.length-1)]);
+  return [[p[0]-u[1]*3,p[1]+u[0]*3],[p[0]+u[1]*3,p[1]-u[0]*3]];
+ });
+ // A same-height replacement over the existing terrain-aligned asphalt, bound to actual OSM nodes.
+ for(let i=1;i<lo.length;i++){
+  const [a,b]=edgeLo[i-1],[c,d]=edgeLo[i];
+  surf('K7504 · ebene Fahrbahn unter der B30 '+i,country,[a,c,d,b],.054);
+  if(i===2){for(let j=0;j<=16;j++){const p=at2(lo[i-1],lo[i],j/16);state.cover.push(p);}}
+ }
+ // The water and track strips use shared mitres at their bends, and the precise terrain triangles.
+ const ribs=(line)=>{
+  return line.map((p,i)=>{
+   const a=unit(line[Math.max(0,i-1)],line[i||1]),b=unit(line[Math.min(i,line.length-2)],line[Math.min(i+1,line.length-1)]);
+   const n=[-a[1]-b[1],a[0]+b[0]],l=Math.hypot(...n),scale=l*Math.max(.52,(n[0]*(-b[1])+n[1]*b[0])/l);
+   return d=>[p[0]+d*n[0]/scale,p[1]+d*n[1]/scale];
+  });
+ };
+ const ribbon=(l,a,b)=>[...l.map(f=>f(a)),...l.slice().reverse().map(f=>f(b))];
+ if(stream?.points?.length>39){
+  const wl=stream.points.slice(34,40).map(xy),W=ribs(wl).slice(1,5),wM=M(0x536e61,.38,.16,{transparent:true,opacity:.94});
+  const water=surf('Saubach · zusammenhängender Wasserzug unter der B30',wM,ribbon(W,-.95,.95),.038);
+  const wp=water.geometry.attributes.position;
+  // Feather both ends into the neighboring water mesh; the inner bank remains low.
+  for(let i=0;i<wp.count;i++){
+   const x=wp.getX(i),z=wp.getZ(i),k=Math.min(Math.hypot(x-wl[1][0],z-wl[1][1]),Math.hypot(x-wl[4][0],z-wl[4][1]));
+   if(k<4)wp.setY(i,wp.getY(i)+.112*(1-T.MathUtils.smoothstep(k,1.05,4)));
+  }
+  wp.needsUpdate=true;water.geometry.computeVertexNormals();
+  for(const c of [-1,1])surf('Saubach · durchgehende niedrige Uferkante '+c,skirt,ribbon(W,c*.957,c*1.53),.025);
+ }
+ const trackRoad=[265,266,267].map(i=>roads[i]?.points?.map(xy));
+ if(trackRoad.every(p=>p?.length>=2)){
+  const trail=trackRoad[0].slice(-4).concat(trackRoad[1].slice(1),trackRoad[2].slice(1));
+  surf('B30 · befestigter Wirtschaftsweg neben dem Saubach',skirt,ribbon(ribs(trail),-1.36,1.36),.054);
+ }
+ // The adjacent farm crossing belongs to a distinct LoD2 object.
+ // Reuse its exact surveyed mesh, with deck/side materials instead of a red roof.
+ const minor=city.find(b=>b[0]==='DEBW_B010000BQqp');
+ if(minor?.[3]?.length===24){
+  for(const [kind,rings] of minor[3]){
+   const point=rings[0].reduce((r,x,i,a)=>{if(i%3===0)r.push(V(x,a[i+1]+.017,a[i+2]));return r;},[]);
+   if(point.length<3)continue;
+   const v1=point[1].clone().sub(point[0]),v2=point[2].clone().sub(point[0]),N=v1.cross(v2);
+   const p=point.map(v=>Math.abs(N.y)>Math.abs(N.x)+Math.abs(N.z)?new T.Vector2(v.x,v.z):Math.abs(N.x)>Math.abs(N.z)?new T.Vector2(v.z,v.y):new T.Vector2(v.x,v.y));
+   const replacement=mesh('Saubach · vorhandene kleine Wegebrücke',kind===2?pavement:concrete,T.ShapeUtils.triangulateShape(p,[]).flat().map(i=>point[i]));replacement.castShadow=true;
+  }
+ }
+ for(const {name,m,sides,items} of instances.values()){
+  const o=new T.InstancedMesh(new T.CylinderGeometry(.92,1,1,sides),m,items.length);o.name=name;
+  for(let i=0;i<items.length;i++)o.setMatrixAt(i,items[i]);o.instanceMatrix.needsUpdate=true;o.computeBoundingSphere();q.add(o);
+ }
+ q.userData.h120=state;
 }
 
 function gartenWohnhaus119({T,scene,city,h,terrainCover,streetMaterial,way}){
@@ -13828,6 +14038,7 @@ function houseBatch60({T,scene,city,h,streetMaterial}){
  giebelUndGlashaus113({T,scene,city,h,terrainCover,streetMaterial,way:hauptLine115});
  gartenOrtsrand118({T,scene,h,terrainCover,streetMaterial,way:hauptLine115});
  gartenWohnhaus119({T,scene,city,h,terrainCover,streetMaterial,way:hauptLine115});
+ b30West120({T,scene,city,roads,xy,h,terrainCover,streetMaterial,stream:wm105});
  balkonHof115({T,scene,city,h,terrainCover,streetMaterial,way:hauptLine115});
  ulmerRoterGasthof99({T,scene,city,roadEdge:ulmerRim99,h,terrainCover,streetMaterial});
  whiteBarn92({T,scene,footprint:buildings[1],xy,h,terrainCover,streetMaterial});
@@ -17458,6 +17669,16 @@ bachVerges45({T,scene,h,terrainCover});
   camera.position.set(x,h(x,z)+(above?23:19.1),z);controls.target.set(-12.15,above?14.0:16.5,above?-399.4:-399.1);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ const b30120Camera=above=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=above?-180.2:-167.2,z=above?-465.3:-488.8;
+  camera.fov=narrow?84:(above?62:58);camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,h(x,z)+(above?43.4:2.72),z);
+  controls.target.set(above?-192.7:-195.9,above?11.8:10.1,above?-511.3:-512.2);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('hauptB30West120View').onclick=()=>b30120Camera(false);
+ $('hauptB30Oben120View').onclick=()=>b30120Camera(true);
  const wohn119Camera=which=>{
   stopFlight();$('detail').textContent='';
   const narrow=innerWidth<innerHeight,x=which?-117.25:-95.72,z=which?-454.8:-460.5;
@@ -18147,11 +18368,11 @@ bachVerges45({T,scene,h,terrainCover});
   }
   const nearGround=camera.position.y-h(camera.position.x,camera.position.z)<28;
   const xEye=camera.position.x,zEye=camera.position.z;
-  const nextShadow=nearGround&&xEye>-45&&xEye<141
+  const nextShadow=nearGround&&xEye< -142&&zEye< -459?3:nearGround&&xEye>-45&&xEye<141
    ?(zEye>35?2:zEye>-24&&xEye>40?1:0):0;
   if(nextShadow!==shadowSector){
    shadowSector=nextShadow;
-   const targets=[[62,15,-67],[77,15,0],[27,15,65]];
+   const targets=[[62,15,-67],[77,15,0],[27,15,65],[-195,12,-512]];
    sun.target.position.fromArray(targets[shadowSector]);
    sun.position.copy(sun.target.position).add(new T.Vector3(-89,89,61));
    sun.updateMatrixWorld();sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;

@@ -778,3 +778,17 @@ Betonstützwand, Hofdeckel und Querrinne. Aufnahmen:
 und [Zufahrt, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1587201%2C9.8542817&heading=195&pitch=7).
 Verdeckte Fassadenteile bleiben ohne erfundene Einzelheiten, die sichtbaren
 Rekonstruktionen sind keine Vor-Ort-Vermessung.
+
+### 1.20 · B30-Überführung am westlichen Ortsausgang
+
+Die zwei in OpenStreetMap getrennt erfassten Brückenachsen tragen jetzt
+zwei echte Decks für die B30, mit Widerlagern, Betonschürzen, Trägern, acht
+modellierten Pfeilern, Leitplanken, Geländern und Markierungen. Die K7504
+verläuft auf der vorhandenen Geländeebene darunter; der Saubach bleibt als
+eigener Wasserlauf sichtbar. Die Deckachsen und Anschlüsse wurden aus OSM,
+der Geländeanschluss aus dem LGL-Raster übernommen. Am Übergang wurden die
+vier Rampen an die Deckkanten angepasst. Ansichten als Bauvorlage:
+[unter der Brücke, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1589941%2C9.8534052&heading=295&pitch=6)
+und [oben auf der B30, September 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1590961%2C9.8529483&heading=285&pitch=7).
+Breiten, Pfeilerlage und Deckhöhe sind eine visuelle Rekonstruktion; aus dem
+Modell lässt sich keine reale Durchfahrtshöhe ableiten.

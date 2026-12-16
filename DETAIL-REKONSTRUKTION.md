@@ -242,3 +242,17 @@ mit durchgehenden UVs über beide Zufahrten und das Deck fort.
 Das Programm verwendet gleiche diffuse und Normaltexturen gemeinsam statt
 sie pro Material neu anzulegen. UVs, Farbwerte und Reliefstärken bleiben
 pro Material beziehungsweise Fläche unabhängig. Keine Handymessung.
+
+## 0.48: Ostzufahrt der Hinteren Straße
+
+Drei straßenseitige Fassaden auf amtlichen Baukörpern neu aufgebaut: zwei
+Holzbalkone mit Blumenkästen und Garage (c21sy), weißer Putz mit fünf
+vertieften Obergeschossfenstern und kleinem Walmdachvordach (c21st) sowie
+verwitterte senkrechte Bretter über hellem Putz (c21sr). Zwei gepflasterte
+Vorplätze, durchgehende Bordkanten an den bearbeiteten Stellen und eine
+bodenfolgende Hecke mit freier Zufahrt ergänzen den Straßenraum.
+
+Bildbezug: [Straßenblick auf die beiden weißen Häuser](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15559,9.85887&heading=76&pitch=7),
+[Hecke und Holzfassade](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15565,9.85932&heading=75&pitch=7),
+August 2023. Abmessungen von Fenstern, Balkonen und Pflaster sind geschätzt.
+Fotos wurden nicht als Fassadentexturen übernommen.

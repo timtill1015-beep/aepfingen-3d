@@ -561,3 +561,9 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Rund 48 m eigenständiger Gehweg verbinden die Einmündung und den Wohnabschnitt. Die zwei Stirnseiten teilen sich die identischen Lagekanten ihrer Nachbarstücke, die Höhen passen sich innerhalb der ersten zwei Meter an. 79 Bordsegmente, abgesenkter Bord an der Zufahrt, Granitzeile, Gartensaum, Gabione und Leuchte. Gegenüber bleibt die Wiese ohne erfundenen zweiten Gehweg.
 - Werkstattgiebel als Blechfassade mit zwei getrennten Fenstern, Nebentür, breitem Sektionaltor mit sechs Sichtfeldern, profiliertem Überstand und sichtbaren Sparren. Werbung, Fahrzeuge und Personen wurden nicht übernommen.
 - Test: 22 Gehweg-Nahtproben, 17 Einfahrtproben, vier Öffnungen und zwei Ansichten im Quer- und Hochformat.
+
+## 0.90 · Wiese und flache Straßenmulde
+
+- [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15723%2C9.85376&heading=348&pitch=-5), LGL DOP20, DGM, OSM #80. Die offene Wiese, der rückseitige Grünstreifen und die kurze Kieszufahrt zur Holzhalle sind sichtbar. Kein zusätzlich eingezeichneter Gehweg und kein erfundener Querpfad.
+- Die flache Mulde am Straßenrand ist mit dem vorhandenen Gelände verzahnt. Ihr relatives Querprofil folgt dem Eindruck im Panorama, nicht einer Vermessung. Auf der Rückseite stehen separate Heckenabschnitte. Holzhalle, ihre Zufahrt und der rückseitige befestigte Nebenplatz wurden ausgespart.
+- Modelliert sind 108 niedrige Bordstücke, ein rechteckiger Straßeneinlauf, ein runder Deckel sowie instanzierte Grashalme und vereinzelte gelbe Blüten. Fünf Querschnitte, Einlauf und Kameras wurden separat geprüft.

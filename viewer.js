@@ -916,6 +916,77 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if(c.b===81)line.push(...[18,32,48].map(s=>plus(main.rib[1],u,s)));
    walk('Einmündung · durchgehender Gehweg um Ecke '+(i+1),line,c.a===81||c.b===81?1.18:.86,c.a===285);
   }
+  // Continue the existing 1.07 sidewalk ribs, replacing the hard stop with
+  // a near-flush strip of small setts and the wider paved driveways next to it.
+  function hauptGehweg110(){
+   const G=new T.Group();G.name='Hauptstraße · westlicher Gehweg und Hofanschlüsse';q.add(G);
+   const covered=[],ends=[],grates=[],pavers=[],tones=[],binding=[];
+   const M=new T.MeshStandardMaterial({vertexColors:true,roughness:.89,side:T.DoubleSide});
+   const tar=streetMaterial('asphalt_04',2.93,.36,0xa39e91),stone=streetMaterial('setts_61',1.22,.42,0xaaa18d),walkMat=streetMaterial('concrete_pavers',1.42,.42,0xd1c9ba);
+   const grate=S110(0x58544b,.65,.52),recess=S110(0x38352e,.91,.08);
+   function S110(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:T.DoubleSide});}
+   function surf(n,m,left,right,raise){
+    const o=new T.Mesh(terrainCover([...left,...right.slice().reverse()],raise,(x,z)=>[x*.75,z*.75]),m);
+    o.name=n;o.receiveShadow=true;G.add(o);return o;
+   }
+   function localMesh(n,m,pts,colors){
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flatMap(v=>v.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(pts.flatMap(v=>[v.x*.66,v.z*.66]),2));if(colors)g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();
+    const o=new T.Mesh(g,m);o.name=n;o.receiveShadow=true;G.add(o);
+   }
+   const len=52, U=main.U, W=main.N, west=norm(xy(roads[81].points[4]),xy(roads[81].points[3]));
+   for(const side of [0,1]){
+    const sign=side===0?1:-1,start=plus(main.rib[side],U,48),out=plus([0,0],W,sign);
+    const drive=side===0?[[8,14],[30.8,36.4],[44.5,50]]:[[2.7,7.9],[16.4,22.0],[40.2,45.4]];
+    const mixDir=t=>norm([0,0],mix(U,west,T.MathUtils.smoothstep(t,0,6)));
+    const path=[start];for(let j=1;j<=len*2;j++)path.push(plus(path.at(-1),mixDir((j-.5)/2),.5));
+    const at=(u,d)=>{
+     const i=Math.max(0,Math.min(path.length-2,Math.floor(u*2))),v=path[i],c=mix(v,path[i+1],2*u-i),D=mixDir(u);
+     // Keep the existing edge direction at the splice.
+     return plus(c,[-D[1],D[0]],sign*d);
+    };
+    const blend=u=>Math.max(...drive.map(([a,b])=>T.MathUtils.smoothstep(u,a-.64,a)*T.MathUtils.smoothstep(-u,-b-.70,-b)));
+    const width=u=>T.MathUtils.lerp(1.18,.79+(.42*blend(u)),T.MathUtils.smoothstep(u,0,8));
+    const settsWidth=u=>T.MathUtils.lerp(.46,.51,T.MathUtils.smoothstep(u,1,7));
+    const lin=Array.from({length:len*2+1},(_,i)=>i/2);
+    const R=lin.map(u=>at(u,0)),M0=lin.map(u=>at(u,settsWidth(u))),B=lin.map(u=>at(u,width(u)));
+    const bank=surf('Hauptstraße West · durchgehendes Randbett '+side,stone,R,M0,.057);
+    const walk=surf('Hauptstraße West · Gehweg ohne Unterbrechung '+side,walkMat,M0,B,.057);
+    // Setts taper into the former raised kerbstone then become almost level with asphalt.
+    const inset=u=>T.MathUtils.lerp(side===0?.113:.092,.057,T.MathUtils.smoothstep(u,0,4.4));
+    const H=(u,d)=>inset(u)+(d>.05?.007:0);
+    for(let i=0;i<Math.ceil(len/.132);i++)for(let row=0;row<5;row++){
+     const a=(i+(row%2)*.49)*.132,b=Math.min(len,a+.120);
+     if(b-a<.025)continue;
+     const d=.007+row*.099,e=d+.091;
+     if(side===0&&Math.abs((a+b)/2-12.40)<.211&&d<.36||side===1&&Math.abs((a+b)/2-17.24)<.211&&d<.36)continue;
+     const corners=[p(at(a,d),H(a,d)),p(at(b,d),H(b,d)),p(at(b,e),H(b,e)),p(at(a,e),H(a,e))],C=corners[0].clone().lerp(corners[2],.5).add(V(0,.005+rng()*.004,0));
+     const tone=shade([0xbeb9ad,0x9d9787,0xb1aa96,0xa4a093,0xaea694][(i+row*3)%5],.78+rng()*.25);
+     for(let j=0;j<4;j++){pavers.push(corners[j],corners[(j+1)%4],C);for(let k=0;k<3;k++)tones.push(tone.r,tone.g,tone.b);}
+    }
+    for(let j=1;j<=21;j++){
+     const a=(j-1)*.23,b=j*.23;
+     quad(binding,p(at(a,-.009),.039),p(at(b,-.009),.039),p(at(b,0),inset(b)),p(at(a,0),inset(a)));
+    }
+    for(const [j,[a,b]] of drive.entries()){
+     const depth=[1.43,1.67,1.03][j],sample=Array.from({length:18},(_,i)=>T.MathUtils.lerp(a,b,i/17));
+     surf('Hauptstraße West · verbreiterte Hofzufahrt '+side+'/'+j, j===2?tar:walkMat,
+      sample.map(t=>at(t,width(t)-.005)),sample.map(t=>at(t,width(t)+depth*T.MathUtils.smoothstep(t,a,a+.88)*T.MathUtils.smoothstep(-t,-b,-b+.82))),.059);
+    }
+    const u=side===0?12.40:17.24;
+    const plate=(n,m,a,b,c,d,y)=>localMesh(n,m,[p(at(a,c),y),p(at(b,c),y),p(at(b,d),y),p(at(a,c),y),p(at(b,d),y),p(at(a,d),y)]);
+    plate('Hauptstraße West · Rahmen des Straßenablaufs',grate,u-.245,u+.245,.035,.373,.071);
+    plate('Hauptstraße West · dunkle Schlitze im Gussrost',recess,u-.198,u+.198,.067,.335,.075);
+    for(let k=0;k<10;k++){const a=u-.193+k*.039;plate('Hauptstraße West · einzelne Rippe des Gussrosts',grate,a,a+.020,.066,.336,.084);}
+    grates.push(at(u,.19));
+    covered.push({names:[bank.name,walk.name],samples:lin.filter((u,j)=>j>0&&j%3===0).flatMap(u=>[at(u,.16),at(u,width(u)-.072)])});
+    ends.push({point:at(0,.20),off:at(.09,.20),previous:plus(at(0,.20),U,-.09),start,outer:plus(start,out,1.18)});
+   }
+   localMesh('Hauptstraße West · einzeln geformte Kleinpflastersteine',M,pavers,tones);
+   localMesh('Hauptstraße West · flacher Übergang vom alten Bord',S110(0x9d9383,.88,0),binding);
+   G.userData.h110={covered,ends,grates,metres:len,numSetts:pavers.length/12};
+  }
+  hauptGehweg110();
+
   geo('Hauptstraße · einzeln geformte Bordsteine',new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.92}),curb,curbTint);
   geo('Hauptstraße · einzelne versetzte Randpflastersteine',new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.94}),pts,rgb);
   const m=main,
@@ -935,7 +1006,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    const h0=8.1,l0=-.21-i*.602;
    drape('Einmündung · STOP Bodenmarkierung '+ch,paint,stroke(grid(h0+(1-b)*1.52,l0-a*.485),grid(h0+(1-d)*1.52,l0-c*.485),.054),.054);
   }
-  for(const s of [13,20,28,37,48,59])make('Hauptstraße · einzelne Mittellinienmarkierung',paint,s,-.053,1.66,.102,.049);
+  for(const s of [13,20,28])make('Hauptstraße · einzelne Mittellinienmarkierung',paint,s,-.053,1.66,.102,.049);
   const H=grid(5.77,-4.20),Z=h(...H),A=p(H,.02),B=p(H,2.04),dir=V(...[m.U[0],0,m.U[1]]);
   function rod(name,m,a,b,r=.037){
    const d=b.clone().sub(a),o=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),11),m);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.name=name;q.add(o);return o;
@@ -16234,6 +16305,15 @@ bachVerges45({T,scene,h,terrainCover});
   camera.position.set(x,h(x,z)+(above?23:19.1),z);controls.target.set(-12.15,above?14.0:16.5,above?-399.4:-399.1);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ const hauptGehweg110Camera=(above)=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=above?3.7:5.27,z=above?-421.0:-414.5;
+  camera.fov=narrow?84:57;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,h(x,z)+(above?21:2.35),z);controls.target.set(above?-23.3:-24.2,above?9.8:10.46,above?-424.0:-425.1);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('hauptWest110View').onclick=()=>hauptGehweg110Camera(false);
+ $('hauptWestOben110View').onclick=()=>hauptGehweg110Camera(true);
  $('hauptDach109View').onclick=()=>hauptDach109Camera(false);
  $('hauptGaerten109View').onclick=()=>hauptDach109Camera(true);
  $('hauptBalkon108View').onclick=()=>hauptHaus108Camera(false);

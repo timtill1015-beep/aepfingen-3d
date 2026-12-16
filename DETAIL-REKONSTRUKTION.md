@@ -601,3 +601,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Die alte Überlappung am Übergang ist durch Flächen ersetzt, die auf denselben Knoten und Höhen wie die Fahrbahnkante aufsetzen. 1.084 modellierte Pflastersteine im Halbverband, 48 abgesenkte Bordstücke, separat eingefasstes Pflaster und flacher Kiesanschluss.
 - Dunkelgrüne Pfosten, eigene Drahtlinien und helle Flechtstreifen am Sichtschutz; Laubgehölze, rosafarbene Blütendolden und die höheren Koniferen neben dem Schrank. Der Holzpolter zeigt den ungefähren Stand des Panoramas, nicht den heutigen Zustand. Maße der Gegenstände, Bepflanzung und Bordhöhen sind angenähert.
 - An 18 Stellen wurden die Fahrbahn und der jeweilige Hofbelag auf beiden Seiten der Anschlusslinie geprüft; vier Kameravarianten und der Solarhaus-Test bestehen weiter.
+
+## 0.96 · Südseite der Berblingerkurve mit Eckhaus
+
+- [Straßenpanorama vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15784%2C9.85466&heading=195&pitch=0) und LGL LoD2 `DEBW_001000c21vu` (Eckhaus) und `DEBW_001000c21vv` (niedrige Garage), mit DOP20 und DGM. Die Grundrisse und Dachkonturen kommen aus LoD2. Fassadendetails, Stufen und Pflanzen sind visuell angenähert.
+- Neu sind die helle Straßenfront, sieben ausgesparte Fenster-, Tür- und Toröffnungen, die fünfstufige Außentreppe mit Podest und einzeln modellierten Geländerstäben sowie das rote Dach mit drei vertieften Dachfenstern. Die zwei Garagentore tragen diagonale Fugen.
+- Der südliche Gehweg hängt an denselben Knoten wie die Fahrbahnkante und folgt dem Gelände. Der Hof hat einzeln modellierte Pflastersteine, niedrige Borde, Laubkronen, eine gebogene Hecke und eine Leuchte mit rundem Schirm. Das abgestellte Fahrzeug im Panorama wurde nicht nachgebaut.
+- Tests: drei Dachfenster, sieben Öffnungen, 24 Fahrbahn-Gehweg-Messpunkte im Modell sowie die zwei Kameras in beiden Bildschirmformaten.

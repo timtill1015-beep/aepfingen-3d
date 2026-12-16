@@ -2904,7 +2904,7 @@ function berblingerResidence93({T,scene,city,h,terrainCover,streetMaterial}){
  const q=new T.Group();q.name='Berblingerstraße · Wohnhaus mit rotem Walmdach';scene.add(q);
  const V=(x,y,z)=>new T.Vector3(x,y,z),std=(c,roughness=.82,metalness=0)=>new T.MeshStandardMaterial({color:c,roughness,metalness,side:T.DoubleSide});
  const wall=streetMaterial('plastered_wall',2.45,.42,0xf5ebd7),roof=streetMaterial('roof_tiles_14',1.45,.54,0xad6c50),roof2=streetMaterial('roof_tiles_14',1.45,.53,0xa9654a);
- const edge=std(0x644d42),gutter=std(0x525b50,.57,.45),silver=std(0xb3b6b0,.5,.5),oak=std(0x78503a),dark=std(0x38332b),blind=std(0xdcd2ba),stone=std(0x938777),glass=std(0x68828c,.24,.25),curtain=std(0xe4ddca),
+ const tileEdge=std(0xa36751,.91),edge=std(0x644d42),gutter=std(0x525b50,.57,.45),silver=std(0xb3b6b0,.5,.5),oak=std(0x78503a),dark=std(0x38332b),blind=std(0xdcd2ba),stone=std(0x938777),glass=std(0x68828c,.24,.25),curtain=std(0xe4ddca),
   aggregate=streetMaterial('gravel_58',1.55,.59,0xd1c4aa),sock=streetMaterial('rock_wall_02',.89,.34,0x928775);
  const refs=[],roofMeshes=[],grade=[],tileFaces=[];
  function mesh(n,m,p,uv=p.flatMap(v=>[v.x*.63,v.z*.63])){
@@ -2976,7 +2976,7 @@ function berblingerResidence93({T,scene,city,h,terrainCover,streetMaterial}){
   const xy=p=>axis===0?new T.Vector2(p.z,p.y):axis===1?new T.Vector2(p.x,p.z):new T.Vector2(p.x,p.y);
   const tr=T.ShapeUtils.triangulateShape(a.map(xy),R.slice(1).map(r=>r.map(xy))).flat(),P=R.flat(),p=tr.map(j=>P[j]);
   const U=(isRoof?(a[1].clone().sub(a[0])):V(axis===0?0:1,0,axis===0?1:0)).normalize(),W=n.clone().normalize().cross(U).normalize();
-  const o=mesh(isRoof?'Ziegeldach · Dachfläche '+i:'Wohnhaus · erhaltene Putzfläche '+i,isRoof?(i>=57&&i<=60?roof2:roof):wall,p,p.flatMap(s=>[s.dot(U)*.77,s.dot(W)*.77]));
+  const o=mesh(isRoof?'Ziegeldach · Dachfläche '+i:'Wohnhaus · erhaltene Putzfläche '+i,isRoof?(i>=57&&i<=60?tileEdge:roof):wall,p,p.flatMap(s=>[s.dot(U)*.77,s.dot(W)*.77]));
   if(isRoof){
    roofMeshes.push(o.name);
    if([51,52,55,56,57,58,59,60].includes(i))tileFaces.push({index:i,pts:p,U,W});

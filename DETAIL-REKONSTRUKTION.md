@@ -276,3 +276,21 @@ geprüft, keine zusätzlichen Durchfahrtshindernisse durch die neuen
 Details erkannt. Dieser Test prüft das Modell, nicht den Feldzustand.
 Nicht alle 60 Fassaden sind historisch oder fotografisch belegt; keine
 Fenster oder Haustüren für die unbekannten Straßenseiten erfunden.
+
+## 0.50: Ostzufahrt aus Fußgängerperspektive
+
+Zwei Ansichten der Hinteren Straße (August 2023) dienten als Vorlage
+für zwei gestreifte Markisen, einen geschlossenen Rollladen, ein
+zweiflügeliges Garagentor, einen durchgehenden gepflasterten Garagenvorplatz
+mit abgeflachter Einfahrt, einen runden Schachtdeckel und eine flache
+Straßenleuchte. Niedrige Mauer und Stahlholme grenzen den gegenüberliegenden
+Vorplatz ab. Unter dem Walmdach des Vorbaus sind Rinnen und Fallrohr
+modelliert; Maße und Ausführung der kleinen Bauteile sind angenähert.
+Die oberen Bretter am Holzgiebel folgen der Dachneigung einzeln, mit
+unterschiedlichen grauen Holzfarben und schmalen Kantleisten.
+
+Der neue Sprungpunkt „Hintere Straße · Holzgiebel“ ist zusätzlich zur
+Häuseransicht verfügbar. Alle 60 Einträge aus 0.49 bleiben auswählbar.
+Die Häuser entlang der Straße sind weiterhin unterschiedlich weit
+ausgearbeitet; insbesondere die Rückseiten sind nicht aus diesen
+Straßenbildern belegt.

@@ -12271,8 +12271,8 @@ bachVerges45({T,scene,h,terrainCover});
  };
  const hall84Camera=(near)=>{
   stopFlight();$('detail').textContent='';
-  const narrow=innerWidth<innerHeight,x=near?-189.0:narrow?-152.8:-156.3,z=near?-244.9:narrow?-263.0:-258.3,y=h(x,z);
-  camera.fov=narrow?(near?82:75):(near?63:53);camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  const narrow=innerWidth<innerHeight,x=near?-179.0:narrow?-152.8:-156.3,z=near?-252.0:narrow?-263.0:-258.3,y=h(x,z);
+  camera.fov=narrow?(near?82:75):(near?55:53);camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+(near?1.86:2.17),z);controls.target.set(near?-204.75:-206.66,near?19.27:20.35,near?-259.41:-272.44);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };

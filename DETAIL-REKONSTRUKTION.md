@@ -609,3 +609,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Der südliche Gehweg hängt an denselben Knoten wie die Fahrbahnkante und folgt dem Gelände. Der Hof hat einzeln modellierte Pflastersteine, niedrige Borde, Laubkronen, eine gebogene Hecke und eine Leuchte mit rundem Schirm. Das abgestellte Fahrzeug im Panorama wurde nicht nachgebaut.
 - Tests: drei Dachfenster, sieben Öffnungen, 24 Fahrbahn-Gehweg-Messpunkte im Modell sowie die zwei Kameras in beiden Bildschirmformaten.
 - Die Eingangsstütze endet unter der modellierten Dachunterseite. Diese Verbindung wurde separat am Stützenkopf geprüft.
+
+## 0.97 · Berblingerstraße Ost: Staketenzaun, Bungalow und Entwässerung
+
+- [Gartenfront aus August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15774%2C9.85518&heading=7&pitch=-4) und [Straßenblick aus August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15795%2C9.85495&heading=122&pitch=-11). LGL DOP20, DGM, LoD2 `DEBW_001000rZDcO`, `DEBW_001000rZDdx` und `DEBW_001000rZDdy`. Das vorhandene LoD2-Hauptgebäude hatte einen unplausiblen Flachdachkörper. Die sichtbare eingeschossige Form mit Walmdach wurde nach Straßen- und Luftbild neu rekonstruiert; Trauf- und Firsthöhe bleiben angenähert.
+- Neu: dunkles Walmdach mit 1.155 geformten Ziegeln auf der sichtbaren Front, zurückgesetzte Terrasse mit zwei Pfosten, dreiteilige Gartenschiebetür und weißes Sektionaltor. Staketenzaun mit 258 einzeln geformten Hölzern, sichtbarem Draht und zwei rostfarbenen Sichtschutztafeln. Spielturm und Rutsche geben den groben Stand des Panoramas wieder.
+- Der südliche Gehweg setzt höhengleich am Straßenmodell an. Die Fahrbahn hat eine echte Öffnung für den Einlauf mit acht einzeln modellierten Roststäben und tieferliegendem Boden; der runde Schachtdeckel hat einen separaten Gussrand. Positionen von Einlauf und Schachtdeckel wurden visuell angenähert.
+- Geprüft: drei Öffnungen, fehlender Asphalt über dem Einlauf, Lage des Schachtdeckels auf der Fahrbahn, sechs Übergangsproben und die zwei Blickpunkte in beiden Bildschirmformaten.

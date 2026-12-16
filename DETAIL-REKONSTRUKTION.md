@@ -818,3 +818,15 @@ auf einem geformten Wellblechstreifen; die Modulzahl ist angenähert.
 Hauptstraße und An der Schnellstraße treffen in einer zusammenhängenden
 Asphaltfläche zusammen. Der Gehweg folgt dem gerundeten Bord; zwei
 Kanaldeckel und der Leuchtenmast setzen sichtbare Orientierungspunkte.
+
+### 1.23 · Metallhalle an der Schnellstraße
+
+Beim LoD2-Gebäude ic3kH wurden die sichtbaren Metallflächen mit stehenden
+Fugen, zwei vertiefte Sektionaltore mit jeweils sieben einzelnen Elementen
+und das leicht geneigte Pultdach mit 62 geformten Falzen ergänzt. Der
+Vorplatz aus 1.672 Einzelsteinen schließt über einen abgesenkten Bord an
+die Straße an. Gehweg und Bord setzen die Geometrie der 1.22-Einmündung
+bis zur Halle fort; die sichtbare Pflanzgruppe ist räumlich nachgebaut.
+Vorlage war die [Straßenansicht An der Schnellstraße, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1586543%2C9.8534758&heading=192&pitch=7).
+Dach- und Wandgrundform folgen LoD2; Öffnungsmaße und Pflanzen sind
+rekonstruiert, nicht vermessen.

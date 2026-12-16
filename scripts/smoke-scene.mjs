@@ -129,7 +129,7 @@ frame(performance.now());
 const g34=lastRender.scene.getObjectByName('St. Blasius · zusammenhängende Bodenflächen');
 const up34=g34.getObjectByName('Kirchhof · durchgehendes oberes Podest');
 const link34=g34.getObjectByName('Kirchhof · Weg vom oberen Podest zur Kirche');
-const low34=g34.getObjectByName('Kirchhof · ebener Anschluss am Treppenfuß');
+const low34=[g34.getObjectByName('Kirchhof · äußerer Gehweg'),g34.getObjectByName('Kirchhof · Streifen am Mauerfuß')];
 const walk34=g34.getObjectByName('Kirchhof · Weg zwischen Kirche und oberem Podest');
 lastRender.scene.updateMatrixWorld(true);
 const ray34=new lib.Raycaster(new lib.Vector3(0,100,0),new lib.Vector3(0,-1,0));
@@ -141,7 +141,7 @@ for(const [x,z] of [[81.02,-74.21],[81.07,-73.50],[80.64,-72.55],[80.04,-71.75],
  assert(Number.isFinite(trace34(x,z,[link34,walk34])),`Fehlender Anschluss bei ${x},${z}`);
 }
 for(const t of [-1.70,-1.15,-.65,-.18,.15]){
- assert(Number.isFinite(trace34(86.37+t*dx34,-72.49+t*dz34,[low34])),'Fehlender Anschluss am Treppenfuß');
+ assert(Number.isFinite(trace34(86.37+t*dx34,-72.49+t*dz34,low34)),'Fehlender Anschluss am Treppenfuß');
 }
 for(let n=1;n<=3;n++){
  const tree=lastRender.scene.getObjectByName('Kirchhofvorplatz · Baum '+n);

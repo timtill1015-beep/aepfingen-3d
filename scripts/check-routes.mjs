@@ -14,7 +14,6 @@ export function checkRoutes(T,scene){
    v.face.normal.clone().transformDirection(v.object.matrixWorld).y>=minNormal);
  }
  const stair=by('St. Blasius · Kirchhofaufgang');
- const low=by('Kirchhof · ebener Anschluss am Treppenfuß');
  const top=by('Kirchhof · durchgehendes oberes Podest');
  const link=by('Kirchhof · Weg vom oberen Podest zur Kirche');
  const walk=by('Kirchhof · Weg zwischen Kirche und oberem Podest');
@@ -52,7 +51,7 @@ export function checkRoutes(T,scene){
  }
  const stairs=()=>route('Kirchhof',[[88.15,-71.75],stitch(-1.3),stitch(.15),stitch(6.18),
   [80.45,-74.40],[80.48,-73.60],[80.37,-72.64],[79.75,-71.64],[79.05,-70.55],[78.24,-69.70],[77.36,-69.38],[76.71,-69.42]],
-  [side,toe,low,...cap,top,link,walk],.24,.085,[],(a,b)=>
+  [side,toe,...cap,top,link,walk],.24,.085,[],(a,b)=>
    (cap.includes(a.object)||cap.includes(b.object))&&Math.abs(a.point.y-b.point.y)<=.205);
  const yards=()=>{
   route('Hof Pflaster–Asphalt',[[72.90,-14.42],[76.35,-14.42],[78.41,-14.42]],[pav,drive],.26,.085,[],()=>false);

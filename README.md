@@ -41,3 +41,6 @@ Das Ortsluftbild und drei Detailausschnitte werden direkt auf den Geländekachel
 
 ## Version 1.25: Fahrbahn vor St. Blasius
 Drei modellierte Asphalt-Reparaturspuren sind dezente Farbabstufungen innerhalb des Straßenmaterials statt eigener, leicht angehobener Flächen. Aus größerer Entfernung blenden sie aus. Gelände, Gehwege, Steinrinne und Abläufe bleiben unverändert. `node scripts/check-kirchstrasse125.mjs` prüft die Materialzuordnung und Fahrbahnabdeckung.
+
+## Version 1.26: Kirchhofweg und niedrige Wegmauer
+Der Treppenfuß geht direkt in die Gehwegfläche über. Das frühere zweite Pflastermesh ist entfernt; das Höhenprofil ist am Aufgang lokal feiner unterteilt und am Rinnenrand unverändert. Pflaster, Wiese und Geländekachel sind unter den unteren Tritten ausgeschnitten. Die Abdeckung der niedrigen Wegmauer hat eine matte Steintextur; ihre Eckpunkte sind mit den angrenzenden Abschnitten geteilt. `node scripts/check-kirchweg126.mjs` prüft die Geometrie im Modell, nicht vor Ort.

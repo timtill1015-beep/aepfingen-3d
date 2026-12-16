@@ -15397,10 +15397,28 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const plazaStone32=streetMaterial('concrete_pavers',2.45,.64,0xc2bbb0);
   const lawnStone32=streetMaterial('rock_wall_02',1.42,.58,0xbfb5a4);
   const grade32=new T.Group();grade32.name='St. Blasius · zusammenhängende Bodenflächen';streetGroup.add(grade32);
-  function patch32(name,points,lift,mat,height=null){
+  function patch32(name,points,lift,mat,height=null,refine=null){
    const u=mat.userData.meters||1;
-   const geo=terrainCover(points,lift,(x,z)=>[x/u,-z/u]),p=geo.attributes.position;
-   if(height)for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i),p.getZ(i)));
+   let geo=terrainCover(points,lift,(x,z)=>[x/u,-z/u]);
+   if(refine){
+    const src=geo.attributes.position,ps=[],uv=[];
+    const emit=(a,b,c,depth)=>{
+     if(depth&&[a,b,c].some(([x,z])=>refine(x,z))){
+      const m=(u,v)=>[(u[0]+v[0])*.5,(u[1]+v[1])*.5],ab=m(a,b),bc=m(b,c),ca=m(c,a);
+      emit(a,ab,ca,depth-1);emit(ab,b,bc,depth-1);emit(ca,bc,c,depth-1);emit(ab,bc,ca,depth-1);
+     }else for(const [x,z] of [a,b,c]){ps.push(x,height(x,z),z);uv.push(x/u,-z/u);}
+    };
+    for(let i=0;i<src.count;i+=3){
+     const at=j=>[src.getX(j),src.getZ(j)];
+     emit(at(i),at(i+1),at(i+2),3);
+    }
+    geo.dispose();geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(ps,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   }else if(height){
+    const p=geo.attributes.position;
+    for(let i=0;i<p.count;i++)p.setY(i,height(p.getX(i),p.getZ(i)));
+   }
    geo.computeVertexNormals();geo.computeBoundingSphere();
    const mesh=new T.Mesh(geo,mat);mesh.name=name;mesh.receiveShadow=true;grade32.add(mesh);return mesh;
   }
@@ -15416,11 +15434,32 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const northEntryEdge32=[[89.64,-88.46],...join60];
   const walkBack60=[...sidewalkBack.slice(0,6),...join60,sidewalkBack.at(-1)];
   const ramp41=z=>T.MathUtils.smoothstep(-z,89.35,91.25)*(1-T.MathUtils.smoothstep(-z,96.9,99.05));
+  const aSt=new T.Vector2(86.37,-72.49),bSt=new T.Vector2(81.08,-74.55);
+  const lenSt=aSt.distanceTo(bSt),dSt=bSt.clone().sub(aSt).normalize();
+  const baseSt=h(86.66,-72.38)+.218,topSt=h(80.83,-74.64)+.135;
   const laneAt41=(x,z)=>h(x,z)+.12;
-  const walkAt41=(x,z)=>h(x,z)+T.MathUtils.lerp(walkBase32,.136,ramp41(z));
+  // The stair approach is part of the walk, not a second nearly coplanar
+  // patch. Keep the same height at the stone gutter and the wall-side strip.
+  const walkGrade126=(x,z)=>{
+   const y=h(x,z)+T.MathUtils.lerp(walkBase32,.136,ramp41(z));
+   const along=(x-aSt.x)*dSt.x+(z-aSt.y)*dSt.y;
+   const across=-(x-aSt.x)*dSt.y+(z-aSt.y)*dSt.x;
+   if(along< -2.05||along>1.0||Math.abs(across)>1.25)return y;
+   let curbDistance=Infinity;
+   for(let i=1;i<gutterInner32.length;i++){
+    const [a,b]=gutterInner32[i-1],[u,v]=gutterInner32[i],dx=u-a,dz=v-b;
+    const t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1);
+    curbDistance=Math.min(curbDistance,Math.hypot(x-a-dx*t,z-b-dz*t));
+   }
+   const w=T.MathUtils.smoothstep(along,-2.05,-.27)*(1-T.MathUtils.smoothstep(along,.37,1.0))*
+    (1-T.MathUtils.smoothstep(Math.abs(across),.72,1.25))*T.MathUtils.smoothstep(curbDistance,0,.24);
+   return T.MathUtils.lerp(y,baseSt+.0005,w);
+  };
+  const walkAt41=walkGrade126;
   const gutterAt41=(x,z)=>h(x,z)+T.MathUtils.lerp(gutterBase32,.127,ramp41(z));
+  const refineStair126=(x,z)=>Math.abs(x-aSt.x)<3.15&&Math.abs(z-aSt.y)<2.9;
   patch32('Kirchhof · Steinrinne Hauptstraße',[...sidewalkRoad,...gutterInner32.slice().reverse()],gutterBase32,graniteGutter32,gutterAt41);
-  patch32('Kirchhof · äußerer Gehweg',[...gutterInner32,...walkBack60.slice().reverse()],walkBase32,walkStone,walkAt41);
+  patch32('Kirchhof · äußerer Gehweg',[...gutterInner32,...walkBack60.slice().reverse()],walkBase32,walkStone,walkAt41,refineStair126);
   function curbSection41(line,lo,hi){
    const ps=[],uv=[];
    for(let j=1;j<line.length;j++){
@@ -15566,22 +15605,33 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const wallCap=new T.MeshStandardMaterial({color:0x9b9586,roughness:.98,side:T.DoubleSide});
   const galvanised=new T.MeshStandardMaterial({color:0x565c55,metalness:.61,roughness:.62});
   const newVec=(x,y,z)=>new T.Vector3(x,y,z),railPieces=[];
-  function wallStrip(profile,fence){
-   const fpos=[],uv=[],capPos=[];let chainage=0;
+  function wallStrip(profile,fence,low=false){
+   const fpos=[],uv=[],capPos=[],capUv=[];let chainage=0;
+   const stoneTop=low?streetMaterial('rock_wall_02',.74,.34,0x948977):wallCap;
+   const normals=profile.slice(1).map(([x,z],i)=>{
+    const dx=x-profile[i][0],dz=z-profile[i][1],l=Math.hypot(dx,dz);return [dz/l,-dx/l];
+   });
+   const joins=profile.map((_,i)=>{
+    const a=normals[Math.max(0,i-1)],b=normals[Math.min(i,normals.length-1)];
+    const denom=Math.max(.56,1+a[0]*b[0]+a[1]*b[1]);
+    return [(a[0]+b[0])/denom,(a[1]+b[1])/denom];
+   });
    const stoneScale=wallBody.userData.meters,t=.31;
    const place=(x,z,rel,dX,dZ)=>newVec(x+dX,h(x,z)+rel,z+dZ);
    function triangle(list,a,b,c){list.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z);}
+   function cap(a,b,c){triangle(capPos,a,b,c);for(const v of [a,b,c])capUv.push(v.x/.74,(-v.z+v.y*.35)/.74);}
    function bar(a,b,width){
     const len=a.distanceTo(b), center=a.clone().lerp(b,.5);
     const q=new T.Quaternion().setFromUnitVectors(newVec(0,1,0),b.clone().sub(a).normalize());
     railPieces.push(new T.Matrix4().compose(center,q,newVec(width,len,width)));
    }
    for(let i=1;i<profile.length;i++){
-    const [xa,za,ya]=profile[i-1],[xb,zb,yb]=profile[i],len=Math.hypot(xb-xa,zb-za),nx=(zb-za)/len,nz=-(xb-xa)/len;
+    const [xa,za,ya]=profile[i-1],[xb,zb,yb]=profile[i],len=Math.hypot(xb-xa,zb-za);
     const sections=Math.ceil(len/.48),samples=[];
     for(let j=0;j<=sections;j++){
      const d=j/sections,x=T.MathUtils.lerp(xa,xb,d),z=T.MathUtils.lerp(za,zb,d);
      const y=T.MathUtils.lerp(ya,yb,d)+.022*Math.sin((x+z)*1.9);
+     const nx=T.MathUtils.lerp(joins[i-1][0],joins[i][0],d),nz=T.MathUtils.lerp(joins[i-1][1],joins[i][1],d);
      const floor=Math.min(h(x-nx*t/2,z-nz*t/2),h(x+nx*t/2,z+nz*t/2))-h(x,z)-.13;
      samples.push({a:place(x,z,floor,-nx*t/2,-nz*t/2),b:place(x,z,y,-nx*t/2,-nz*t/2),c:place(x,z,y,nx*t/2,nz*t/2),e:place(x,z,floor,nx*t/2,nz*t/2),d:chainage+len*d});
     }
@@ -15589,12 +15639,12 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
      const a=samples[j-1],b=samples[j];
      triangle(fpos,a.a,b.a,a.b);triangle(fpos,b.a,b.b,a.b);
      uv.push(a.d/stoneScale,0,b.d/stoneScale,0,a.d/stoneScale,a.b.y-a.a.y,b.d/stoneScale,0,b.d/stoneScale,b.b.y-b.a.y,a.d/stoneScale,a.b.y-a.a.y);
-     triangle(capPos,a.b,b.b,a.c);triangle(capPos,b.b,b.c,a.c);
+     cap(a.b,b.b,a.c);cap(b.b,b.c,a.c);
      triangle(fpos,a.e,a.c,b.e);triangle(fpos,b.e,a.c,b.c);
      uv.push(a.d/stoneScale,0,a.d/stoneScale,(a.c.y-a.e.y)/stoneScale,b.d/stoneScale,0,
        b.d/stoneScale,0,a.d/stoneScale,(a.c.y-a.e.y)/stoneScale,b.d/stoneScale,(b.c.y-b.e.y)/stoneScale);
-     if(j===1){triangle(capPos,a.a,a.b,a.c);triangle(capPos,a.a,a.c,a.e);}
-     if(j===samples.length-1){triangle(capPos,b.a,b.c,b.b);triangle(capPos,b.a,b.e,b.c);}
+     if(i===1&&j===1){cap(a.a,a.b,a.c);cap(a.a,a.c,a.e);}
+     if(i===profile.length-1&&j===samples.length-1){cap(b.a,b.c,b.b);cap(b.a,b.e,b.c);}
     }
     if(fence){
      const n=Math.ceil(len/1.82),steps=n*11;
@@ -15606,26 +15656,29 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
      for(let q=0;q<=steps;q++){const d=q/steps;bar(at(d,q%11===0?.025:.135),at(d,.99),q%11===0?.056:.016);}
     }chainage+=len;
    }
-   for(const [positions,mat] of [[fpos,wallBody],[capPos,wallCap]]){
+   for(const [positions,mat] of [[fpos,wallBody],[capPos,stoneTop]]){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     if(mat===wallBody)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    g.computeVertexNormals();const m=new T.Mesh(g,mat);m.castShadow=true;streetGroup.add(m);
+    else if(low)g.setAttribute('uv',new T.Float32BufferAttribute(capUv,2));
+    g.computeVertexNormals();const m=new T.Mesh(g,mat);m.castShadow=true;
+    if(low){
+     m.name=mat===wallBody?'Kirchhof · niedrige Wegmauer':'Kirchhof · Natursteinabdeckung der Wegmauer';
+     m.receiveShadow=true;m.userData.profile126=profile.map((p,i)=>[...p,...joins[i]]);
+    }
+    streetGroup.add(m);
    }
   }
   wallStrip(parishEdge,true);wallStrip(northEdge,true);
   wallStrip([[89.22,-88.35,.27],[87.48,-89.31,.45],[83.38,-90.10,.44],[79.90,-90.41,.38],[76.36,-90.55,.29],[73.65,-90.70,.22]],true);
   // A low boundary separates the paved wall-side strip from the road.
   const lowerBorder=[[82.82,-55.3,.14],[84.24,-61.13,.22],[85.8,-66.9,.26],[86.46,-70.75,.14]];
-  wallStrip(lowerBorder,false);
+  wallStrip(lowerBorder,false,true);
   const railMesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),galvanised,railPieces.length);
   railPieces.forEach((v,i)=>railMesh.setMatrixAt(i,v));railMesh.castShadow=true;streetGroup.add(railMesh);
   // KartaView 1571501/48–49: the stair breaches the raised wall. Run and landings
   // are fitted to the DGM endpoints; number of steps is a reconstruction.
   const stairGroup=new T.Group();stairGroup.name='St. Blasius · Kirchhofaufgang';
   streetGroup.add(stairGroup);
-  const aSt=new T.Vector2(86.37,-72.49),bSt=new T.Vector2(81.08,-74.55);
-  const lenSt=aSt.distanceTo(bSt),dSt=bSt.clone().sub(aSt).normalize();
-  const baseSt=h(86.66,-72.38)+.218,topSt=h(80.83,-74.64)+.135;
   stairGroup.position.set(aSt.x,baseSt,aSt.y);stairGroup.rotation.y=-Math.atan2(dSt.y,dSt.x);
   const heightSt=Math.max(.65,topSt-baseSt),nSt=Math.ceil(heightSt/.183),riseSt=heightSt/nSt;
   const footLen=.38,headLen=.59,treadSt=(lenSt-footLen-headLen)/nSt,halfSt=.78;
@@ -15748,7 +15801,59 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   // Repair the toe strip behind the existing footway without projecting the aerial strip or rail shadow.
   const toe24=sidewalkBack.slice(0,7);
   const toeBack24=[[79.89,-51.4],[80.79,-56.09],[82.29,-61.75],[83.55,-67.00],[84.95,-71.2],[86.07,-76.55],[87.41,-80.95],[88.62,-85.15],[89.35,-88.41],[90.84,-89.78]];
-  patch32('Kirchhof · Streifen am Mauerfuß',[...toe24,...toeBack24.slice().reverse()],walkBase32,chapelStone24);
+  const toeMesh126=patch32('Kirchhof · Streifen am Mauerfuß',[...toe24,...toeBack24.slice().reverse()],walkBase32,chapelStone24,walkGrade126,refineStair126);
+  // Cut only the paved/grass overlays under the solid bottom treads.
+  // Interpolate every vertex attribute when splitting at the stair edges.
+  function cutLowerStair126(mesh){
+   const old=mesh.geometry, attrs=old.attributes;
+   const indexed=!!old.index,indices=[];
+   const keys=Object.keys(attrs), buffers=Object.fromEntries(keys.map(k=>[k,indexed?Array.from(attrs[k].array):[]]));
+   const u=v=>(v.position[0]-aSt.x)*dSt.x+(v.position[2]-aSt.y)*dSt.y;
+   const w=v=>-(v.position[0]-aSt.x)*dSt.y+(v.position[2]-aSt.y)*dSt.x;
+   const edges=[v=>u(v)-.015,v=>1.35-u(v),v=>w(v)+.781,v=>.781-w(v)];
+   const vert=i=>({_id:i,...Object.fromEntries(keys.map(k=>[k,Array.from({length:attrs[k].itemSize},(_,j)=>attrs[k].getComponent(i,j))]))});
+   const blend=(a,b,t)=>Object.fromEntries(keys.map(k=>[k,a[k].map((x,i)=>T.MathUtils.lerp(x,b[k][i],t))]));
+   const push=ring=>{
+    for(let i=1;i+1<ring.length;i++){
+     const [a,b,c]=[ring[0],ring[i],ring[i+1]].map(v=>v.position);
+     if(Math.abs((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]))<1e-10)continue;
+     for(const p of [ring[0],ring[i],ring[i+1]]){
+      if(indexed&&p._id!==undefined){indices.push(p._id);continue;}
+      if(indexed){p._id=buffers.position.length/3;indices.push(p._id);}
+      for(const k of keys)buffers[k].push(...p[k]);
+     }
+    }
+   };
+   const at=i=>vert(indexed?old.index.getX(i):i);
+   for(let i=0;i<(indexed?old.index.count:attrs.position.count);i+=3){
+    let ring=[at(i),at(i+1),at(i+2)];
+    if(edges.some(edge=>ring.every(v=>edge(v)<=0))){push(ring);continue;}
+    for(const edge of edges){
+     const inner=[],outer=[];
+     for(let j=0;j<ring.length;j++){
+      const p=ring[j],q=ring[(j+1)%ring.length],ep=edge(p),eq=edge(q);
+      if(ep>=0)inner.push(p);
+      if(ep<=0)outer.push(p);
+      if(ep*eq<0){const at=blend(p,q,ep/(ep-eq));inner.push(at);outer.push(at);}
+     }
+     push(outer);ring=inner;
+     if(ring.length<3)break;
+    }
+   }
+   const geo=new T.BufferGeometry();
+   for(const k of keys)geo.setAttribute(k,new T.Float32BufferAttribute(buffers[k],attrs[k].itemSize));
+   if(indexed)geo.setIndex(indices);
+   geo.computeBoundingSphere();mesh.geometry=geo;old.dispose();
+  }
+  cutLowerStair126(toeMesh126);
+  cutLowerStair126(under42.getObjectByName('Kirchhofgrund · Wiese'));
+  // The actual DGM tile can also protrude into the bottom two risers.
+  // Its tile perimeter, positions and normals outside the cut remain intact.
+  for(const tile of terrainTiles35.children){
+   tile.geometry.computeBoundingBox();const {min,max}=tile.geometry.boundingBox;
+   if(min.x>87.3||max.x<84.6||min.z> -71.6||max.z< -73.9)continue;
+   cutLowerStair126(tile);
+  }
   // Bridge the final few feet at both thresholds. Blend the DGM only at the
   // landing, keeping the courtyard grade unchanged away from the stairs.
   function landingBlend32(end,target,radius,lift){
@@ -15832,13 +15937,6 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   landSide38('Kirchhof · Einfassung des oberen Podests',upperSq34,landingSurface38,[1,3],()=>0);
   landSide38('Kirchhof · geschlossene Wegflanke',upperPath34,pathSurface38,[upperPath34.length-1],
    (t,j)=>(j===0?t:j===upperPath34.length-2?1-t:1)*.34);
-  const footNear34=stairXY34(aSt,-.18,0),footFar34=stairXY34(aSt,-1.92,0);
-  const footOutline34=[stairXY34(aSt,.28,-halfSt),stairXY34(aSt,-1.92,-1.07),
-     stairXY34(aSt,-1.92,1.07),stairXY34(aSt,.28,halfSt)];
-  patch32('Kirchhof · ebener Anschluss am Treppenfuß',footOutline34,.183,chapelStone24,(x,z)=>{
-   const d=Math.hypot(x-footNear34[0],z-footNear34[1]),w=1-T.MathUtils.smoothstep(d,.27,Math.hypot(footFar34[0]-footNear34[0],footFar34[1]-footNear34[1]));
-   return T.MathUtils.lerp(h(x,z)+.183,baseSt+.003,w);
-  });
   const zDrive60=(x,z)=>T.MathUtils.lerp(walkAt41(x,z),h(x,z)+curbRise,T.MathUtils.smoothstep(blendEdge60(z)-x,0,1.35));
   const drivewayNorth60=[[91.4,-97.55],[85.4,-97.74],[79.71,-97.06],[72.88,-96.01]];
   const driveway60=patch32('Kirchhof · nördliche Zufahrt',

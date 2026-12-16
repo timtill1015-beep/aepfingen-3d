@@ -17963,17 +17963,109 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   }
   panelsBarn.receiveShadow=true;glBarn.receiveShadow=true;barnSolar.add(panelsBarn,glBarn);
 
+  // KartaView 1571501/43–44: the exposed part of c21qA's street-facing
+  // wall is red brick, not the previous pale approximation. The far end
+  // behind the vegetation is not redesigned from an unverified photograph.
   const hedgeWhite=streetMaterial('plastered_wall',2.45,.31,0xeeeae0);
   const concreteEdge=new T.MeshStandardMaterial({color:0xa7a69d,roughness:.92});
   const hedgeSide=section(87.98,10.84,22.28,94.07,1.65);
-  hedgeSide.name='Hauptstraße · sichtbare Traufseite hinter der Hecke';
-  const hs=Math.hypot(6.09,20.63);
-  const sideRefs=[[4.74,4.24,1.06,1.51,'roller'],[8.72,4.24,1.18,1.51,'roller'],[13.12,4.14,.90,1.61,'glass'],[17.11,4.27,1.07,1.34,'roller']];
-  shell(hedgeSide,[[0,0],[hs,0],[hs,6.87],[0,6.87]],sideRefs,hedgeWhite);
-  for(const a of sideRefs)shutWindow(hedgeSide,...a);
-  boxAt(hedgeSide,hs,.37,.089,hs*.5,.21,-.035,concreteEdge);
+  hedgeSide.name='Bachstraße · Backstein-Traufwand am Spielgarten';
+  const hs=Math.hypot(6.09,20.63),edge132=14.75;
+  const mortar132=streetMaterial('plastered_wall',1.65,.31,0x92574b);
+  const cap132=streetMaterial('rock_wall_02',1.43,.34,0xbcaa94);
+  const rail132=new T.MeshStandardMaterial({color:0x5c5144,roughness:.75,metalness:.28});
+  const warm132=streetMaterial('wood_58',1.42,.39,0xb38a5a),oak132=streetMaterial('wood_58',1.37,.46,0x70553e);
+  const iron132=new T.MeshStandardMaterial({color:0x4b4d45,roughness:.67,metalness:.43});
+  const glass132=new T.MeshPhysicalMaterial({color:0x4b5c53,roughness:.37,metalness:.1,clearcoat:.6,side:T.DoubleSide});
+  const trim132=new T.MeshStandardMaterial({color:0xbcb2a0,roughness:.87});
+  const vent132=new T.MeshStandardMaterial({color:0x363930,roughness:.94});
+  const gate132=[4.81,.50,3.54,4.52,'gate'];
+  const windows132=[[8.70,1.39,.61,1.24,'arch'],[9.59,1.39,.61,1.24,'arch'],[11.28,1.46,.60,1.20,'arch'],[12.13,1.46,.58,1.20,'arch']];
+  const louver132=[1.57,4.54,.63,1.00,'arch'];
+  const all132=[gate132,...windows132,louver132];
+  shell(hedgeSide,[[0,0],[edge132,0],[edge132,6.87],[0,6.87]],all132,mortar132);
+  const sideRefs=[[17.11,4.27,1.07,1.34,'roller']];
+  const old132=section(87.98,10.84,22.28,94.07,1.65);
+  old132.name='Bachstraße · verdeckter nördlicher Wandabschnitt';
+  shell(old132,[[edge132,0],[hs,0],[hs,6.87],[edge132,6.87]],sideRefs,hedgeWhite);
+  for(const a of sideRefs)shutWindow(old132,...a);
+  boxAt(old132,hs-edge132,.37,.089,(hs+edge132)*.5,.21,-.035,concreteEdge);
+
+  function B132(name,mat,x,y,d,w,H,D){
+   const b=boxAt(hedgeSide,w,H,D,x,y,d,mat);b.name=name;return b;
+  }
+  const clay132=[0x8d493d,0x984d41,0xa05b4e,0x9a5346,0xa45b4b,0x8a483b,0xa66150,0x965042].map(x=>new T.Color(x));
+  const arr132=[],pose132=new T.Object3D();
+  const brickW=.263,brickH=.082;
+  for(let j=0;j<82;j++)for(let i=0;i<Math.ceil(edge132/brickW)+1;i++){
+   const x=(i+(j%2?.23:.73))*brickW,y=.40+j*brickH;
+   if(x<.131||x>edge132-.131||y>6.849)continue;
+   if(all132.some(([xx,yy,W,H])=>Math.abs(x-xx)<W*.5+.147&&y>yy-.059&&y<yy+H+.064))continue;
+   pose132.position.set(x,y,-.015+.004*Math.sin(i*17+j*4.9));pose132.rotation.set(0,.01*Math.sin(i*31+j*9),.012*Math.sin(i*17+j*8));
+   pose132.scale.set(.997+(i%3)*.008,.982+(j%5)*.006,1);pose132.updateMatrix();
+   arr132.push([pose132.matrix.clone(),clay132[(i*19+j*7+Math.floor(i/5))%8]]);
+  }
+  const wallBricks132=new T.InstancedMesh(new T.BoxGeometry(.254,.075,.037),new T.MeshStandardMaterial({color:0xffffff,roughness:.95}),arr132.length);
+  arr132.forEach(([m,c],i)=>{wallBricks132.setMatrixAt(i,m);wallBricks132.setColorAt(i,c);});
+  wallBricks132.name='Traufwand · einzelne Ziegel';wallBricks132.receiveShadow=true;wallBricks132.computeBoundingSphere();hedgeSide.add(wallBricks132);
+
+  for(const [a,b0] of [[.014,gate132[0]-gate132[2]*.5-.035],[gate132[0]+gate132[2]*.5+.035,edge132]]){
+   B132('Traufwand · niedriger heller Sockel',cap132,(a+b0)*.5,.235,-.066,b0-a,.442,.128);
+   B132('Traufwand · durchlaufendes Zierband',cap132,(a+b0)*.5,3.24,-.064,b0-a,.081,.127);
+   for(let x=a+.125,i=0;x<b0-.09;x+=.238,i++){
+    const m=B132('Zierband · einzelner Zahnstein',i%3===0?cap132:mortar132,x,3.145,-.057,.145,.131,.118);
+    m.rotation.z=(i%2?.61:-.61);
+   }
+  }
+  function arched132(x,y,w,H,isVent){
+   const outline132=new T.Shape(opening(x,y,w,H,true).getPoints(20));
+   const m=new T.Mesh(new T.ShapeGeometry(outline132),isVent?vent132:glass132);
+   m.name=isVent?'Traufwand · dunkle Lüftungsöffnung':'Traufwand · eingesetztes Glas';m.position.z=.215;m.material.side=T.DoubleSide;hedgeSide.add(m);
+   const spring=y+H-w*.5;
+   for(let j=0;j<7;j++){
+    const theta=.15+j*(Math.PI-.30)/6,r=w*.5+.067;
+    const bs=B132('Fensterbogen · einzelner heller Keilstein',j%3===1?mortar132:trim132,
+      x+r*Math.cos(theta),spring+r*Math.sin(theta),-.065,.105,.119,.149);
+    bs.rotation.z=theta-Math.PI*.5;
+   }
+   B132('Fenster · vorspringende Sohlbank',cap132,x,y-.044,-.070,w+.21,.097,.285);
+   if(isVent){for(let j=1;j<=7;j++)B132('Lüftung · waagerechte Holzlamelle',rail132,x,y+.10+j*.101,.104,w-.065,.026,.067);}
+   else{
+    for(const dir of [-1,1])B132('Fensterlaibung · heller Seitenstein',trim132,x+dir*(w*.5+.020),y+H*.412,-.061,.069,H*.77,.132);
+    B132('Fenster · Sprossenprofil',rail132,x,y+(H-w*.50)*.5,.177,.034,H-w*.43,.062);
+    B132('Fenster · waagerechte Sprosse',rail132,x,y+.47,.178,w-.055,.035,.063);
+   }
+  }
+  windows132.forEach(v=>arched132(...v.slice(0,4),false));arched132(...louver132.slice(0,4),true);
+  const [gx,gy,gw,gH]=gate132;
+  for(const sign of [-1,1]){
+   const cx=gx+sign*gw*.25;
+   B132('Hoftor · einwärts versetzter Holzflügel',oak132,cx,gy+gH*.5,.205,gw*.5-.031,gH-.068,.087);
+   for(let i=0;i<9;i++){
+    const x=cx+(i-4)*gw/18;
+    B132('Hoftor · untere einzelne Holzbohle',warm132,x,gy+1.00,.139,gw/18-.012,1.89,.062);
+    B132('Hoftor · obere einzelne Holzbohle',oak132,x,gy+2.99,.142,gw/18-.012,1.92,.057);
+    B132('Hoftor · obere Stakete',i%2?oak132:warm132,x,gy+4.27,.125,.061,.335,.072);
+   }
+   for(const y of [.12,1.88,2.095,3.72,4.42])
+    B132('Hoftor · waagerechter Rahmen',y>3?oak132:warm132,cx,gy+y,.089,gw*.5-.048,.092,.084);
+   for(let i=0;i<7;i++){
+    const x=cx+(i-3)*gw/15;
+    for(const s of [-1,1]){
+     const rail=B132('Hoftor · diagonales Ziergitter',rail132,x,gy+3.74,.061,.31,.043,.067);
+     rail.rotation.z=.82*s;
+    }
+   }
+   for(const y of [gy+.38,gy+2.33,gy+3.57])
+    B132('Hoftor · dunkles Band',iron132,gx+sign*(gw*.5-.23),y,.081,.341,.052,.044);
+  }
+  for(const s of [-1,1])B132('Hoftor · helle seitliche Einfassung',cap132,gx+s*(gw*.5+.045),gy+gH*.5,-.062,.121,gH+.083,.17);
+  B132('Hoftor · heller Sturz',cap132,gx,gy+gH+.062,-.069,gw+.232,.149,.185);
+  B132('Hoftor · Steintritt',cap132,gx,gy-.055,-.099,gw+.243,.112,.254);
+  B132('Hoftor · eiserner Griff',iron132,gx+.095,gy+1.43,.044,.052,.216,.062);
   tubular(hedgeSide,V(.06,6.72,-.22),V(hs-.07,6.73,-.22),.077,.077,galvanized);
   tubular(hedgeSide,V(.24,6.71,-.10),V(.23,.18,-.10),.042,.042,galvanized);
+  hedgeSide.userData.facade132={city:'DEBW_001000c21qA',face:0,length:edge132,openings:all132,bricks:arr132.length};
   // Only the two characteristic openings visible between the tree and the timber door are reproduced.
   const clinker=section(83.42,11.0,36.35,84.57,29.69);
   const clW=Math.hypot(1.15,6.66);
@@ -18564,6 +18656,13 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const x=88.67,z=-71.85,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(83.4,y+1.65,-73.95);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('brickFarm132View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=75.85,z=22.3,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?83:57;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.72,z);controls.target.set(90.5,14.4,15.2);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('bachGarden131View').onclick=()=>{

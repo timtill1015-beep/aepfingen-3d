@@ -59,3 +59,6 @@ Am Balkonhaus teilen sich Fahrbahn, flache Pflasterrinne und breiter Gehweg bün
 
 ## Version 1.31: Gartenecke an der Bachstraße
 Vier gewölbte Holzblenden stehen hinter dem vorhandenen Metallzaun. Das gelbgrüne Eckbeet fasst den bestehenden Baum ein, ohne Straße oder Gehweg zu überdecken. Ein kleiner hölzerner Spielturm und eine räumlich geformte blaue Rutsche greifen die sichtbaren Formen von [KartaView 1571501/44](https://kartaview.org/details/1571501/44) und [1571501/45](https://kartaview.org/details/1571501/45) auf (2019, © Grab und Beitragende, CC BY-SA 4.0). Positionen und Ausführung sind modellierte Annäherungen.
+
+## Version 1.32: Backsteinwand an der Bachstraße
+Im sichtbaren Teil der Hofwand hinter dem Spielturm ersetzt eine Backsteinfassade die frühere helle Näherung. Holztor, vier schmale Fenster, Lüftung und Zierband sind räumlich ausgeführt. Grundlage sind [KartaView 1571501/43](https://kartaview.org/details/1571501/43) und [1571501/44](https://kartaview.org/details/1571501/44) (2019, © Grab und Beitragende, CC BY-SA 4.0). Das amtliche Dach und der verdeckte Wandabschnitt bleiben unverändert. Details und Maße sind geschätzt.

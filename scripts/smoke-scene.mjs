@@ -1,0 +1,221 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const root=new URL('../',import.meta.url);
+const read=name=>fs.readFile(new URL(name,root),'utf8');
+const lib=await import(new URL('vendor/three.module.js',root));
+const noop=()=>{};
+const ctx=new Proxy({}, {get:(x,k)=>x[k]||noop});
+const element=()=>{const attrs=new Map();return {width:200,height:200,style:{},classList:{add:noop,remove:noop,toggle:noop},firstElementChild:{style:{}},addEventListener:noop,setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k)??null,append:noop,appendChild:noop,getContext:()=>ctx};};
+const html=await read('index.html');
+const els=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,element()]));
+let lastRender;
+let frame;
+globalThis.fakeThree={...lib,
+ WebGLRenderer:class {
+  shadowMap={};capabilities={getMaxAnisotropy:()=>1};domElement=element();
+  setPixelRatio(){}setSize(){}setAnimationLoop(fn){frame=fn}render(scene,camera){lastRender={scene,camera}}
+ },
+ TextureLoader:class {load(uri,cb){const tex=new lib.Texture();tex.userData.uri=uri;if(cb&&/orthophoto|lgl-dop20/.test(uri))queueMicrotask(()=>cb(tex));return tex}}
+};
+globalThis.orbitStub=class {constructor(){this.target=new lib.Vector3()}update(){}getAzimuthalAngle(){return 0}};
+globalThis.document={body:element(),getElementById:id=>els.get(id),createElement:element};
+globalThis.window=globalThis;
+Object.assign(globalThis,{innerWidth:1280,innerHeight:850,devicePixelRatio:1,matchMedia:()=>({matches:false}),addEventListener:noop});
+const data=JSON.parse(await read('data/village.json'));
+globalThis.fetch=async()=>({ok:true,json:async()=>data});
+const js=(await read('viewer.js'))
+ .replace("import * as T from 'three';","const T=globalThis.fakeThree;")
+ .replace("import {OrbitControls} from 'three/addons/controls/OrbitControls.js';","const OrbitControls=globalThis.orbitStub;");
+await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+assert.equal(typeof frame,'function',els.get('status')?.textContent);
+const view=els.get('street26View');
+assert.equal(typeof view.onclick,'function');
+for(const [w,h,fov] of [[1280,850,64],[390,844,86]]){
+ Object.assign(globalThis,{innerWidth:w,innerHeight:h});
+ view.onclick();
+ frame(performance.now());
+ assert.equal(lastRender.camera.fov,fov);
+ assert(Math.abs(lastRender.camera.position.x-72.6)<.01);
+ assert(Math.abs(lastRender.camera.position.z-9.18)<.01);
+ assert.equal(els.get('flight').hidden,false);
+}
+els.get('whiteGable27View').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-67.1)<.01);
+for(const name of ['Hauptstraße · Wohnhaus mit terrakottafarbenem Sockel','Hauptstraße · Giebel mit seitlichem Stahlbalkon','Hauptstraße · gestufte Betonmauer mit Drahtgitter','Hauptstraße · weißer Giebel am Vorgarten','Hauptstraße · sechs Fenster zur Gartenseite']){
+ const object=lastRender.scene.getObjectByName(name);
+ assert(object,name);
+ object.updateWorldMatrix(true,true);
+ const box=new lib.Box3().setFromObject(object);
+ assert(!box.isEmpty()&&box.min.toArray().concat(box.max.toArray()).every(Number.isFinite),name);
+}
+els.get('forecourtView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-94.4)<.01);
+const apron=lastRender.scene.getObjectByName('St. Blasius · Vorplatz mit Bogenpflaster');
+const setts=apron.getObjectByName('Einzelne Bogenpflastersteine');
+assert(setts.isInstancedMesh&&setts.count>1000&&setts.count<5000);
+for(let n=1;n<=3;n++){
+ const tree=lastRender.scene.getObjectByName('Kirchhofvorplatz · Baum '+n);
+ assert(tree&&tree.children.length>8);
+}
+console.log('Kirchhofvorplatz:',setts.count,'Pflastersteine und 3 Nahbäume.');
+els.get('barnView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-78.7)<.01);
+const barn29=lastRender.scene.getObjectByName('Hauptstraße · Scheune mit Solardach');
+assert(barn29&&barn29.getObjectByName('84 einzelne Solarmodule').count===84);
+assert(barn29.getObjectByName('Breites Scheunentor mit Querbändern').children.some(m=>m.isInstancedMesh&&m.count===28));
+assert(barn29.getObjectByName('Kleines zweiflügeliges Scheunentor').children.some(m=>m.isInstancedMesh&&m.count===20));
+barn29.updateWorldMatrix(true,true);
+const barnBox29=new lib.Box3().setFromObject(barn29);
+assert(barnBox29.min.x>45&&barnBox29.max.x<74&&barnBox29.max.y<25);
+els.get('yardView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-81.8)<.01);
+const yard30=lastRender.scene.getObjectByName('Hauptstraße · Hofzufahrt zwischen Wohnhaus und Scheune');
+for(const name of ['Hof · graues Verbundpflaster','Hof · Asphaltanschluss an die Hauptstraße','Scheunengiebel · gebogene Grünzunge','Hof · gusseiserner Einlauf']){
+ const mesh=yard30.getObjectByName(name);
+ assert(mesh,name);const bounds=new lib.Box3().setFromObject(mesh);assert(!bounds.isEmpty()&&bounds.min.x>53&&bounds.max.x<82,name);
+}
+els.get('houseGableView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-75.1)<.01);
+for(const label of ['Hofhaus · Giebel mit sechs Öffnungen','Hofhaus · Vorbau mit tiefem Fenster','Hofhaus · Seiteneingang mit Stufen']){
+ const mesh=lastRender.scene.getObjectByName(label);assert(mesh,label);
+ const bounds=new lib.Box3().setFromObject(mesh);assert(!bounds.isEmpty()&&bounds.min.x>58&&bounds.max.x<70,label);
+}
+const p31=yard30.getObjectByName('Hof · graues Verbundpflaster');
+const a31=yard30.getObjectByName('Hof · Asphaltanschluss an die Hauptstraße');
+const g31=yard30.getObjectByName('Scheunengiebel · gebogene Grünzunge');
+function keys31(mesh){
+ const p=mesh.geometry.attributes.position,k=new Set();
+ for(let i=0;i<p.count;i++)k.add([p.getX(i),p.getY(i),p.getZ(i)].map(x=>x.toFixed(3)).join(','));
+ return k;
+}
+const pKeys31=keys31(p31);
+assert(yard30.getObjectByName('Hof · geschlossene Pflasterflanke').geometry.attributes.position.count>300);
+for(const m of [a31,g31]){
+ assert([...keys31(m)].filter(k=>pKeys31.has(k)).length>=4,m.name+' teilt zu wenig Kantenpunkte');
+}
+els.get('churchGroundView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-95.4)<.01);
+const churchGround32=lastRender.scene.getObjectByName('St. Blasius · zusammenhängende Bodenflächen');
+assert(churchGround32?.children.length>=8);
+for(const mesh of churchGround32.children){
+ assert(mesh.geometry.attributes.position.count>12,mesh.name);
+ assert(mesh.geometry.attributes.position.array.every(Number.isFinite),mesh.name);
+}
+const plinth32=lastRender.scene.getObjectByName('Kirchhof · geschlossene Fassung am Vorplatz');
+assert(plinth32?.geometry.attributes.position.count>500);
+for(const name of ['Kirchhof · Steinrinne Hauptstraße','Kirchhof · äußerer Gehweg']){
+ const bands=churchGround32.getObjectByName(name);
+ assert(bands.geometry.attributes.position.count>300,name);
+}
+els.get('churchWestView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-43.77)<.01);
+const west33=lastRender.scene.getObjectByName('St. Blasius · Westplatz');
+assert(west33?.getObjectByName('Westplatz · Einlauf am Materialwechsel'));
+const stones33=west33.getObjectByName('Westplatz · einzeln gesetzte Pflastersteine');
+assert(stones33.count>3000&&stones33.count<10000);
+const left33=keys31(lastRender.scene.getObjectByName('Westplatz · helles Betonpflaster'));
+const right33=keys31(lastRender.scene.getObjectByName('Westplatz · asphaltierter Kirchzugang'));
+assert([...right33].filter(k=>left33.has(k)).length>=12,'Der Materialwechsel muss gemeinsame Kantenpunkte haben');
+console.log('Westplatz:',stones33.count,'Pflastersteine; asphaltierte und gepflasterte Fläche teilen Höhen und Kanten.');
+els.get('stairTopView').onclick();
+frame(performance.now());
+const g34=lastRender.scene.getObjectByName('St. Blasius · zusammenhängende Bodenflächen');
+const up34=g34.getObjectByName('Kirchhof · durchgehendes oberes Podest');
+const link34=g34.getObjectByName('Kirchhof · Weg vom oberen Podest zur Kirche');
+const low34=g34.getObjectByName('Kirchhof · ebener Anschluss am Treppenfuß');
+const walk34=g34.getObjectByName('Kirchhof · Weg zwischen Kirche und oberem Podest');
+lastRender.scene.updateMatrixWorld(true);
+const ray34=new lib.Raycaster(new lib.Vector3(0,100,0),new lib.Vector3(0,-1,0));
+const trace34=(x,z,meshes)=>{ray34.ray.origin.set(x,100,z);return ray34.intersectObjects(meshes,false)[0]?.point.y;};
+const len34=Math.hypot(5.29,2.06),dx34=-5.29/len34,dz34=-2.06/len34;
+const samples34=[-.42,-.19,.03,.19,.30].map(t=>trace34(81.08+t*dx34,-74.55+t*dz34,[up34]));
+assert(samples34.every(Number.isFinite)&&Math.max(...samples34)-Math.min(...samples34)<.005);
+for(const [x,z] of [[81.02,-74.21],[81.07,-73.50],[80.64,-72.55],[80.04,-71.75],[79.23,-70.61],[78.17,-69.85],[77.36,-69.21]]){
+ assert(Number.isFinite(trace34(x,z,[link34,walk34])),`Fehlender Anschluss bei ${x},${z}`);
+}
+for(const t of [-1.70,-1.15,-.65,-.18,.15]){
+ assert(Number.isFinite(trace34(86.37+t*dx34,-72.49+t*dz34,[low34])),'Fehlender Anschluss am Treppenfuß');
+}
+for(let n=1;n<=3;n++){
+ const tree=lastRender.scene.getObjectByName('Kirchhofvorplatz · Baum '+n);
+ const bed=lastRender.scene.getObjectByName(n===1?'Kirchhof · Erdbeet für den Solitärbaum':'Grüninsel am Kirchhofvorplatz');
+ const y=trace34(tree.position.x,tree.position.z,[bed]);
+ assert(Number.isFinite(y)&&Math.abs(tree.position.y-y)<.10,'Baumstamm muss im Beet stehen');
+}
+els.get('terrainQAView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-108.8)<.01);
+const tiles35=lastRender.scene.getObjectByName('Gelände · nahtlose Kacheln');
+assert(tiles35.children.length>56&&tiles35.children.some(x=>x.userData.grid==='DGM1'));
+const photo35=els.get('photo');
+assert.equal(photo35.getAttribute('aria-pressed'),'true');
+assert(tiles35.children.every(o=>o.material.map?.userData.uri===data.orthophoto));
+photo35.onclick();
+assert(tiles35.children.every(o=>o.material.vertexColors&&!o.material.map));
+assert.equal(photo35.getAttribute('aria-pressed'),'false');
+photo35.onclick();
+assert(tiles35.children.every(o=>o.material.map?.userData.uri===data.orthophoto));
+
+const shared35=new Map();let fixed35=0,cross35=0,maxY35=0,maxN35=0;
+for(const mesh of tiles35.children){
+ const geo=mesh.geometry,p=geo.attributes.position,n=geo.attributes.normal,uv=geo.attributes.uv;
+ const ids=new Set(geo.index.array);
+ for(const i of ids){
+  const key=p.getX(i)+','+p.getZ(i),v=[p.getY(i),n.getX(i),n.getY(i),n.getZ(i),uv.getX(i),uv.getY(i)];
+  const old=shared35.get(key);
+  if(old){fixed35++;if(old[6]!==mesh.userData.grid)cross35++;
+   maxY35=Math.max(maxY35,Math.abs(v[0]-old[0]));
+   maxN35=Math.max(maxN35,...v.slice(1,4).map((a,j)=>Math.abs(a-old[j+1])));
+   assert(Math.abs(v[4]-old[4])<1e-6&&Math.abs(v[5]-old[5])<1e-6,'Orthofoto-Naht');
+  }else shared35.set(key,[...v,mesh.userData.grid]);
+ }
+}
+assert(fixed35>4000&&cross35>95&&maxY35<.00005&&maxN35<.000001);
+const roads35=lastRender.scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
+const pos35=roads35.geometry.attributes.position;
+assert(pos35.count>180000&&pos35.count%3===0);
+const ray35=new lib.Raycaster(new lib.Vector3(0,200,0),new lib.Vector3(0,-1,0));
+let maxRoad35=0,probes35=0,near35=0;
+for(let i=0;i<pos35.count-2;i+=3*71){
+ const x=(pos35.getX(i)+pos35.getX(i+1)+pos35.getX(i+2))/3,y=(pos35.getY(i)+pos35.getY(i+1)+pos35.getY(i+2))/3,z=(pos35.getZ(i)+pos35.getZ(i+1)+pos35.getZ(i+2))/3;
+ const nearby=tiles35.children.filter(m=>{const b=m.geometry.boundingBox;return x>=b.min.x&&x<=b.max.x&&z>=b.min.z&&z<=b.max.z;});
+ ray35.ray.origin.set(x,200,z);
+ const hit=ray35.intersectObjects(nearby,false)[0];assert(hit,`Straße ohne Gelände: ${x},${z}`);
+ maxRoad35=Math.max(maxRoad35,Math.abs(y-hit.point.y-.035));probes35++;
+ if(hit.object.userData.grid==='DGM1')near35++;
+}
+assert(probes35>850&&near35>20&&maxRoad35<.002,`Straßenfehler ${maxRoad35}m (${probes35} Tests, ${near35} DGM1)`);
+const footings35=lastRender.scene.children.filter(m=>m.userData.foundation);
+assert(footings35.length===data.buildings.length);
+for(const mesh of footings35){
+ const f=mesh.userData.foundation;
+ mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
+ assert(Math.abs(b.min.y-f.base)<.00001&&Math.abs(b.max.y-f.roof)<.00001&&Math.abs(f.ground-f.base-.15)<1e-8);
+}
+console.log(JSON.stringify({tiles:tiles35.children.length,shared:fixed35,crossGrid:cross35,maxHeightMm:maxY35*1000,maxNormal:maxN35,roadTriangles:pos35.count/3,roadProbes:probes35,fineProbes:near35,roadMaxErrorMm:maxRoad35*1000,footings:footings35.length}));
+const bachLane36=lastRender.scene.getObjectByName('Bachstraße · Asphalt bis zur Hauptstraße');
+const bachFence36=lastRender.scene.getObjectByName('Bachstraße · hofseitiger Metallzaun');
+const bach36=lastRender.scene.getObjectByName('Bachstraße · Backsteingiebel und Hoftore');
+assert(!lastRender.scene.getObjectByName('Vorgarten · drei Lamellenfelder'),'Alter Sperrzaun ist nicht entfernt');
+assert(bach36&&bachFence36&&bachLane36);
+bachFence36.updateWorldMatrix(true,true);
+const fenceBox36=new lib.Box3().setFromObject(bachFence36);
+assert(fenceBox36.max.z<20.25);
+for(const [x,z] of [[74,22.0],[77,23.0],[81,24.5],[86,26.0],[91,28.0],[98,30.1],[107,33.5]]){
+ const y=trace34(x,z,[bachLane36]);assert(Number.isFinite(y),`Lücke in der Bachstraße bei ${x},${z}`);
+}
+const bricks36=bach36.getObjectByName('Bachstraße · einzelne Ziegel am Giebel').count
+ +bach36.getObjectByName('Bachstraße · einzelne Ziegel an der Torwand').count;
+assert(bricks36>6000&&bricks36<25000);
+console.log('Bachstraße:',bricks36,'einzelne Fassadenziegel, sieben geprüfte Punkte der Asphaltfläche.');
+console.log('PASS: echte Three.js-Geometrie aufgebaut; Street-View-Sprungpunkt, Desktop-/Portrait-Sichtwinkel und Flugmodus geprüft. Kein GPU-Rendering.');
+
+const {checkRoutes}=await import('./check-routes.mjs');
+checkRoutes(lib,lastRender.scene);

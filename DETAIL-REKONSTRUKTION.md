@@ -1,0 +1,125 @@
+# St. Blasius / Schulstraße
+Die Karte und das Straßenmodell sind zwei Genauigkeitsstufen. LoD2 und DGM beschreiben die messbare Basis, nicht die Fassaden. Die Ortsansicht bei St. Blasius basiert auf Kauk0rs gemeinfreier Südaufnahme vom 28.07.2008 und amtlichen Luftbildern.
+- DOP20-Ausschnitt: WMS LGL-BW ATKIS DOP20 C, Layer IMAGES_DOP_20_RGB, EPSG:4326, [9.85495,48.15473,9.85727,48.15565], 900 × 540 Pixel. Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0. Nur für Lage und ungefähre Dachfarben, keine Ableitung von Fassaden.
+- Nähere Kirche: sichtbare Traufen, Regenrohre und Fenster orientieren sich an der Südaufnahme. Dachkreuzung, Abmessungen von Zierrat und Gehwegkanten sind modellierte Näherungen. Der Putz-Schnipsel am Turm stammt aus derselben Aufnahme.
+- Baumstandorte/Höhen für zwei Nahbäume aus nDOM1; Verzweigung und sonstige Vegetation sind keine Bestandsaufnahme.
+- Für den nächsten Qualitätssprung: zusammenhängende Fassaden mit mehreren Bildwinkeln decken statt weiterer generischer Fassadenelemente. Separate Aufnahmen für die zum Kirchhof gewandten Nachbarfassaden und die Rückseite. Geometrie, Texturen und Quellen jeweils einzeln zuordnen. In hoher Schrägansicht auf doppelte Luftbilddächer und Übergänge prüfen.
+
+## 0.9: Hauptstraße und Anschluss an die Schulstraße
+- KartaView, Hauptstraße, Fahrt 30.06.2019, Sequenz 1571501, [Bild 50](https://kartaview.org/details/1571501/50) und [Bild 51](https://kartaview.org/details/1571501/51). Zusätzlich zur Zuordnung verglichen: Sequenz 1577017, Bild 816 vom 05.07.2019. © Grab and KartaView Contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Die beiden Westfronten wurden mit Blickrichtung, Lage, Giebel und Gebäudekontur den LoD2-Objekten DEBW_001000c21qs (Giebel) und DEBW_001000c21qr (Westwand bis zur Traufe) zugeordnet. Mit Projektivtransformation entzerrt. Nicht sichtbare Unterkanten und Dachbereiche bleiben neutral modelliert. Fahrzeuge, Schilder und Gehweg sind nicht in die Fassade eingebacken. Die beiden abgeleiteten Fotoassets werden unter CC BY-SA 4.0 bereitgestellt, nicht die getrennten Geodaten.
+- Straße, Pflasteranschlüsse und Vorplatz folgen einer gemeinsamen DGM-Triangulation anstelle unabhängig schwebender Flächen. Straßenkante und Flächenwechsel aus DOP20 und Kartaview-Referenz, Bordhöhen angenähert. Der Bereich außerhalb dieser Kreuzung bleibt vorläufig.
+
+## 0.11: Kirchhof von der Straße
+- Die Gebäude- und Geländeansicht ist von der Straße rechts tatsächlich niedrig. Der neue Kamerapunkt lässt sich am gleichen Ort separat in Google Street View öffnen; dort wurde die Aufnahme von August 2023 verglichen. Fotos von Google sind nicht Teil des Modells.
+- Landesamt für Geoinformation und Landentwicklung Baden-Württemberg, DGM1-Originalkacheln 32_563_5333 und 32_563_5334 aus dem [Open GeoData Portal](https://opengeodata.lgl-bw.de/), Jahrgang 2018, DHHN2016. Import über ein örtliches 177×129-Punkte-Gitter mit gut 1 m Abstand. Naht auf das Grobraster verblendet. Die Neigung und Querneigung der Fahrbahn sind visualisiert, nicht vermessen.
+- Sichtbare Stützmauer, Metallgeländer, Pflaster, Aufgang und Straßenbegleitgrün anhand KartaView 1571501 (Bilder 49–50) und amtlichem DOP20. Profile und Stufenzahl sind angenähert. Keine Google-Inhalte zur Geometrie extrahiert.
+
+## 0.12: Fassaden aus Geometrie, nordwärts bis Hintere Straße
+- Die beiden bisherigen Fotofassaden entfernt. Giebelöffnungen, Fenster, Laibungen, Sohlbänke, Putzbänder, Metallrollladen und Tür sind 3D-Geometrie. Südliche Kirchenfenster sitzen in tatsächlichen Öffnungen im 3D-Mauerwerk. Maße der Einzelformen folgen dem visuellen Abgleich, nicht einer Bauaufnahme.
+- Hintere Straße: Gehsteige und Kreuzungsfläche anhand OSM/DOP20. Balkon, Läden, sichtbare Gaube und Holzlattenzaun des gegenüber der Einmündung stehenden Hauses nach KartaView 1577017/819 (05.07.2019). DOP20-Nahkachel [9.85625,48.15529,9.85800,48.15625], 700×560 Pixel. Rückseiten bleiben amtliches LoD2 ohne individuelle Details.
+
+## 0.13: Hauptstraße Süd
+- Fortsetzung der Fahrbahn und beider Gehsteige südlich der Schulstraße. Die gebogene Straßenlaterne, Beetkante und Hecke sind räumlich gebaut, nach KartaView 1577017/811 visuell angenähert. Randhöhen und interne Pflanzenabstände sind nicht vermessen.
+- Zusätzliche amtliche Nahluftbildkachel [9.8555,48.1539,9.8572,48.15474], 672×496 Pixel. Gebäudefassaden im Südabschnitt verbleiben bis auf Weiteres im amtlichen Grundmodell.
+
+## 0.14: Details im bestehenden Hauptstraßen-Abschnitt
+- Haus gegenüber: modellierte Öffnungen, Fensterläden, Sockel und Dachkanten nach KartaView 1571501/53. Weißer Giebel: Regenrinne und Fallrohr, PV-Rahmen und Module auf amtlicher Dachfläche, Beet mit niedrigen Gehölzen und Steinblöcken nach Fotos 50/51 und DOP. Modulzahl, Befestigung und Lage einzelner Kleinteile sind angenähert.
+- Fahrbahn: keine gefliesten Rissmuster mehr, separater Asphaltstoß, Einlauf, Kanaldeckel und einzelnes Pflasterband am Übergang. Der Versatz der Straßenobjekte ist visuell abgeschätzt.
+- Himmel ist neutrales Umgebungslicht und CC0-Himmel von Poly Haven, keine Ortsaufnahme. Die Bauteile werden weiterhin rein räumlich gezeichnet.
+
+## 0.15: Um die Ecke an der Hauptstraße
+- Sichtbarer Südteil des Gebäudes DEBW_001000c21qr: echte Öffnungen, Profile für Rollläden und Fensterbänke, ein Eingang mit Stufen, Glasbrüstung mit Pfosten und Dachentwässerung. Vorbild KartaView 1571501/51. Der auf dem Foto verdeckte östliche Flügel bleibt vereinfacht.
+- Gegenüberliegendes Gebäude DEBW_001000c21ql: sichtbare südliche Eckpartie mit eingetieften Fenstern, Fensterläden, durchgehendem Sockel und Dachrinne. Nur zwei in der Straßenansicht erkennbare Achsen wurden ergänzt.
+- Vorfahrten, Pflasteranschlüsse und die individuelle Leuchte an der Kreuzung nach KartaView 1571501/51, /53, 1577017/819 und LGL-DOP20. Bauteilmaße und kleine Abstände sind angenähert, keine Fassadenfotos sind im Modell.
+
+## 0.16: Südliche Höfe an der Hauptstraße
+- KartaView 1571501/38 und 1577017/804, Juni/Juli 2019: weiße Straßenfront des an die Kurve anschließenden Hauses, geschlossene helle Rollläden, aufgeständertes Blechvordach, Ziegelabdeckung auf einer kleinen Putzmauer, markante Leuchte, Felsblock und versetztes Grün. Die Fotos dienen als Bauvorlage für angenäherte Einzelmaße, nicht als Textur.
+- Hausdach und Grundriss amtliches LoD2, Modellierung nur entlang sichtbarer Fassadenteile. Straßenanschluss von der DOP20-Nahkachel weiter entlang OSM-Geometrie, Pflasterhöfe und Bordkanten in der Straßenansicht visuell angenähert. Der Außenbereich verbleibt im Geländegrobraster; Hofhöhen sind nicht vermessen.
+
+## 0.17: Gegenseite der Südhöfe
+- KartaView 1577017/804 und 1571501/38: Westgiebel mit Brüstung, dunklen Giebeldetails und abgesetztem Sockel; sichtbare Fensterachsen an der Seitenwand. Gegenüber Fenster mit Rollläden oberhalb des Vorbaus. Gebäudekonturen und Dachflächen aus LoD2, Öffnungen und Balkonabstände visuell angenähert; keine Details auf verdeckten Rückseiten ergänzt.
+- Hofzufahrt, Einfassung und Grünstreifen an der Straßenbiegung mit dreidimensionaler Bordkante modelliert. Der DGM1-Nahbereich reicht bis über die Südhöfe (193 × 265 Rasterpunkte, etwa 1 m); entnommen aus denselben LGL-Kacheln wie 0.11. Auf der Fahrbahn werden Einzelspitzen geglättet, Querneigung bleibt angenähert.
+
+## 0.18: Unterstand und Einfahrt an der südlichen Kurve
+- [KartaView 1571501/37](https://kartaview.org/details/1571501/37) (30.06.2019) zeigt den offenen Unterstand im Vordergrund, die davorliegende Holzstange sowie eine Bank, die Dachform und ein kleines Schutzgitter gegenüber. Der LoD2-Block DEBW_001000ijNus wurde im Modell innerhalb seines amtlichen Grundrisses durch Pfosten, Streben und ein Walmdach ersetzt. Die Details und die Abstände von Zaun, Kanaldeckel und Asphaltnaht sind aus dem Foto visuell angenähert.
+- Die Zufahrt auf der Gegenseite wurde auf den tatsächlich befestigten Ausschnitt begrenzt; das angrenzende höher liegende Gelände ist wieder Grünfläche. Das 1-m-Raster bleibt Grundlage; den visualisierten Fahrbahnrand in der Kurve aus dem gemessenen Längsprofil geglättet, ohne die Böschung außerhalb der Straße abzuflachen. Der Blickpunkt für den Gegengiebel liegt nun jenseits des verdeckenden Schuppens, dessen geschlossene Ansichten noch im amtlichen Grundmodell sind.
+
+## 0.19: Auf dem Weg zum Kirchhof
+- KartaView [1571501/46](https://kartaview.org/details/1571501/46), [1571501/48](https://kartaview.org/details/1571501/48) sowie [1577017/811](https://kartaview.org/details/1577017/811) und [1577017/814](https://kartaview.org/details/1577017/814), 2019: Gitterzaun vor Thujahecke, Steinrinne, Schotterauffahrt mit begrüntem Mittelstreifen und graues Scheunentor. Tor, Bretterfugen, Bänder und Rahmen sind 3D-Geometrie. Lage aus LGL-DOP20 und LoD2, Ausschnitt und Kleinmaße aus Straßenansichten angenähert. Der verdeckte Rest der Scheune und die Dachflächen behalten die LoD2-Geometrie; das sichtbare Solarfeld ist aufgesetzt, Modulzahl und Abstände sind angenähert.
+
+## 0.20: Weißer Giebel und Vorgarten
+- KartaView [1571501/44](https://kartaview.org/details/1571501/44) und [1571501/45](https://kartaview.org/details/1571501/45) zeigen den weißen Giebel mit heller Balkonbrüstung, Teile der Traufseite und den Einblick zum Backsteinabschnitt. Der weiße Giebel wurde DEBW_001000c21qA über die Lage der Hecke und die LoD2-Kontur zugeordnet; der sichtbare Backsteinabschnitt am Nachbarbau entlang der Straßenseite angenähert. Fenstermaße, Ziegel, Läden und einzelne abgeschattete Details sind keine Vermessung.
+- Die neue Thuja-Reihe hat räumlich variierte Kronen und die Sichtschutzwände sind als Lamellen modelliert. Keine Hausfotos sind im Modell.
+
+## 0.21: Einmündung am Kirchhof
+- KartaView [1571501/47](https://kartaview.org/details/1571501/47), [1571501/48](https://kartaview.org/details/1571501/48), [1577017/813](https://kartaview.org/details/1577017/813) und [1577017/814](https://kartaview.org/details/1577017/814) (2019): Anschluss des Gehwegs, Steinrinne, auslaufende schmale Kirchhofmauer, Einmündungsmarkierung, Leuchte und Kreuzungswarnschild. Oberflächen folgen dem DGM1-Nahgitter. Positionen von Einlauf und Markierungen sind visuell angenähert; keine Vermessung.
+- Die große sichtbare Baumkrone am Straßenrand ist aus eigenen Blattflächen aufgebaut, mit visueller Kronenform nach Foto und bereits verwendeter nDOM-Höhe. Keine flache Bildkulisse.
+
+## 0.22: Lagekorrektur der Scheunenzufahrt
+- Die seit Version 0.19 gezeigte Tür saß zu weit südlich am tieferen Anbau. DGM1 zeigt dort eine Senke; die eigentliche helle Zufahrt im LGL-DOP20 steigt rund zwei Meter zum nördlicheren Hofbereich an. Abgleich mit KartaView 1571501/48 und 1577017/814: Giebelvorsatz auf den plausibleren oberen Anschluss gelegt. Die alte niedrige Südseite bleibt wieder als LoD2-Grundmodell sichtbar. Die Lage des Vorsatzes ist eine Rekonstruktion aus Blickrichtung und Gelände, keine Vermessung.
+- Die Zufahrt folgt dem vorhandenen Höhenraster, mit getrenntem Grasstreifen, aufgelegten losen Steinen, Schotteranschluss am Tor und durchgehend begrünten Flanken. Das amtliche Höhenraster bleibt unverändert.
+
+## 0.23: Chorabschluss von St. Blasius
+- KartaView [1571501/47](https://kartaview.org/details/1571501/47) und [1577017/814](https://kartaview.org/details/1577017/814) zeigen den niedrigen Eingang, das lange Rundbogenfenster und das runde Fenster auf der schrägen Chorfläche. Die Südansicht von Kauk0r (2008) zeigt drei Fenster am Langhaus und eines am Chor; entsprechend wurde die bisherige Viererreihe im Langhaus korrigiert.
+- Modelliert sind die vertieften Öffnungen, Rahmen, Bleiruten, Fensterbank, niedrige Holztür und Anschluss von Gesims und Fallrohr. Wandachsen und Dachfläche aus amtlichem LoD2, Größen im Detail aus den Fotos angenähert. Nicht einsehbare Seiten bleiben unverändert.
+
+## 0.24: Kirchhofterrasse und unterer Weg
+- KartaView 1571501/47–49 (2019): Begrünte obere Geländefläche, schmaler warmer Belag am Mauerfuß und sichtbarer Treppenanschluss. Übergang zum unteren Weg folgt der Höhe des gemessenen Straßenrands; die dem früheren Luftbild folgenden hellen Flecken innerhalb des Nahbereichs wurden durch getrennte Flächen für Pflaster, Schotter und Rasen ersetzt.
+- Das DGM1-Nahgitter bleibt die Basis. Nur der modellierte untere Gehweg und sein schmaler Anschluss (Ausrundung am Mauerfuß) wurden an die Höhenproben des angrenzenden Straßenrands angepasst, um den artifiziellen Knick im Gehweg zu entfernen. Höhenabstand und Steinsetzung sind visuell angenähert, keine Vermessung. Die höher liegende Kirchhofterrasse wurde nicht abgeflacht.
+
+## 0.25: Kirchhofaufgang
+- KartaView [1571501/48](https://kartaview.org/details/1571501/48) und [1571501/49](https://kartaview.org/details/1571501/49) zeigen die Unterbrechung der Mauer und Teile der Stufen. Länge und Höhendifferenz des modellierten Laufs sind aus dem DGM1-Nahgitter abgeleitet. Stufenzahl, schmaler Handlauf und Seitenwangen sind visuell angenähert, nicht als exakte Bestandsaufnahme zu lesen.
+- Die alte kurze Treppenattrappe wurde durch einen durchgehenden Lauf mit sichtbaren Tritt- und Setzstufen, zwei Podesten und zugehörigem Weg ersetzt. Das Nahgitter wurde nur unmittelbar in der Treppenöffnung geglättet; außerhalb bleiben Böschung und Niveau unverändert.
+
+## 0.26: Hauptstraße, Vorgarten auf der Westseite
+- [Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1545375%2C9.8565492&heading=300): die Straßenseite und der seitliche Giebel mit Balkon wurden auf den betreffenden LoD2-Flächen rekonstruiert. Drei unterschiedliche Fensterachsen, geschlossener Rollladen, Fallrohr, Schneefang, Sockel und Garagentür. Fassade, Öffnungen und Balkon sind Geometrie, das Panorama bleibt extern.
+- Reale Formen als Vorbild: niedrige Betonwand mit abgesetzter Abdeckung, in Felder unterteilte Gitterelemente, Kiesbeet und einzeln geformte immergrüne Kronen. Detailmaße und Materialtöne sind visuell angenähert; es handelt sich nicht um eine aktuelle Bauaufnahme. Der Sprungpunkt „Hauptstraße · Balkon und Mauer“ zeigt die Szene auf Straßenhöhe.
+
+## 0.27: Weißer Nachbargiebel
+- Dieselbe Straßenansicht vom August 2023 zeigt den weißen Giebel links von der Balkonfassade. Die zwei sichtbaren Wandflächen wurden aus der LoD2-Hülle herausgelöst und mit vertieften Öffnungen, Sockel, Giebelblenden, Rinne und Fallrohr modelliert. Dach und Rückseiten bleiben amtliches LoD2. Fenstergrößen, Rollladenstellungen und Maßdetails sind visuell angenähert.
+
+## 0.28: Vorplatz vor dem Kirchhofaufgang
+- [Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1552264%2C9.8567877&heading=325): Bogenpflaster, niedrige Betonbegrenzung mit Fugen, Grüninsel und drei deutlich verschiedene Baumformen. Die Bögen bestehen aus einzelnen 3D-Pflastersteinen; das Google-Panorama ist nicht im Modell enthalten.
+- Lage am Straßenrand aus DOP20, Grundniveau aus DGM1. Gefälleübergänge, Fugen, Details der Kronen und Einzelsteinmaße sind visuell angenähert. Sprungpunkt „Kirchhof · gepflasterter Vorplatz“.
+
+## 0.29: Scheune nördlich des Balkon-Hauses
+- [Street View Südansicht, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1545375%2C9.8565492&heading=320) und [Straßengiebel](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15484%2C9.85665&heading=290). Rote Südwand, breites und kleines Holztor, weißer Straßengiebel, braunes Fallrohr und auf der Südfläche ein PV-Feld. Modelle mit Öffnungen, Planken, Riegeln, Ziegelrelief, Rahmen und Zelllinien; keine Street-View-Bilder im Modell.
+- Grundriss, Dachneigungen und First aus LoD2 DEBW_001000c21qC. Die genaue Modulzahl, Fugen, Türgrößen und nicht frontal sichtbare Details wurden angenähert. Die Rückseiten bleiben unverändert.
+
+## 0.30: Hofzufahrt zwischen Scheune und Wohnhaus
+- Abgleich LGL-DOP20 und Street View, August 2023: gebogene Grünzunge und Betonfassung, graues Verbundpflaster, Asphaltstück an der Einfahrt, kleiner Einlauf und Gehölze. Höhen aus DGM1; Einlauf, Kleinmaße und Umrisse der laubgedeckten Abschnitte angenähert.
+- Das Solarband wurde nach dem amtlichen Luftbild nach Westen verbreitert. Position und belegte Dachfläche stimmen besser überein; Modulzahl bleibt eine modellierte Näherung.
+
+## 0.31: Hofgiebel, Eingang und durchgehende Flächenübergänge
+- [Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1547889%2C9.8566269&heading=209): zwei Dachfenster, zwei Fenster in der oberen Etage, ein Fenster unten und eines im Sockel, Vorbau mit Sprossenfenster, Entwässerung und seitlicher Tür mit Stufen. Messbare Hülle aus LoD2, Öffnungen und Kleinmaße aus der Perspektive angenähert. Keine Fassadenfotos eingebettet.
+- Die Zufahrt reicht jetzt bis am Vorbau vorbei. Pflaster, asphaltierter Anschluss und Grün sind weiterhin verschiedene Flächen. An der gemeinsamen Grenze teilen sie Koordinaten und DGM-Höhen; Betonfassung und Stufen bleiben räumlich sichtbar. Der Test prüft gemeinsame Kantenpunkte im tatsächlichen Modell.
+
+## 0.32: Boden und Wege um St. Blasius
+- DOP20, DGM1 sowie [Street View August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15546%2C9.85687&heading=248) für den nördlichen Anschluss. Separat modellierte, durchgehende Steinrinne und Gehweg; Kirchzugang aus Westen, Weg am Langhaus zum oberen Podest, unterer Treppenanschluss und Zufahrt hinter der Kirche. Gemeinsames Höhenraster, Mantelflächen an aufstehenden Rändern und lokale Übergangsprofile für die Podeste.
+- Die Fassung des Bogenpflasters ist bis ins Gelände geschlossen; Straßenseite und Rückseite der Kirchhofmauer sind modelliert. Die Grundstücksgrenzen und Detailhöhen stammen nicht aus einer örtlichen Vermessung. Keine Street-View-Bilder im Modell.
+
+## 0.33: Westplatz an der Schulstraße
+- [Street View Mai 2022](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15502%2C9.8561603&heading=8), LGL-DOP20 und DGM1: heller Pflasterbereich links, asphaltierter Kirchzugang rechts, schmale bündige Steinzeile zur Fahrbahn und kleiner Einlauf am Materialwechsel. Der zuvor angenommene durchgehende erhöhte Bord entfällt in der Platzöffnung.
+- Pflastersteine sind 3D-Instanzen. Beide Beläge verwenden dieselben Höhen und die gemeinsamen Punkte am Materialwechsel. Die Beete sind eingefasst; Lage und Größe einzelner Pflanzen und Steine sind angenähert.
+
+## 0.34: Treppenaustritt und Baumbeete
+- Am oberen Ende ist das Podest aus der Treppenachse konstruiert und geht in einen Weg um den Chor über. Unten verbindet eine durchgehende Platte die ersten Stufen mit dem Gehweg. Ein zu langes Ende der niedrigen Umrandung wurde zurückgenommen.
+- Die drei Bäume stehen in zwei Erdbeeten statt an der Einfassung. Die Betonfassung ist nur an der sichtbaren Straßenkante; die anderen Seiten schließen an den Kirchhof an.
+- Der Modelltest prüft per senkrechtem Strahl, ob Podeste und Weg an den Kontrollpunkten tatsächlich Geometrie treffen und die Baumstämme auf der Beetoberfläche beginnen.
+
+## 0.35: Chattys Gelände-Patch auf das aktuelle Modell portiert
+- Geprüft wurde `Aepfingen-Terrain.patch` gegen die Vorschau 0.34. Kein direktes Anwenden auf die ältere Szene. Die bestehende Detailrekonstruktion sowie die getrennten Brücken, Gewässer, Gleise und das Luftbild bleiben erhalten.
+- Grobe Ortshöhen und das DGM1-Nahraster werden als getrennte Kacheln ausgegeben. Positionen, Normalen und Orthofoto-Koordinaten kommen aus einem gemeinsamen Raster; am Wechsel zu DGM1 werden die Randnormalen der gröberen Kacheln interpoliert. Die Geometrie nutzt dieselbe Diagonale wie die Höhenabfrage.
+- Standardstraßen und Wege ohne Brückendeck nutzen verbundene Querschnitte mit begrenzten Ecken und liegen 3,5 cm über den tatsächlichen Geländedreiecken. Die individuell modellierten Kirchhofwege und Höfe wurden nicht ersetzt. Für die geometrischen Straßen kann das Luftbild ausgeschaltet werden.
+- Die vereinfachten Zusatzgebäude reichen 15 cm tiefer; die Oberkante blieb bei der bisherigen Höhe. Amtliche LoD2-Dächer und modellierte Fassaden bleiben unverändert.
+
+## 0.36: Bachstraße von der Hauptstraße aus
+- [Street View August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15433%2C9.8569622&heading=290) zeigt offene Fahrbahn, niedrigen Metallzaun auf der Nordseite und den roten Giebel mit zwei kleinen Segmentbogenfenstern. Die früher dort eingesetzte weiße Balkonfassade und die Lamellen über der Einmündung wurden entfernt. Der neue Zaun steht hinter dem Straßenrand.
+- Durchgehendes Asphaltmesh bis zum Rand der Hauptstraße, abgesenkte Gehwegkanten an der Mündung, Grünstreifen und runder Schachtdeckel. Der Backsteinbau hat sichtbar gemauerte Öffnungen, Eckquader, Holzflügel, Lüftungslamellen und Ablaufrohr. Dachhöhe und Hülle nach LoD2; Fugen, Torabstände sowie Kleinmaße nach Luftbild und Straßenansicht angenähert. Keine Fotos auf der Fassade.
+
+### 0.37 · Kirchhof: Laufweg statt nur Kachelgrenzen prüfen
+
+- Der durchgehende Querschnitt fand am oberen Treppenabgang einen Sprung von rund 28 cm sowie einen fehlenden Wegstreifen am Kurvenanschluss. Das Kopfstück verlängert, die oberen Wangen zum Weg hin abgesenkt und den Bogen zum Kirchweg verbreitert. Aufgang, Podest und Weg bleiben einzelne 3D-Flächen; keine Änderungen an den geodätischen Höhen oder der Kirche.
+- `node scripts/smoke-scene.mjs`: in etwa 12-cm-Abständen auf Mitte und beiden Seiten. 438 Punkte Kirchhof, 270 Hofzufahrt, 900 Bachstraße, drei Baumbeete. Kontrollfehler (fehlender Anschluss, fehlender Hofasphalt, Zaun auf Fahrbahn, Baum außerhalb des Beets) lösen den Test aus und werden sofort zurückgesetzt. Geometrieprüfung, keine Vermessung oder Barrierefreiheitszusage.
+- Der feine Untergrund stammt aus LGL DGM1. DGM025 ist als zusätzlicher Höhenabgleich verfügbar, wurde für 0.37 aber noch nicht angewandt; Trittstufen und Mauer sind weiterhin separat rekonstruiert.

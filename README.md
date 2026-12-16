@@ -1,2 +1,37 @@
-# aepfingen-3d
-Interaktives Three.js-Ortsmodell von Äpfingen mit amtlichen Geodaten.
+# Äpfingen in 3D
+
+Interaktives Ortsmodell von Äpfingen (Gemeinde Maselheim) mit Three.js. Der erste Ausschnitt umfasst den Ortskern und die unmittelbare Umgebung, nicht die gesamte Gemarkung. Die Geometrie wird schrittweise verfeinert.
+
+## Lokal öffnen
+
+Im Projektordner `python3 -m http.server 8000` ausführen und [localhost:8000](http://localhost:8000) öffnen. Die fest versionierte Three.js-Bibliothek liegt lokal im Projekt; die Vorschau benötigt keine externen Requests.
+
+## Daten und Genauigkeit
+
+- Straßen und weitere entsprechend gekennzeichnete Geometrien: [© OpenStreetMap-Mitwirkende, ODbL 1.0](https://www.openstreetmap.org/copyright). Die im Projekt enthaltene OSM-Datenauswahl steht separat unter derselben Lizenz.
+- Die in der Ansicht genannten Höhenquellen und die jeweilige Rasterweite beziehen sich auf das **Gelände**, nicht auf Fassaden oder die Höhe einzelner Gebäude.
+- Gelände: Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0. Das amtliche DGM1 wurde für die interaktive Vorschau auf ein Raster mit ca. 8 m Punktabstand heruntergerechnet. Die dargestellten Geländehöhen liegen zwischen ungefähr 515 und 569 m.
+- Nur als Referenz verlinkt, nicht als Datenquelle abgezeichnet oder übernommen: [Satellitenansicht von Äpfingen](https://www.google.com/maps/@48.15462,9.85557,16z/data=!3m1!1e3), [Street View in Google Maps öffnen](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15462%2C9.85557). Für eigene Texturen nur eigene Aufnahmen oder Material mit dokumentierter Wiederverwendungslizenz einsetzen. Gesichter und Kennzeichen nicht als Texturen übernehmen.
+- Das Modell ist weder eine amtliche Karte noch für Vermessung oder Navigation bestimmt. Fehlende Maße bleiben in der Ansicht als geschätzt gekennzeichnet.
+
+## Ausbau
+
+1. Gelände, Grundrisse und Straßen prüfen. Abdeckung und Datenstand sichtbar halten.
+2. Amtliche LoD2-Dächer mit Grundrissen abgleichen, zuerst rund um St. Blasius und die Ortsmitte.
+3. Geländemesh und Straßenränder an Bach, Brücken und Böschungen gegeneinander prüfen.
+4. Danach Gebäude und Oberflächen blockweise anhand frei verwendbarer Ansichten verfeinern. Dabei pro Detail Quelle und Qualitätsstufe festhalten.
+
+## Ausbau 0.3
+
+1.718 amtliche CityGML-Modelle mit 3.928 Dachflächen, dazu 22 OSM-Ergänzungen. Das amtliche LoD2 beinhaltet standardisierte Dachformen, keine fotografierten Fassaden. Dachfarben sind illustrativ. Der Ausschnitt reicht bis an benachbarte Orte, die Zahlen sind keine Gemeinde-Gesamtstatistik.
+2.609 plausible Baumkronen aus LGL nDOM1: Höhenmaxima außerhalb eines Puffers um amtliche Grundrisse; keine Artenbestimmung oder Einzelbaum-Vermessung. Datenquelle für LoD2/nDOM1: LGL, www.lgl-bw.de, dl-de/by-2-0. Die vier amtlichen 2-km-Kachelkennungen lauten 561-5332, 561-5334, 563-5332 und 563-5334. Für den Import der nDOM-Raster müssen deren 1-km-GeoTIFFs in den Unterordner ndom neben die LoD2-ZIPs extrahiert werden. Import: `python3 scripts/import_lgl_detail.py QUELLORDNER BASIS_VILLAGE_JSON NEUE_VILLAGE_JSON` (GDAL, NumPy, Pillow, SciPy).
+
+## Ausbau 0.4: Luftbild und Wasser
+DOP20 RGB des LGL deckt den gesamten dargestellten Ausschnitt ab. WMS-Abfrage: `https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C`, Ebene `IMAGES_DOP_20_RGB`, WMS 1.1.1 / EPSG:4326, BBOX exakt `terrain.bounds` in `data/village.json`. Das Viewer-Bild mit 3.072 × 2.816 Pixeln hat rund 0,7 m pro Pixel, auch wenn der Landesdatensatz 20 cm liefert. Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0.
+Gewässerachsen der Dürnach, des Saubachs und weiterer offener Gräben sowie in OSM markierte Straßen-/Wegbrücken bleiben als getrennte 3D-Geometrie sichtbar. Die Uferbreite geschieht bei fehlender Breitenangabe schematisch; Brückendecks erhalten eine interpolierte Höhe, kein einzeln vermessenes Bauwerk. Luftbild und Gewässer sind separat umschaltbar.
+
+## Ausbau 0.5: Nahflug und Karten-Navigation
+Das Menü ist standardmäßig eingeklappt. Auf dem Handy startet Straßenhöhe direkt die Flugsteuerung an einem kartierten Straßenabschnitt. Die Flughöhe wird relativ zum Gelände und in Metern NHN angezeigt. Der Normalflug wird in Bodennähe langsamer, Turbo ist optional. Die nach Norden ausgerichtete Mini-Karte verwendet dieselben OSM-Straßen und Gewässer wie der Viewer: Antippen versetzt die Kamera. St. Blasius und die Dürnach sind direkte Kameraziele. Keine Straßenbild- oder Fassadenrekonstruktion.
+
+## Ausbau 0.6: St. Blasius
+Die Kirche hat eine bodennahe, von Süden ausgerichtete Kameraposition. Auf der LoD2-Basis wurden sichtbare Uhrblätter, Rundbogenfenster, Vorbau und Treppengiebel vereinfacht ergänzt. Ausrichtung und Maße dieser Ergänzungen sind Annäherungen aus der Aufnahme, keine Vermessung. Die übrigen Fassaden im Dorf bleiben stilisiert. Die Vergleichsaufnahme zeigt den Stand 2008 und stammt von Kauk0r, [Kirche Äpfingen.jpg, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Kirche_%C3%84pfingen.jpg), als gemeinfrei freigegeben; für die Anzeige verkleinert.

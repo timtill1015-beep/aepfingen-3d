@@ -720,3 +720,13 @@ jetzt 86 statt 52 Meter lang je Seite; vier weitere Vorplatzanschlüsse sind
 dreidimensional modelliert. Breiten und Zufahrtsgrenzen bleiben Annäherungen
 an [Street View, Hauptstraße 10, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15857%2C9.85480&heading=116&pitch=-11).
 Die Millimeterangabe ist eine Überlappung im Modell, keine Vermessung vor Ort.
+
+### 1.15 · Balkonhof nördlich der Hauptstraße
+
+LoD2-Körper DEBW_001000c21zV, Straßenfront und Westgiebel. Die öffentliche
+[Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15857%2C9.85480&heading=47&pitch=6)
+diente als Vorlage für Holzgarage, vorspringenden Balkon, dreiteilige Gaube
+und Vorplatz. Öffnungen, Laibungen, Stäbe, Pflanzen, Tonziegel und einzelne Pflastersteine
+sind Geometrie, keine aufgeklebten Fotos. Die Hofkante trifft die aus 1.14
+weiterverwendete reale Modellkante. Detailmaße und Pflanzenpositionen sind
+aus der Straßenansicht geschätzt; sie sind keine Vor-Ort-Vermessung.

@@ -77,7 +77,7 @@ for(const [x,z] of [[53.38,-198.78],[54.51,-199.42],[41.80,-194.18]]){
  assert.ok(Number.isFinite(trace(west,x,z)),'floating plant '+[x,z]);
  assert.ok(!Number.isFinite(trace(north2,x,z)),'tree in the driveway '+[x,z]);
 }
-for(const x of [48.6,50.3,52.4]){
+for(const x of [46.9,48.6,50.3]){
  const i=B.wallXY.findIndex(p=>p[0]>=x),a=B.wallXY[i-1],b=B.wallXY[i];
  const z=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
  assert.ok(Number.isFinite(trace(lawn,x,z+.63)),'missing lawn '+[x,z]);

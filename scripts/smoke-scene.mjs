@@ -310,8 +310,7 @@ const northLane41=lastRender.scene.getObjectByName('Hauptstraße · Fahrbahn am 
 const northWalk41=lastRender.scene.getObjectByName('Kirchhof · äußerer Gehweg');
 const northDrain41=lastRender.scene.getObjectByName('Kirchhof · Steinrinne Hauptstraße');
 const northDrive41=lastRender.scene.getObjectByName('Kirchhof · nördliche Zufahrt');
-const northSeam41=lastRender.scene.getObjectByName('Kirchhof · bündige Fuge zur nördlichen Zufahrt');
-const northMeshes41=[northLane41,northWalk41,northDrain41,northDrive41,northSeam41];
+const northMeshes41=[northLane41,northWalk41,northDrain41,northDrive41];
 assert(northMeshes41.every(Boolean));
 let rampSamples41=0;
 for(const z of [-92,-93,-94,-95,-96]){

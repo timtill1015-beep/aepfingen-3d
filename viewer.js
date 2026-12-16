@@ -588,7 +588,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const m=new T.Mesh(g,material);if([2,3,4,5].some(i=>cityBatches[i]===batch))m.castShadow=m.receiveShadow=true;m.userData.owners=batch.owners;scene.add(m);meshes.push(m);
  }
  if(trees.length){
-  const simplifiedTrees=trees.filter(([lon,lat])=>{const [x,z]=xy([lon,lat]);return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
+  const simplifiedTrees=trees.filter(([lon,lat])=>{const [x,z]=xy([lon,lat]);return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
   const canopy=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.94}),simplifiedTrees.length*2);
   const ta=new T.Object3D(),colors=[0x3d602d,0x52773a,0x5d7c3d,0x466731,0x35582e,0x618444].map(c=>new T.Color(c));
@@ -5385,13 +5385,19 @@ bachVerges45({T,scene,h,terrainCover});
   // DOP20 shows a continuous carriage entry along the north side.
   // Fade the walking strip down through the opening, reusing actual terrain
   // triangles on both sides. The precise curb profile is not surveyed.
-  const northEntryEdge32=[[89.64,-88.46],[91.3,-88.06],[91.1,-89.7],[92.39,-93.41],[93.60,-96.89]];
+  // Drive and footway meet at the same vertices and use the same ramp height
+  // on the seam. Do not mask the joint with a second layer of paving.
+  const blendEdge60=z=>z> -89.7 ? 89.2+1.9*(z+83.9)/(-89.7+83.9) : 91.1+3.6*(z+89.7)/(-100.04+89.7);
+  const zs60=[-88.06,-88.25,-88.50,-88.75,-89.0,-89.25,-89.5,-89.7,-89.9,-90.1,-90.35,-90.6,-90.85,-91.10,-91.35,-91.6,-91.85,-92.1,-92.6,-93.41,-94.1,-94.75,-95.45,-96.1,-96.6,-96.89];
+  const join60=zs60.map(z=>[blendEdge60(z),z]);
+  const northEntryEdge32=[[89.64,-88.46],...join60];
+  const walkBack60=[...sidewalkBack.slice(0,6),...join60,sidewalkBack.at(-1)];
   const ramp41=z=>T.MathUtils.smoothstep(-z,89.35,91.25)*(1-T.MathUtils.smoothstep(-z,96.9,99.05));
   const laneAt41=(x,z)=>h(x,z)+.12;
   const walkAt41=(x,z)=>h(x,z)+T.MathUtils.lerp(walkBase32,.136,ramp41(z));
   const gutterAt41=(x,z)=>h(x,z)+T.MathUtils.lerp(gutterBase32,.127,ramp41(z));
   patch32('Kirchhof · Steinrinne Hauptstraße',[...sidewalkRoad,...gutterInner32.slice().reverse()],gutterBase32,graniteGutter32,gutterAt41);
-  patch32('Kirchhof · äußerer Gehweg',[...gutterInner32,...sidewalkBack.slice().reverse()],walkBase32,walkStone,walkAt41);
+  patch32('Kirchhof · äußerer Gehweg',[...gutterInner32,...walkBack60.slice().reverse()],walkBase32,walkStone,walkAt41);
   function curbSection41(line,lo,hi){
    const ps=[],uv=[];
    for(let j=1;j<line.length;j++){
@@ -5810,16 +5816,72 @@ bachVerges45({T,scene,h,terrainCover});
    const d=Math.hypot(x-footNear34[0],z-footNear34[1]),w=1-T.MathUtils.smoothstep(d,.27,Math.hypot(footFar34[0]-footNear34[0],footFar34[1]-footNear34[1]));
    return T.MathUtils.lerp(h(x,z)+.183,baseSt+.003,w);
   });
-  patch32('Kirchhof · nördliche Zufahrt',
-    [...northEntryEdge32,[91.4,-97.55],[85.4,-97.74],[79.71,-97.06],[72.88,-96.01],[67.15,-95.31],[62.52,-93.53],
-      [65.6,-90.83],[68.93,-90.76],[73.65,-90.73],[76.36,-90.59],[79.9,-90.45],[83.38,-90.14],[87.48,-89.35]],curbRise,asphalt3,
-      (x,z)=>T.MathUtils.lerp(h(x,z)+curbRise,walkAt41(x,z),T.MathUtils.smoothstep(x,89.9,93.6)));
-  // Seal the small in-between wedge at the west edge of the footway.
-  const infill41=[[91.1,-89.7],[92.39,-93.41],[93.60,-96.89],[93.78,-96.89],[92.61,-93.37],[91.23,-89.69]];
-  patch32('Kirchhof · bündige Fuge zur nördlichen Zufahrt',infill41,.146,walkStone,
-     (x,z)=>walkAt41(x,z)-.002);
-  patch32('Kirchhof · nördlicher Grünsaum',
-    [[78.70,-98.23],[85.52,-98.92],[89.27,-99.58],[92.9,-98.15],[93.60,-96.89],[91.4,-97.55],[85.4,-97.74],[79.71,-97.06]],.193,courtGrass24.clone());
+  const zDrive60=(x,z)=>T.MathUtils.lerp(walkAt41(x,z),h(x,z)+curbRise,T.MathUtils.smoothstep(blendEdge60(z)-x,0,1.35));
+  const drivewayNorth60=[[91.4,-97.55],[85.4,-97.74],[79.71,-97.06],[72.88,-96.01]];
+  const driveway60=patch32('Kirchhof · nördliche Zufahrt',
+    [...northEntryEdge32,...drivewayNorth60,[67.15,-95.31],[62.52,-93.53],
+      [65.6,-90.83],[68.93,-90.76],[73.65,-90.73],[76.36,-90.59],[79.9,-90.45],[83.38,-90.14],[87.48,-89.35]],curbRise,asphalt3,zDrive60);
+  driveway60.userData.sharedEdge60=join60;
+
+  const verge60=patch32('Kirchhof · nördlicher Grünsaum',
+    [[73.0,-103.4],[76.7,-106.7],[84.6,-102.0],[90.8,-101.0],[94.0,-98.70],[92.9,-98.15],
+      join60.at(-1),...drivewayNorth60],.193,courtGrass24.clone(),
+    (x,z)=>{
+     let dist=Infinity;
+     for(let i=1;i<drivewayNorth60.length;i++){
+      const [a,b]=drivewayNorth60[i-1],[c,d]=drivewayNorth60[i],dx=c-a,dz=d-b;
+      const t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1);
+      dist=Math.min(dist,Math.hypot(x-a-dx*t,z-b-dz*t));
+     }
+     return T.MathUtils.lerp(zDrive60(x,z)-.009,h(x,z)+.123,T.MathUtils.smoothstep(dist,0,1.03));
+    });
+  const mow60=verge60.geometry.attributes.position,greens60=[];
+  for(let i=0;i<mow60.count;i++){
+   const x=mow60.getX(i),z=mow60.getZ(i),t=.88+.07*Math.sin(x*1.711+z*.914)+.035*Math.sin((x-z)*3.3);
+   greens60.push(t*1.03,t,t*.93);
+  }
+  verge60.geometry.setAttribute('color',new T.Float32BufferAttribute(greens60,3));
+  verge60.material.vertexColors=true;
+
+  // Low unrailed concrete boundary seen north of the driveway. Three pieces
+  // at slightly different grades; approximate dimensions from panorama/DOP.
+  const lowWall60=new T.Group();lowWall60.name='Nördliche Zufahrt · dreiteilige Betonmauer';grade32.add(lowWall60);
+  const joints60=[[76.8,-105.8],[81.3,-104.5],[85.6,-103.3],[89.5,-103.0]];
+  const wallTone60=[0xbab5a8,0xa7a599,0xbfb9ad];
+  for(let i=0;i<3;i++){
+   const [x,z]=joints60[i],[X,Z]=joints60[i+1],D=Math.hypot(X-x,Z-z),dx=(X-x)/D,dz=(Z-z)/D;
+   const at=(u,v)=>[x+dx*u-dz*v,z+dz*u+dx*v],side=.133,bevel=.024;
+   const aa=at(.028,0),bb=at(D-.028,0),Y=(h(...aa)+h(...bb))*.5+[.34,.40,.31][i];
+   const floor=Math.min(h(...aa),h(...bb),h(...at(D*.5,-side)))-.15;
+   const Q=(u,y,v)=>{const [cx,cz]=at(u,v);return [cx,y,cz];};
+   const verts=[],uv=[];
+   function face(a,b,c,d){for(const p of [a,b,c,a,c,d]){verts.push(...p);uv.push((p[0]*dx+p[2]*dz)/1.44,p[1]/1.24);}}
+   const lo=.028,hi=D-.028,mid=Y-bevel;
+   const pts=[Q(lo,floor,-side),Q(hi,floor,-side),Q(hi,mid,-side),Q(lo,mid,-side),Q(lo,Y,-side+bevel),Q(hi,Y,-side+bevel),Q(hi,Y,side-bevel),Q(lo,Y,side-bevel),Q(lo,mid,side),Q(hi,mid,side),Q(lo,floor,side),Q(hi,floor,side)];
+   for(const [a,b,c,d] of [[0,1,2,3],[3,2,5,4],[4,5,6,7],[7,6,9,8],[8,9,11,10],[0,3,8,10],[3,4,7,8],[1,11,9,2],[2,9,6,5],[0,10,11,1]])face(pts[a],pts[b],pts[c],pts[d]);
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+   const m=streetMaterial('plastered_wall',1.44,.35,wallTone60[i]);const o=new T.Mesh(g,m);o.name='Betonsegment '+(i+1)+' · gefaste Oberkante';o.receiveShadow=true;o.castShadow=true;lowWall60.add(o);
+  }
+
+  // Setts undulate with the same granite rill below, and taper at both
+  // ends to avoid cutting the uninterrupted roadway or trip hazards.
+  const setts60=[], palette60=[0xa8a297,0xa29d94,0xaea698,0xaaa79c,0x918d85,0xb1a99e].map(c=>new T.Color(c));
+  for(let s=5;s<sidewalkRoad.length-1;s++){
+   const [ax,az]=sidewalkRoad[s],[bx,bz]=sidewalkRoad[s+1],[cx,cz]=gutterInner32[s],[dx,dz]=gutterInner32[s+1];
+   const L=Math.hypot(bx-ax,bz-az),N=Math.ceil(L/.147),angle=-Math.atan2(bz-az,bx-ax);
+   for(let j=0;j<N;j++)for(let row=0;row<5;row++){
+    const t=(j+.26+(row%2)*.34)/N,w=(row+.52)/5;
+    const A=T.MathUtils.lerp(ax,bx,t),B=T.MathUtils.lerp(az,bz,t),C=T.MathUtils.lerp(cx,dx,t),D=T.MathUtils.lerp(cz,dz,t);
+    const x=T.MathUtils.lerp(A,C,w),z=T.MathUtils.lerp(B,D,w),span=Math.hypot(C-A,D-B)/5;
+    if(z> -87.75||z< -98.36)continue;
+    setts60.push([x,z,gutterAt41(x,z)+.006,angle,L/N*.88,span*.86,palette60[(j*19+row*7+s)%palette60.length]]);
+   }
+  }
+  const gran60=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.94,normalMap:graniteGutter32.normalMap,normalScale:new T.Vector2(.17,.17)}),setts60.length),ob60=new T.Object3D();
+  for(const [i,[x,z,Y,angle,len,w,tint]] of setts60.entries()){
+   ob60.position.set(x,Y,z);ob60.rotation.set(0,angle,0);ob60.scale.set(len,.037,w);ob60.updateMatrix();gran60.setMatrixAt(i,ob60.matrix);gran60.setColorAt(i,tint);
+  }
+  gran60.name='Einfahrt Kirchhof · granitene Pflasterrinne in fünf Reihen';gran60.computeBoundingSphere();gran60.receiveShadow=true;grade32.add(gran60);
   // Small scattered stone edging visible at the path and garden embankment.
   const edgeRough24=new T.MeshStandardMaterial({color:0x938f86,roughness:.95});
   const edgeRock24=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),edgeRough24,49);
@@ -6580,7 +6642,7 @@ bachVerges45({T,scene,h,terrainCover});
    [77.0,-65.50,1.19,.88,0x5c7949,900,930],[78.45,-66.9,1.35,1.14,0x536d40,838,930],[78.55,-69.02,.92,.72,0x587048,946,790],[82.25,-76.30,.55,.49,0x5d7140,805,640],
    [58.0,-64.7,1.42,.84,0x51673e,171,800],[69.8,-65.1,2.24,1.14,0x6a4940,381,1280],
    [76.8,-64.8,1.52,1.1,0x576a36,733,970],[78.3,-62.2,1.26,.78,0x626e39,183,850],
-   [79.9,-100.9,8.6,3.8,0x617c40,509,3900],[92.8,-93.7,11.4,4.35,0x486739,763,4800],[93.4,-52.7,11.9,4.65,0x566a34,1051,9200],
+   [79.9,-100.9,8.6,3.8,0x617c40,509,3900],[92.69,-98.72,11.4,4.35,0x486739,763,4800],[93.4,-52.7,11.9,4.65,0x566a34,1051,9200],
    [106.8,-56.63,3.42,1.27,0x666f35,2361,1650],[100.75,-58.29,1.21,.95,0x466331,704,970],[97.1,-54.4,.89,.76,0x667847,681,780],
    [84.15,-67.35,4.85,2.1,0x5c7738,975,3000],[76.5,-27.86,8.45,3.7,0x647b41,3001,5500],[75.54,-21.04,5.25,2.85,0x687947,3002,4200],[73.13,-19.05,1.45,1.52,0x566e36,3003,1200],[78.51,-24.39,1.1,1.02,0x727d47,3004,880],[87.19,-77.65,5.25,2.4,0x687d3b,2801,4200],[89.38,-83.42,4.15,1.92,0x637332,2802,3050],[90.12,-86.90,3.8,1.5,0x6a813d,2803,2470],
    [99.22,-67.95,.58,.42,0x465f31,893,460],[99.44,-70.43,.68,.48,0x49652e,879,570],[99.62,-71.91,.73,.49,0x435f32,131,530],
@@ -8002,6 +8064,13 @@ bachVerges45({T,scene,h,terrainCover});
   const x=45.4,z=-54.7,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.84,z);controls.target.set(53.8,16.3,-63.9);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('churchDrive60View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=98.12,z=-94.40,y=h(x,z),tx=86.2,tz=-95.85;
+  camera.fov=innerWidth<innerHeight?86:66;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.03,z);controls.target.set(tx,h(tx,tz)+1.62,tz);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('churchNorth59View').onclick=()=>{

@@ -567,3 +567,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15723%2C9.85376&heading=348&pitch=-5), LGL DOP20, DGM, OSM #80. Die offene Wiese, der rückseitige Grünstreifen und die kurze Kieszufahrt zur Holzhalle sind sichtbar. Kein zusätzlich eingezeichneter Gehweg und kein erfundener Querpfad.
 - Die flache Mulde am Straßenrand ist mit dem vorhandenen Gelände verzahnt. Ihr relatives Querprofil folgt dem Eindruck im Panorama, nicht einer Vermessung. Auf der Rückseite stehen separate Heckenabschnitte. Holzhalle, ihre Zufahrt und der rückseitige befestigte Nebenplatz wurden ausgespart.
 - Modelliert sind 108 niedrige Bordstücke, ein rechteckiger Straßeneinlauf, ein runder Deckel sowie instanzierte Grashalme und vereinzelte gelbe Blüten. Fünf Querschnitte, Einlauf und Kameras wurden separat geprüft.
+
+## 0.91 · Zwei Hallen hinter der Berblinger Wiese
+
+- [Straßenpanorama vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15750%2C9.85403&heading=312&pitch=0), LGL DOP20 und LoD2 `DEBW_001000c21zF` und `DEBW_001000c21S9`. Der Blick über die Wiese trägt die sichtbaren Fassaden; genaue Rahmenmaße und nicht sichtbare Rückseiten lassen sich nicht daraus ableiten.
+- Vordere Halle: rotbrauner Giebel mit einzeln modellierten Brettern, versenktes Rundbogenfenster, heller Sockel, langes Fensterband mit getrennten Glasscheiben, Dachrand und Dachentwässerung. Keine provisorischen Geräte oder Werbegrafiken übernommen.
+- Höhere Halle dahinter: zwei separat ausgesparte Oberlichtfelder mit senkrechten Profilen und sechs waagrechten Sprossenriegeln. Die vorhandene Höhe und die Dachkontur bleiben erhalten.
+- Prüfung: zwölf Fassadenausschnitte, 39 einzeln gerahmte rechteckige Glasfelder plus Rundbogen sowie beide Kameraansichten im Quer- und Hochformat.

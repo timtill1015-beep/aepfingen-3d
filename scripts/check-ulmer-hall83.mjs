@@ -55,7 +55,11 @@ for(let i=1;i<=2;i++){
 }
 const a=q.getObjectByName('Halle · durchgehend befestigter Hof'),th=q.getObjectByName('Halle · Anschluss der Einfahrt an An der Schnellstraße'),
  road=scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
-const down=(m,x,z)=>new T.Raycaster(new T.Vector3(x,85,z),new T.Vector3(0,-1,0)).intersectObject(m,false)[0]?.point?.y;
+const roads85=['Berblingerstraße · anschließende Fahrbahnen','Berblingerstraße · durchgehende texturierte Fahrbahn'].map(n=>scene.getObjectByName(n)).filter(Boolean);
+const down=(m,x,z)=>{
+ const ray=new T.Raycaster(new T.Vector3(x,85,z),new T.Vector3(0,-1,0));
+ return ray.intersectObjects(m===road?[m,...roads85]:[m],false)[0]?.point?.y;
+};
 for(const [A,B,left,right] of [[f.throat[0],f.throat[3],a,th],[f.throat[1],f.throat[2],road,th]]){
  const dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),nx=-dz/L*.057,nz=dx/L*.057;
  for(let j=1;j<=9;j++){

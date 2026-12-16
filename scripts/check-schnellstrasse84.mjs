@@ -51,7 +51,9 @@ const down=(m,x,z)=>new T.Raycaster(V(x,85,z),V(0,-1,0)).intersectObject(m,false
 const [x0,z0]=f.yardPoints[0],[x1,z1]=f.yardPoints.at(-1),d=Math.hypot(x1-x0,z1-z0),dx=(z1-z0)/d*.07,dz=(x0-x1)/d*.07;
 for(const [x,z] of f.yardPoints.slice(1,-1)){
  const sides=[[x+dx,z+dz],[x-dx,z-dz]];
- const a=down(yard,...sides[0])??down(yard,...sides[1]),b=down(road,...sides[0])??down(road,...sides[1]);
+ const local=scene.getObjectByName('Berblingerstraße · durchgehende texturierte Fahrbahn');
+ const next=scene.getObjectByName('Berblingerstraße · anschließende Fahrbahnen');
+ const a=down(yard,...sides[0])??down(yard,...sides[1]),b=down(road,...sides[0])??down(road,...sides[1])??(local?(down(local,...sides[0])??down(local,...sides[1])):undefined)??(next?(down(next,...sides[0])??down(next,...sides[1])):undefined);
  assert.ok(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<.035,'open driveway transition '+[x,z,a,b]);
 }
 const [lx,ly,lz]=f.stepLand,land=down(yard,lx,lz);

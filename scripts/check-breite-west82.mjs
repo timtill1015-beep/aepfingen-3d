@@ -37,6 +37,8 @@ const f=q.userData.west82;assert.equal(f.markings.length,10);
 const paved=scene.getObjectByName('Einmündung Breite Straße · texturierte Fahrbahn'),
  generic=scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
 const trace=(m,x,z)=>new T.Raycaster(new T.Vector3(x,85,z),new T.Vector3(0,-1,0)).intersectObject(m,false);
+const approach85=scene.getObjectByName('Berblingerstraße · anschließende Fahrbahnen');
+const approachHits=(x,z)=>approach85?trace(approach85,x,z).length:0;
 const xy=([x,z])=>[(x-data.origin[0])*111195*Math.cos(data.origin[1]*Math.PI/180),(data.origin[1]-z)*111195];
 let samples=0;const roads=[77,222,223,244,82],checks=[];
 for(const i of roads){
@@ -47,7 +49,7 @@ for(const i of roads){
   for(let k=1;k<14;k++)for(const d of [-1.5,-.74,.013,.78,1.52]){
    const t=k/14,x=T.MathUtils.lerp(a[0],b[0],t)-(b[1]-a[1])/L*d,z=T.MathUtils.lerp(a[1],b[1],t)+(b[0]-a[0])/L*d;
    if(x< -130.2||x> -96.18||z< -208.4||z> -173.51)continue;
-   const hit=trace(paved,x,z).length+trace(generic,x,z).length;
+   const hit=trace(paved,x,z).length+trace(generic,x,z).length+approachHits(x,z);
    if(hit!==1)checks.push([i,x,z,hit]);samples++;
   }
  }
@@ -55,7 +57,7 @@ for(const i of roads){
 assert.deepEqual(checks.slice(0,20),[],'one continuous road surface after clipping');
 for(const [x,z] of f.markings)assert.ok(trace(paved,x,z).length,'paint outside asphalt '+x+' '+z);
 for(const [x,z] of [f.S,f.L]){
- assert.equal(trace(paved,x,z).length+trace(generic,x,z).length,0,'street furniture stands in lane '+x+','+z);
+ assert.equal(trace(paved,x,z).length+trace(generic,x,z).length+approachHits(x,z),0,'street furniture stands in lane '+x+','+z);
 }
 assert.ok(q.getObjectsByProperty('name','Nordostseite · einzeln modellierter Kurvenbord').length>24);
 assert.equal(q.getObjectsByProperty('name','Vorfahrt gewähren · rotes Dreieck in Fahrtrichtung').length,1);

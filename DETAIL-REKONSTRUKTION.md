@@ -527,3 +527,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Neu am Gebäude `DEBW_001000c21zG`: gegliederte Blechfassade, 16 ausgesparte Fenster-, Tür- und Toröffnungen, drei Sektionaltore (zwölf Sichtfenster), Außentreppe mit 14 modellierten Gitterstufen, Podeststützen, Geländer und Rinnen. Das Dach wurde anhand der amtlichen Trauf- und Firsthöhen als graues Falzblech neu aufgebaut. Der rote Traufstreifen und die kleinen Fenster der Nachbarhalle sind nach sichtbarer Lage modelliert.
 - Der Südgiebel zeigt den fotografierten Stand, ohne den in LoD2 am Südende modellierten, in der Straßenaufnahme nicht klar sichtbaren separaten Vorsprung `pJB07`. Ein heutiger Vermessungsstand lässt sich aus dem Panorama nicht ableiten. Detailmaße und Bordabschnitte sind angenähert.
 - Hof, Treppenfuß und abgesenkte Straßenkante folgen demselben DGM. Prüftest erfasst Fassadenausschnitte, Torfelder, Treppenanschluss und 15 Querschnitte an der Straße sowie zwei Kameras in beiden Displayformaten. Keine Fahrzeuge oder Firmenschilder übernommen.
+
+## 0.85 · Einmündung Berblingerstraße
+
+- [Straßenpanorama vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15686%2C9.85333&heading=36&pitch=-6), LGL DOP20 und DGM, gemeinsamer OSM-Knoten der Berblingerstraße mit An der Schnellstraße. Die weiter nördliche Zufahrt ist nicht Teil dieses Knotens.
+- Mittlere Asphaltfläche und drei Anschlüsse aus gemeinsamen Querschnitten auf denselben Geländedreiecken. Die neu modellierten gerundeten Bordkanten trennen Gehweg, Grasstreifen und Kiesfläche. Auf der Wohnseite: niedriger Mauerfuß mit modellierter Laubhecke hinter dem Gehweg.
+- Leuchte mit eigenem Mastfuß, Gehäuse und Streuscheibe, beschriftetes Straßenschild, zwei runde Schachtdeckel und 70 Scheite mit separaten Stirnflächen auf dem Holzplatz. Holzstapel sind eine Annäherung an die Aufnahme und kein dauerhaftes Ortsmerkmal; Maße und Lage der Ausstattung sind nicht vermessen.
+- Keine Kartenbeschriftung auf der Fahrbahn. Separater Test der drei Asphaltanschlüsse, Bordteile, Mast und Deckel sowie der zwei Aufrufpunkte im Quer- und Hochformat.

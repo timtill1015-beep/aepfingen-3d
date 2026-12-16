@@ -443,4 +443,13 @@ const houses46=[
 checkCrossingAssets45(lib,lastRender.scene,houses46.map(([name,bounds])=>({name,bounds,minMeshes:1,minFaces:name.includes('(sp)')?14:20,minHeight:.7})));
 els.get('eastHouses46View').onclick();
 frame(performance.now());
-assert(Math.abs(lastRender.camera.position.x-165)<.01);
+assert(Math.abs(lastRender.camera.position.x-193)<.01);
+
+checkCrossingAssets45(lib,lastRender.scene,[
+ {name:'Hintere Straße · weiß-rotes Fachwerkgiebelhaus',bounds:[235,-104,245,-95],minMeshes:6,minHeight:7},
+ {name:'Hintere Straße · Weißer Giebel mit Eingangsüberdachung',bounds:[174,-149,200,-128],minMeshes:5,minHeight:4},
+ {name:'Hintere Straße · langer Westgiebel mit Kalkputz',bounds:[115,-127,145,-113],minMeshes:2,minHeight:5},
+ {name:'Hintere Straße · nördlicher Pflaster-Wasserlauf',bounds:[194,-114,223,-111],minMeshes:2,minFaces:100},
+ {name:'Hintere Straße · östlicher Graskeil und Stützmauer',bounds:[194,-108,226,-97],minMeshes:3,minFaces:100},
+ {name:'Hintere Straße · Vorgarten mit Säulenkonifere',bounds:[225,-103,235,-96],minMeshes:3,minHeight:4}
+]);

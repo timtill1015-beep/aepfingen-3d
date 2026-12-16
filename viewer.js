@@ -43,6 +43,8 @@ async function run(renderer){
   return triH(fu-i,fv-j,fineVertex(i,j),fineVertex(i,j+1),fineVertex(i+1,j+1),fineVertex(i+1,j));
  };
  const h=(x,z)=>terrainHeight(x,z);
+ // The material tint and UV scale remain per mesh; equal images share one GPU texture.
+ const streetTextureCache47=new Map(),streetTextureLoader47=new T.TextureLoader();
  const scene=new T.Scene();scene.background=new T.Color(0xb2c9db);scene.fog=new T.FogExp2(0xbdccd6,.00025);
  new T.TextureLoader().load('./data/street/sky-polyhaven.webp',sky=>{
   sky.colorSpace=T.SRGBColorSpace;sky.mapping=T.EquirectangularReflectionMapping;
@@ -888,13 +890,367 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  // The aerial break-lines, profiles and dimensions are visual estimates, not a survey.
  const streetGroup=new T.Group();streetGroup.name='Schulstraße · St. Blasius';scene.add(streetGroup);
  function streetMaterial(key,repeatMeters,normalStrength,color=0xffffff){
-  const loader=new T.TextureLoader();
-  const load=(kind,isColor)=>{const tex=loader.load(streetImages[key+'-'+kind],undefined,undefined,()=>console.warn('Material fehlt:',key,kind));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());if(isColor)tex.colorSpace=T.SRGBColorSpace;return tex;};
+  const load=(kind,isColor)=>{
+   const url=streetImages[key+'-'+kind],cacheKey=kind+'|'+url;
+   if(streetTextureCache47.has(cacheKey))return streetTextureCache47.get(cacheKey);
+   const tex=streetTextureLoader47.load(url,undefined,undefined,()=>console.warn('Material fehlt:',key,kind));
+   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   if(isColor)tex.colorSpace=T.SRGBColorSpace;
+   streetTextureCache47.set(cacheKey,tex);
+   return tex;
+  };
   const mat=new T.MeshStandardMaterial({map:load('Diffuse',true),normalMap:load('nor_gl',false),normalScale:new T.Vector2(normalStrength,normalStrength),roughness:.94,color,side:T.DoubleSide});
   mat.userData.meters=repeatMeters;return mat;
  }
 // North-side facade at Bachstraße approach. Street View, August 2023;
 // unmeasured window dimensions and color are visual approximations.
+// North gable of DOP candidate DEBW_001000c21sq, reconstructed from Aug 2023 panorama.
+// Frame pattern, joinery and dimensions are approximate; LoD2 gable and roof retained.
+function houseFachwerk47({T,scene,city}){
+ if(!city.some(b=>b[0]==='DEBW_001000c21sq'))return;
+ const group=new T.Group();group.name='Hintere Straße · weiß-rotes Fachwerkgiebelhaus';scene.add(group);
+ const palette={wall:0xf2eee3,beam:0x833e37,brace:0x633a32,screen:0x9d4942,sill:0xb1a699,glass:0x45535b,window:0xe9e6d9,reveal:0x6a6560,base:0xc2b7a5};
+ const bins=new Map(),obj=new T.Object3D(),q=new T.Quaternion(),flat=new T.Quaternion(),Z=new T.Vector3(0,0,1);
+ function face(a,b,n,build){
+  const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),az=-Math.atan2(dz,dx),Y=12.92;
+  flat.setFromAxisAngle(new T.Vector3(0,1,0),az);
+  const F=(k,x,y,w,H,D,p=.06,r=0)=>{
+   if(!bins.has(k))bins.set(k,[]);
+   obj.position.set(a[0]+x*dx/L+n[0]*p,Y+y,a[1]+x*dz/L+n[1]*p);
+   obj.quaternion.copy(flat).multiply(q.setFromAxisAngle(Z,r));obj.scale.set(w,H,D);obj.updateMatrix();
+   bins.get(k).push(obj.matrix.clone());
+  };
+  const beam=(k,x0,y0,x1,y1,w=.14,p=.087)=>{
+   F(k,(x0+x1)/2,(y0+y1)/2,Math.hypot(x1-x0,y1-y0)+.022,w,.112,p,Math.atan2(y1-y0,x1-x0));
+  };
+  const window=(x,y,w,H,p=.12)=>{
+   F('reveal',x,y,w+.12,H+.11,.068,p);
+   F('glass',x,y,w-.09,H-.09,.019,p+.054);
+   for(const s of [-1,1]){
+    F('window',x+s*(w/2-.022),y,.045,H,.046,p+.065);
+    F('window',x,y+s*(H/2-.026),w,.052,.045,p+.065);
+   }
+   F('window',x,y,.04,H-.1,.042,p+.065);
+   F('sill',x,y-H/2-.05,w+.15,.077,.124,p+.080);
+  };
+  build({F,beam,window,L});
+ }
+ face([236.51,-102.47],[243.58,-102.00],[.066,-.998],({F,beam,window,L})=>{
+  const peak=3.56,E=5.20,H=9.71;
+  F('wall',L/2,2.61,L,5.22,.056,.031);
+  F('base',L/2,.27,L,.54,.082,.043);
+  // Upper rectangular panel and gable triangle use the actual LGL rise.
+  for(const y of [2.77,4.27,5.18,6.80,8.00]) {
+   const half=y<=E?L/2:(1-(y-E)/(H-E))*L/2;
+   beam('beam',peak-half+.025,y,peak+half-.025,y,.17);
+  }
+  beam('beam',.07,E,peak,9.60,.15);beam('beam',peak,9.60,L-.07,E,.15);
+  for(const [x,a,b] of [[.08,2.80,E],[1.49,2.80,6.98],[2.65,4.27,8.49],[3.56,2.80,9.61],[4.42,4.27,8.52],[5.60,2.80,6.98],[L-.08,2.80,E]])beam('beam',x,a,x,b,.14);
+  for(const [x0,y0,x1,y1] of [[.14,2.84,1.48,4.20],[5.6,4.19,L-.17,2.84],[1.53,5.25,2.62,6.74],[4.45,6.68,5.55,5.25],[2.68,8.06,3.54,8.94],[4.35,8.06,3.58,8.94]])beam('brace',x0,y0,x1,y1,.135,.091);
+  for(const x of [1.50,5.47])window(x,1.60,.83,1.08);
+  for(const x of [2.55,4.49])window(x,3.66,.84,1.08);
+  window(3.55,7.44,.68,1.00);
+  // Projecting shallow timber balcony, including return screen and brackets.
+  F('sill',3.53,2.79,4.95,.15,.98,.46);
+  for(let i=0;i<5;i++){
+   const y=2.94+i*.176;
+   F('screen',3.53,y,4.93,.132,.068,.95);
+   for(const x of [1.07,5.99])F('screen',x,y,.066,.132,.87,.49);
+  }
+  F('beam',3.53,3.77,5.05,.096,.105,.95);
+  for(const x of [1.07,3.52,5.99]){
+   F('brace',x,3.27,.086,.99,.092,.95);
+   F('brace',x,2.65,.14,.18,.77,.45);
+  }
+ });
+ face([236.51,-102.47],[236.23,-96.47],[-.999,-.046],({F,beam,window,L})=>{
+  F('wall',L/2,2.59,L,5.18,.06,.034);
+  F('base',L/2,.27,L,.54,.082,.040);
+  for(const y of [2.78,4.24,5.10])beam('beam',0,y,L,y,.15);
+  for(const x of [.08,2.00,4.00,5.92])beam('beam',x,2.83,x,5.10);
+  beam('brace',.12,2.83,1.96,4.19);beam('brace',4.04,4.19,5.89,2.83);
+  for(const [x,y] of [[1.50,1.65],[3.98,1.65],[3.00,3.61]])window(x,y,.76,.98);
+ });
+ const roofAbove=new T.BufferGeometry();
+ roofAbove.setAttribute('position',new T.Float32BufferAttribute([236.515,18.16,-102.557,243.586,18.22,-102.087,240.076,22.63,-102.317],3));
+ roofAbove.computeVertexNormals();const infill=new T.Mesh(roofAbove,new T.MeshStandardMaterial({color:palette.wall,side:T.DoubleSide,roughness:.92}));infill.name='Fachwerk · heller Giebelputz';group.add(infill);
+ const geometry=new T.BoxGeometry();
+ for(const [name,transforms] of bins){
+  const o=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({color:palette[name],roughness:name==='glass'?.31:.91}),transforms.length);
+  o.name='Fachwerk · '+name;o.receiveShadow=true;
+  transforms.forEach((v,i)=>o.setMatrixAt(i,v));o.computeBoundingSphere();group.add(o);
+ }
+ return group;
+}
+
+function houseP9Facade47({T,scene,city,h,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21p9');if(!row)return;
+ const g=new T.Group();g.name='Hintere Straße · Weißer Giebel mit Eingangsüberdachung';scene.add(g);
+ const texture=(key,m,n,c)=>streetMaterial(key,m,n,c);
+ const stucco=texture('plastered_wall',2.4,.28,0xdbd6c6),roof=texture('roof_tiles_14',1.8,.46,0x966759);
+ const materials={
+  frame:new T.MeshStandardMaterial({color:0x9b9589,roughness:.78}),
+  reveal:new T.MeshStandardMaterial({color:0x81796a,roughness:.91}),
+  glass:new T.MeshStandardMaterial({color:0x41494b,roughness:.33,metalness:.18}),
+  sill:new T.MeshStandardMaterial({color:0xbdb4a0,roughness:.86}),
+  trim:new T.MeshStandardMaterial({color:0x715147,roughness:.91})
+ };
+ const buckets=new Map(), dummy=new T.Object3D();
+ // The street looks onto the southeast gable and adjoining south eave.
+ // Positions within these faces are estimated from the August 2023 panorama.
+ function face(index){
+  const A=row[3][index][1][0],x=A[0],z=A[2],dx=A[3]-x,dz=A[5]-z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
+  let nx=-uz,nz=ux;if(nz<0){nx=-nx;nz=-nz;}
+  return {L,at:(u,y,d)=>[x+ux*u+nx*d,y,z+uz*u+nz*d],r:-Math.atan2(uz,ux)};
+ }
+ const flank=face(6),gable=face(2);
+ function tile(F,points,material,d){
+  const pos=[],uv=[],geo=new T.BufferGeometry();
+  for(let i=1;i<points.length-1;i++)for(const [x,y,z] of [points[0],points[i],points[i+1]]){pos.push(...F.at(x,y,z??d));uv.push(x/2.4,y/2.4);}
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+  const mesh=new T.Mesh(geo,material);mesh.receiveShadow=true;g.add(mesh);
+ }
+ function box(F,u,y,d,w,hh,t,key){
+  const b=buckets.get(key)||[];dummy.position.set(...F.at(u,y,d));dummy.scale.set(w,hh,t);dummy.rotation.set(0,F.r,0);dummy.updateMatrix();b.push(dummy.matrix.clone());buckets.set(key,b);
+ }
+ const top=15.45,base=9.70;
+ // Divide the finish around the two visible window openings; glass remains
+ // behind the frame and projecting stone sill instead of on a decal plane.
+ const wins=[flank.L*.23,flank.L*.34],Y=14.05,W=.58,H=1.02;
+ const rect=(a,b,c,d)=>tile(flank,[[a,c],[b,c],[b,d],[a,d]],stucco,.058);
+ rect(.01,flank.L-.01,base,Y-H/2);rect(.01,flank.L-.01,Y+H/2,top-.012);
+ let lead=.01;
+ for(const u of wins){
+  rect(lead,u-W/2,Y-H/2,Y+H/2);lead=u+W/2;
+  box(flank,u,Y,.029,W,H,.022,'reveal');
+  box(flank,u,Y,.048,W-.096,H-.1,.017,'glass');
+  for(const s of [-1,1]){
+   box(flank,u+s*(W/2-.022),Y,.075,.045,H,.08,'frame');
+   box(flank,u,Y+s*(H/2-.023),.075,W-.06,.045,.08,'frame');
+  }
+  box(flank,u,Y-H/2-.034,.115,W+.12,.057,.26,'sill');
+ }
+ rect(lead,flank.L-.01,Y-H/2,Y+H/2);
+ // Restrained plaster continuation only on the visible end.
+ tile(gable,[[.012,base],[gable.L-.012,base],[gable.L-.012,16.26],[.012,15.80]],stucco,.034);
+ const u=flank.L*.12,p=flank.at(u,0,1.3),ground=Math.max(9.70,h(p[0],p[2])),lo=ground+2.10,hi=lo+.51;
+ tile(flank,[[u-.80,hi,.065],[u+.80,hi,.065],[u+.80,lo,1.22],[u-.80,lo,1.22]],roof,.065);
+ box(flank,u,lo-.047,1.21,1.64,.12,.08,'trim');
+ for(const side of [-1,1])box(flank,u+side*.69,(ground+lo)/2,1.11,.07,lo-ground,.07,'frame');
+ const cube=new T.BoxGeometry();for(const [key,arr] of buckets){const m=new T.InstancedMesh(cube,materials[key],arr.length);arr.forEach((v,i)=>m.setMatrixAt(i,v));m.computeBoundingSphere();m.receiveShadow=true;g.add(m);}
+ return g;
+}
+
+function houseOfFacade47({T,scene,city,h,streetMaterial}){
+ const row=city.find(b=>b[0]==='DEBW_001000c21oF');if(!row)return;
+ const f=row[3][2][1][0],x=f[0],z=f[2],dx=f[3]-x,dz=f[5]-z,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L;
+ const nx=uz,nz=-ux, eave=f[1],foot=f[7];
+ const g=new T.Group();g.name='Hintere Straße · langer Westgiebel mit Kalkputz';scene.add(g);
+ const P=(u,y,v)=>[x+ux*u+nx*v,y,z+uz*u+nz*v];
+ const pale=streetMaterial('plastered_wall',3.3,.24,0xe3dfd1),stone=streetMaterial('rock_wall_02',2.4,.15,0xaaa18d);
+ const base={p:[],uv:[],col:[]},wall={p:[],uv:[],col:[]};
+ function quad(o,u,w,ya,yb,ta,tb,d,m,shade){
+  for(const [s,y] of [[u,ya],[w,yb],[u,ta],[u,ta],[w,yb],[w,tb]]){o.p.push(...P(s,y,d));o.uv.push(s/m,y/m);o.col.push(shade,shade,shade);}
+ }
+ const floor=u=>{const [a,_,b]=P(u,0,.03);return Math.max(foot-.13,h(a,b)-.07);};
+ const skirt=u=>floor(u)+.42;
+ for(let i=0;i<36;i++){
+  const u=.085+(L-.17)*i/36,w=.085+(L-.17)*(i+1)/36;
+  quad(wall,u,w,skirt(u)-.022,skirt(w)-.022,eave-.027,eave-.027,.028,3.3,.986+.014*Math.sin(i*.65));
+  quad(base,u,w,floor(u),floor(w),skirt(u),skirt(w),.052,2.4,.976+.022*Math.sin(i*.8));
+ }
+ for(const [name,o,mat] of [['Langer straßenseitiger Kalkputz',wall,pale],['Geländeangepasster Sockel',base,stone]]){
+  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(o.p,3));q.setAttribute('uv',new T.Float32BufferAttribute(o.uv,2));q.setAttribute('color',new T.Float32BufferAttribute(o.col,3));q.computeVertexNormals();mat.vertexColors=true;mat.side=T.DoubleSide;const mesh=new T.Mesh(q,mat);mesh.name=name;mesh.receiveShadow=true;g.add(mesh);
+ }
+ return g;
+}
+
+function cobble47({T,scene,h,xy,roads,terrainCover,streetMaterial}){
+ const road=roads[189];
+ if(road?.name!=='Hintere Straße'||road.bridge)return;
+ const [a,b]=road.points.map(xy);
+ const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len;
+ if(ux<.9)return;
+ const s0=(195-a[0])/ux,s1=(222-a[0])/ux;
+ const edge=(s)=>3.42+.08*Math.sin((s-s0)*.35);
+ const width=(s)=>.57*Math.min(1,.32+Math.min(s-s0,s1-s)*.76);
+ const roadPoint=(s,n)=>[a[0]+ux*s+uz*n,a[1]+uz*s-ux*n];
+ const at=(s,t)=>roadPoint(s,edge(s)+width(s)*t);
+ const root=new T.Group();
+ root.name='Hintere Straße · nördlicher Pflaster-Wasserlauf';
+ scene.add(root);
+ const bed=streetMaterial('concrete_pavers',.78,.65,0xa9a399);
+ // Thin, continuous drain bed follows the same terrain triangles as the road.
+ const polygon=[];
+ for(let i=0;i<=18;i++)polygon.push(at(s0+(s1-s0)*i/18,-.5));
+ for(let i=18;i>=0;i--)polygon.push(at(s0+(s1-s0)*i/18,.5));
+ const cover=new T.Mesh(terrainCover(polygon,.040,(x,z)=>[x/.78,z/.78]),bed);
+ cover.receiveShadow=true;
+ cover.name='Pflasterrinne · durchgehendes Bett';
+ root.add(cover);
+ const stamps=[];
+ for(let j=0;j<3;j++){
+  const t=(j-1)/3;
+  for(let s=s0+.11+(j%2)*.10;s<s1-.11;s+=.202){
+   const [x,z]=at(s,t),p=new T.Object3D();
+   p.position.set(x,h(x,z)+.046,z);
+   p.rotation.y=-Math.atan2(uz,ux);
+   p.scale.set(.184,.018,width(s)*.31);
+   p.updateMatrix();
+   const tone=.95+.05*Math.sin(s*81.4+j*9.2);
+   stamps.push([p.matrix,new T.Color(0xc9c0ab).multiplyScalar(tone)]);
+  }
+ }
+ const stones=new T.InstancedMesh(new T.BoxGeometry(1,1,1),
+  new T.MeshStandardMaterial({roughness:.98}),stamps.length);
+ stones.name='Pflasterrinne · drei versetzte Steinreihen';
+ stamps.forEach(([m,t],i)=>{stones.setMatrixAt(i,m);stones.setColorAt(i,t);});
+ stones.receiveShadow=true;
+ root.add(stones);
+ return root;
+}
+
+// Street View August 2023 / DOP: the south-side grassy approach and short, dark
+// retaining face. Edge heights and exact endpoints are visually estimated.
+function northEastVerge47({T,scene,h,xy,roads,terrainCover,streetMaterial}){
+ const road=roads[189];
+ if(!road||road.name!=='Hintere Straße')return;
+ const [a,b]=road.points.slice(0,2).map(xy),g=new T.Group();
+ g.name='Hintere Straße · östlicher Graskeil und Stützmauer';scene.add(g);
+ const axis=x=>a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+ // Road is five metres wide. The nearest point here sits over 3 m from
+ // its center; stones and supporting ground never enter the carriageway.
+ const path=[[194.9,3.56,6.20],[199,3.24,8.48],[203,3.19,9.33],[207,3.21,9.48],
+ [212,3.35,9.48],[217,3.52,9.56],[222,3.88,9.37],[225,4.14,8.55]];
+ const verge=streetMaterial('grass_path_2',2.45,.36,0x829267);
+ const contour=[...path.map(([x,d])=>[x,axis(x)+d]),...path.slice().reverse().map(([x,,d])=>[x,axis(x)+d+.07])];
+ const grass=new T.Mesh(terrainCover(contour,.048,(x,z)=>[x*.407,-z*.407]),verge);
+ grass.name='Hintere Straße · geneigter Grassaum';grass.receiveShadow=true;g.add(grass);
+ const stone=streetMaterial('rock_wall_02',1.45,.62,0x827a6b);
+ const cap=new T.MeshStandardMaterial({color:0x797367,roughness:.96,side:T.DoubleSide});
+ const wall=[],top=[],uv=[],topUV=[],col=[];
+ const tri=(arr,tex,verts,u0,u1)=>{for(const [x,y,z,u] of verts){arr.push(x,y,z);tex.push((u?u1:u0)*.69,y*.69);}};
+ const runs=path.slice(1,-1);
+ let u=0;
+ for(let j=1;j<runs.length;j++){
+  const [x0,,d0]=runs[j-1],[x1,,d1]=runs[j],l=x1-x0,n=Math.ceil(l/.45);
+  function at(i){
+   const f=i/n,x=x0+l*f,z=axis(x)+d0+(d1-d0)*f;
+   const lower=h(x,z-.13)-.035,upperGround=h(x,z+.52),
+    taper=.45+.55*T.MathUtils.smoothstep(Math.min(x-runs[0][0],runs.at(-1)[0]-x),0,1.9);
+   const upper=Math.max(lower+.27,Math.min(lower+.78,upperGround+.15))*taper+lower*(1-taper);
+   return [[x,lower,z],[x,upper,z+.10],[x,upper-.028,z+.35]];
+  }
+  for(let i=0;i<n;i++){
+   const [a,b,c]=at(i),[d,e,f]=at(i+1),v=u+l/n;
+   const shade=.96+.035*Math.sin((u+1)*1.9);
+   tri(wall,uv,[[...a,0],[...d,1],[...b,0],[...d,1],[...e,1],[...b,0]],u,v);
+   tri(top,topUV,[[...b,0],[...e,1],[...c,0],[...e,1],[...f,1],[...c,0]],u,v);
+   for(let k=0;k<6;k++)col.push(shade,shade,shade);
+   u=v;
+  }
+ }
+ for(const [name,arr,tex,mat] of [['Niedrige dunkle Stützwand',wall,uv,stone],['Schmale Mauerabdeckung',top,topUV,cap]]){
+  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(arr,3));
+  geom.setAttribute('uv',new T.Float32BufferAttribute(tex,2));if(mat===stone){geom.setAttribute('color',new T.Float32BufferAttribute(col,3));mat.vertexColors=true;}
+  geom.computeVertexNormals();const mesh=new T.Mesh(geom,mat);mesh.name=name;mesh.receiveShadow=true;g.add(mesh);
+ }
+ return g;
+}
+
+function northPlanting47({T,scene,h}){
+ const g=new T.Group();g.name='Hintere Straße · Vorgarten mit Säulenkonifere';scene.add(g);
+ const obj=new T.Object3D();
+ function batch(label,geo,rows){
+  const m=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.96}),rows.length);m.name=label;
+  rows.forEach(([x,y,z,sx,sy,sz,r,c],i)=>{obj.position.set(x,y,z);obj.scale.set(sx,sy,sz);obj.rotation.set(0,r,0);obj.updateMatrix();m.setMatrixAt(i,obj.matrix);m.setColorAt(i,new T.Color(c));});m.computeBoundingSphere();g.add(m);
+ }
+ const x=230.1,z=-98.1,y=h(x,z);
+ batch('Schmaler Stamm',new T.CylinderGeometry(.065,.105,1,7),[[x,y+.57,z,1,1.14,1,0,0x514333]]);
+ const crown=[];
+ for(let i=0;i<11;i++){
+  const t=i/10,R=.65-.47*t;
+  crown.push([x+.065*Math.sin(i),y+.77+i*.49,z+.065*Math.cos(i),R,1.07,R*.79,i*.67,[0x263e2e,0x304933,0x3c5235][i%3]]);
+  for(let j=0;j<4;j++){const a=j*Math.PI/2+i*.57;crown.push([x+R*.61*Math.cos(a),y+.74+i*.49,z+R*.57*Math.sin(a),R*.60,.63,R*.52,a,[0x345036,0x425738,0x31472f][(i+j)%3]]);}
+ }
+ batch('Gestaffelte Nadelkrone',new T.IcosahedronGeometry(1,1),crown);
+ const bushes=[],flower=[];
+ for(const [a,b,R] of [[226.8,-99.2,.53],[227.9,-99.1,.64],[233.2,-98.6,.48]]){
+  const Y=h(a,b);
+  for(let i=0;i<6;i++){const A=i*2.4,r=i?R*.52:0; bushes.push([a+Math.cos(A)*r,Y+.27+(i%3)*.10,b+Math.sin(A)*r,R*.58,.35,R*.63,A,[0x4d693b,0x617244,0x6b794a][i%3]]);}
+  for(let i=0;i<12;i++){const A=i*2.399,r=R*.73*Math.sqrt(i/12),d=.053+.024*(i%3)/2;flower.push([a+Math.cos(A)*r,Y+.57+.11*(1-r/R),b+Math.sin(A)*r,d,d*.73,d,A,[0xe4dec3,0xf1eddb,0xd3dab1][i%3]]);}
+ }
+ batch('Blühende Vorgartensträucher',new T.IcosahedronGeometry(1,1),bushes);
+ batch('Helle Blütenstände',new T.IcosahedronGeometry(1,0),flower);
+ return g;
+}
+
+function northRoadGrain47({T,scene,streetMaterial}){
+ const names=['Hintere Straße · Brückenzufahrt','Brücke · Hintere Straße','Hintere Straße · Asphalt-Bankette'];
+ // CC0 asphalt material, mapped to the existing road surface in world metres.
+ // The same coordinates on both meshes keep the mapping continuous at the joint.
+ const repeat=3.65;
+ const asphalt=streetMaterial('asphalt_04',repeat,.38,0xe5e7db);
+ asphalt.name='Hintere Straße · Asphaltkorn';
+ asphalt.vertexColors=true;
+ asphalt.roughness=.96;
+ const shade=(x,z)=>.965+.014*Math.sin(.63*x+.49*z)+.011*Math.sin(.43*x-1.11*z+.7);
+ const refined=[];
+ scene.updateMatrixWorld(true);
+ const targets=[];
+ scene.traverse(o=>{if(o.isMesh&&names.includes(o.name))targets.push(o);});
+ for(const mesh of targets){
+  const name=mesh.name;
+  const g=mesh.geometry,p=g.attributes.position;
+  if(!p)continue;
+  const uv=new Float32Array(p.count*2),rgb=new Float32Array(p.count*3),v=new T.Vector3();
+  for(let i=0;i<p.count;i++){
+   v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
+   uv[2*i]=(.96891242*v.x+.24740396*v.z)/repeat;
+   uv[2*i+1]=(.24740396*v.x-.96891242*v.z)/repeat;
+   const shadeValue=shade(v.x,v.z);
+   rgb.set([shadeValue,shadeValue,shadeValue],i*3);
+  }
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));
+  g.setAttribute('color',new T.BufferAttribute(rgb,3));
+  mesh.material=asphalt;
+  mesh.userData.roadMaterial='CC0 asphalt_04 · diffuse + normal · 3,65 m Weltmaß';
+  refined.push(name);
+ }
+ return refined;
+}
+
+ // Join the existing carriageway to the surveyed-image near-side strips.
+ // Both thin shoulders are flush to the terrain; neither crosses the lane.
+ function northShoulders47(){
+  const road=roads[189], [a,b]=road.points.map(xy);
+  if(road.name!=='Hintere Straße')return;
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+  const at=(s,n)=>[a[0]+ux*s+uz*n,a[1]+uz*s-ux*n];
+  for(const dir of [-1,1]){
+   const x0=dir>0?195:194.9,x1=dir>0?222:225,begin=(x0-a[0])/ux,end=(x1-a[0])/ux;
+   const width=u=>{const t=u-begin,span=end-begin;
+    const fade=T.MathUtils.smoothstep(Math.min(t,span-t),0,1.5);
+    return 2.49+(dir===1?.71+.075*Math.sin(t*.35):.755+.20*t/span)*fade;
+   };
+   const n=28,pts=[];
+   for(let j=0;j<=n;j++)pts.push(at(T.MathUtils.lerp(begin,end,j/n),dir*2.489));
+   for(let j=n;j>=0;j--){const u=T.MathUtils.lerp(begin,end,j/n);pts.push(at(u,dir*width(u)));}
+   // Rotate to keep nonzero area at tapered ends.
+   const g=terrainCover(pts,roadLift35+.0006,(x,z)=>[x/3.65,-z/3.65]);
+   const mesh=new T.Mesh(g,new T.MeshStandardMaterial({color:0x74746b,side:T.DoubleSide}));
+   mesh.name='Hintere Straße · Asphalt-Bankette';mesh.receiveShadow=true;scene.add(mesh);
+  }
+ }
+ northShoulders47();
+ houseFachwerk47({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
+ houseP9Facade47({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
+ houseOfFacade47({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
+ cobble47({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
+ northEastVerge47({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
+ northPlanting47({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
+ northRoadGrain47({T,scene,city,h,xy,roads,terrainCover,streetMaterial});
 function houseOf46({T,scene,city,h,streetMaterial}){
  const row=city.find(b=>b[0]==='DEBW_001000c21oF');if(!row)return;
  const group=new T.Group();group.name='Hintere Straße · langes Giebelhaus am Westufer';scene.add(group);
@@ -4167,9 +4523,9 @@ bachVerges45({T,scene,h,terrainCover});
  }
  $('eastHouses46View').onclick=()=>{
   stopFlight();$('detail').textContent='';
-  const x=165,z=-109.45;
+  const x=193.0,z=-108.65;
   camera.fov=innerWidth<innerHeight?83:57;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
-  camera.position.set(x,h(x,z)+1.85,z);controls.target.set(211,h(211,-110)+2,-109.6);camera.lookAt(controls.target);
+  camera.position.set(x,h(x,z)+1.85,z);controls.target.set(236,h(236,-105)+3,-103.7);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('terrainQAView').onclick=()=>{

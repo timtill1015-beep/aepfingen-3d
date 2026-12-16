@@ -1,6 +1,6 @@
 # Äpfingen 3D: Abdeckung und offene Stellen
 
-Stand 0.46. Das Ortsmodell ist flächendeckend grob aufgebaut, aber nicht überall detailliert nachmodelliert. Die folgenden Stände dürfen nicht verwechselt werden:
+Stand 0.47. Das Ortsmodell ist flächendeckend grob aufgebaut, aber nicht überall detailliert nachmodelliert. Die folgenden Stände dürfen nicht verwechselt werden:
 
 | Ebene | Geprüfter Stand |
 | --- | --- |
@@ -9,7 +9,7 @@ Stand 0.46. Das Ortsmodell ist flächendeckend grob aufgebaut, aber nicht übera
 | Kirchhof | 0,5-m-Prüfraster über den definierten Hof- und Nahbereich, Dachgrundrisse ausgenommen. Geprüft mit und ohne Luftbild. |
 | Handmodellierte Abschnitte | St. Blasius/Kirchhof, Schulstraße, Teile der Hauptstraße und Südhöfe, Einmündungen Bachstraße und Hintere Straße. Restliche Häuser sind überwiegend LoD2-Grundkörper; keine pauschale Aussage „fertig“. |
 | Zwei Saubach-Brücken | Bachstraße und Hintere Straße: durchgehende Fahrbahn an allen vier Enden, zwei überlagernde LoD2-Brückenblöcke entfernt; 76 Nahtproben und je Brücke 2.187 Fahrbahnproben je Bildmodus bis 25 m beidseitig. Geländer, einzelne Fassadenseiten und Straßenranddetails nach Straßenbildern, Maße angenähert. |
-| Hintere Straße, acht Gebäude | Acht einzelne Gebäude westlich und östlich der Saubachbrücke mit Dachdeckung, Entwässerung oder Fassadendetails überarbeitet. Nicht identifizierte Fenster bleiben offen. |
+| Hintere Straße, acht Gebäude | Acht einzelne Gebäude westlich und östlich der Saubachbrücke mit Dachdeckung, Entwässerung oder Fassadendetails überarbeitet. Nicht identifizierte Fenster bleiben offen. Östlich der Saubachbrücke sind Fachwerkgiebel, Vordach, Pflasterrinne und die anschließenden Gärten ergänzt. |
 
 ## Nächste Qualitätsprüfungen
 

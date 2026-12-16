@@ -224,3 +224,21 @@ LGL DOP20 und nDOM. Größen von Rinnen, Fassadendetails und Ziegeln sind Annäh
 
 Nicht eindeutig einem Gebäude zuzuordnende Fenster und Türen wurden nicht
 eingefügt. Kein Street-View-Bild ist als Textur im Modell enthalten.
+
+
+## 0.47: Straßenbild an der Hinteren Straße
+
+Neu sind der weiß-rote Fachwerkgiebel mit plastischen Holzstreben und Balkon,
+das weiße Haus am Saubach mit Fensterlaibungen und ziegelgedecktem Vordach
+sowie Kalkputz und Sockel am langen Westuferhaus. Der Fachwerkgiebel und
+die zugehörigen Fenster sind nach Straßenansichten rekonstruiert, nicht
+vermessen. Die unbestätigten Rückseiten bleiben unverändert.
+
+Östlich der Brücke verbinden schmale Asphaltbankette die rekonstruierte
+Straße mit Pflasterrinne und Graskeil. Die kurze Stützmauer, Vorgarten mit
+Säulenkonifere und blühende Sträucher stammen aus der visuellen Rekonstruktion;
+Einzelpositionen und Mauerhöhen sind angenähert. Das Asphaltmaterial setzt
+mit durchgehenden UVs über beide Zufahrten und das Deck fort.
+Das Programm verwendet gleiche diffuse und Normaltexturen gemeinsam statt
+sie pro Material neu anzulegen. UVs, Farbwerte und Reliefstärken bleiben
+pro Material beziehungsweise Fläche unabhängig. Keine Handymessung.

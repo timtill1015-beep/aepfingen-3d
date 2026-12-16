@@ -1161,6 +1161,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if((id==='DEBW_001000c21vk'&&parts.length===10)||(['DEBW_001000c21vl','DEBW_001000c21vt'].includes(id)&&parts.length===5)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21oB'&&parts.length===12)||(id==='DEBW_001000c21oD'&&parts.length===8)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21zN'&&parts.length===8)||(id==='DEBW_001000c21zM'&&parts.length===16&&[2,3,7,8,11,14].includes(face))){if(kind===2)roofFaces++;continue;}
+   if(kind===2&&((id==='DEBW_001000c21vK'&&parts.length===8)||(id==='DEBW_001000c21vP'&&parts.length===9))){roofFaces++;continue;}
    if((id==='DEBW_001000c21zP'&&parts.length===9)||(id==='DEBW_001000c21zR'&&parts.length===8)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oE'&&parts.length===29){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000rZDcO'&&parts.length===9)||(id==='DEBW_001000rZDdx'&&parts.length===5)){if(kind===2)roofFaces++;continue;}
@@ -3747,6 +3748,86 @@ function adlerBaeume102(T,scene,trees,h,xy,zone){
  mesh((isBrook?'Saubach':'Adler-Hof')+' · Blattgeometrie mit geknickten Mittelrippen',leafPos,leafColor,.93);
  root.userData.trees102=details;
  return replaced;
+}
+
+function suedlicheDachzeile109({T,scene,city,h,terrainCover,streetMaterial}){
+ const k=city.find(b=>b[0]==='DEBW_001000c21vK'),p=city.find(b=>b[0]==='DEBW_001000c21vP');
+ if(k?.[3]?.length!==8||p?.[3]?.length!==9)return;
+ const q=new T.Group();q.name='Hauptstraße · südliche Dachzeile';scene.add(q);
+ const V=(x,y,z)=>new T.Vector3(x,y,z),Q=(a,b,c,d)=>[a,b,c,a,c,d],S=(color,roughness=.83,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
+ const zinc=S(0x7d8480,.55,.47),inside=S(0x565e5b,.74,.3),end=S(0x695244),grass=streetMaterial('grass_path_2',1.72,.38,0x809253),drive=streetMaterial('gravel_58',1.5,.36,0xa99f8c);
+ const tileMat=S(0xffffff,.82);tileMat.vertexColors=true;
+ const pots=[],colors=[],roofInfo=[],gutterProbes=[],groundProbes=[];let seed=10947;
+ const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)|0)>>>0)/4294967296;
+ function mesh(name,M,pts,uv=pts.flatMap(v=>[v.x*.67+v.z*.21,v.z*.58+v.y*.49]),C=null){
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts.flatMap(v=>v.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  if(C)g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();
+  const o=new T.Mesh(g,M);o.name=name;o.receiveShadow=true;q.add(o);return o;
+ }
+ function pipe(label,mat,a,b,r=.037,n=8){
+  const v=b.clone().sub(a);if(v.length()<.015)return;
+  const o=new T.Mesh(new T.CylinderGeometry(r,r,v.length(),n),mat);o.name=label;o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());o.receiveShadow=true;q.add(o);
+ }
+ function clip(subject,poly){
+  const a2=poly.reduce((s,a,i)=>s+a.cross(poly[(i+1)%poly.length]),0);
+  let p=subject;
+  for(let i=0;i<poly.length&&p.length;i++){
+   const a=poly[i],b=poly[(i+1)%poly.length],e=b.clone().sub(a),d=x=>e.cross(x.clone().sub(a))*Math.sign(a2),r=[];
+   let last=p.at(-1),dl=d(last);
+   for(const at of p){const dt=d(at);if((dl>=-1e-8)!==(dt>=-1e-8))r.push(last.clone().lerp(at,dl/(dl-dt)));if(dt>=-1e-8)r.push(at);last=at;dl=dt;}
+   p=r;
+  }return p;
+ }
+ for(const [row,faces,tint] of [[k,[[6,0,1,2,3],[7,0,1,3,2]],0x895441],[p,[[7,3,4,2,1],[8,1,2,3,0]],0xa16a51]]){
+  const hue=new T.Color(tint);const ridge=[];
+  for(const [i,x,y,r,s] of faces){
+   const f=row[3][i][1][0],P=Array.from({length:f.length/3},(_,j)=>V(...f.slice(j*3,j*3+3))),A=P[x],B=P[y],R=P[r],S0=P[s];
+   const U=B.clone().sub(A).normalize(),side=R.clone().sub(A);side.addScaledVector(U,-side.dot(U));const W=side.normalize(),N=U.clone().cross(W);if(N.y<0)N.negate();
+   const proj=v=>new T.Vector2(v.clone().sub(A).dot(U),v.clone().sub(A).dot(W));
+   const polygon=P.map(proj),ids=T.ShapeUtils.triangulateShape(polygon,[]).flat(),at=(u,v,d=.018)=>A.clone().addScaledVector(U,u).addScaledVector(W,v).addScaledVector(N,d);
+   mesh('Dachzeile · LoD2-Dachfläche '+row[0].slice(-2)+':'+i,streetMaterial('roof_tiles_14',1.54,.60,tint),ids.map(j=>at(...polygon[j])),ids.flatMap(j=>[polygon[j].x*.66,polygon[j].y*.66]));
+   let tiles=0;const maxV=Math.max(...polygon.map(x=>x.y)),minV=Math.min(...polygon.map(x=>x.y)),minU=Math.min(...polygon.map(x=>x.x)),maxU=Math.max(...polygon.map(x=>x.x));
+   for(let j=0,v=minV+.024;v<maxV;v+=.346,j++)for(let u=minU-(j%2)*.13;u<maxU;u+=.26){
+    const fill=clip([[u,v],[u+.25,v],[u+.25,v+.337],[u,v+.337]].map(x=>new T.Vector2(...x)),polygon);if(fill.length<3)continue;
+    const c=fill.reduce((a,b)=>a.add(b),new T.Vector2()).multiplyScalar(1/fill.length);
+    const h0=hue.clone().multiplyScalar(.78+.36*rnd());const middle=at(...c,.046);
+    for(let i=0;i<fill.length;i++){pots.push(at(...fill[i],.023),at(...fill[(i+1)%fill.length],.023),middle);for(let n=0;n<3;n++)colors.push(h0.r,h0.g,h0.b);}
+    tiles++;
+   }
+   const e=(X,phi,rad)=>X.clone().addScaledVector(W,-.092+Math.cos(phi)*rad).addScaledVector(N,-.019+Math.sin(phi)*rad);
+   const v1=[],v2=[];
+   for(let n=0;n<12;n++){const a=Math.PI+n*Math.PI/12,b=a+Math.PI/12;v1.push(...Q(e(A,a,.074),e(A,b,.074),e(B,b,.074),e(B,a,.074)));v2.push(...Q(e(A,b,.065),e(A,a,.065),e(B,a,.065),e(B,b,.065)));}
+   mesh('Dachzeile · offene Zinkrinne außen',zinc,v1);mesh('Dachzeile · offene Zinkrinne innen',inside,v2);
+   for(const a of [0,Math.PI])pipe('Dachzeile · Rinnenwulst',zinc,e(A,a,.071),e(B,a,.071),.011);
+   const drain=A.clone().lerp(B,.052).addScaledVector(W,-.092),bend=drain.clone().add(V(0,-.21,0)),last=bend.clone().addScaledVector(W,.06).add(V(0,-.18,0));
+   pipe('Dachzeile · Rinnenablauf',zinc,drain,bend);pipe('Dachzeile · Fallrohrbogen',zinc,bend,last);pipe('Dachzeile · Fallrohr',zinc,last,V(last.x,h(last.x,last.z)+.11,last.z));
+   gutterProbes.push(e(A.clone().lerp(B,.5),1.5*Math.PI,.074).toArray());
+   roofInfo.push({id:row[0],face:i,tiles,probe:at(...proj(A.clone().lerp(B,.5).lerp(R.clone().lerp(S0,.5),.44))).toArray()});
+   if(!ridge.length)ridge.push(R,S0);
+   if(row===p&&i===7)pipe('Dachzeile · kurzer Ortgang am Versatz',end,P[0],P[1],.049);
+  }
+  const [a,b]=ridge,len=a.distanceTo(b),count=Math.ceil(len/.31),pts=[];
+  for(let i=0;i<count;i++){
+   const U=b.clone().sub(a).normalize(),W=V(-U.z,0,U.x).normalize(),v=a.clone().lerp(b,i/count),w=a.clone().lerp(b,Math.min(1,(i+.979)/count));
+   const at=(p,phi)=>p.clone().addScaledVector(W,Math.cos(phi)*.137).add(V(0,Math.sin(phi)*.095+.044,0));
+   for(let j=0;j<8;j++){const f=j*Math.PI/8,g=(j+1)*Math.PI/8;pts.push(...Q(at(v,f),at(w,f),at(w,g),at(v,g)));}
+  }
+  mesh('Dachzeile · gewölbte Firstkappen '+row[0].slice(-2),S(tint),pts);
+ }
+ mesh('Dachzeile · versetzte modellierte Dachziegel',tileMat,pots,undefined,colors);
+ const cover=(name,pts,m,y)=>{const a=new T.Mesh(terrainCover(pts,y,(x,z)=>[x*.67,z*.67]),m);a.name=name;a.receiveShadow=true;q.add(a);const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cz=pts.reduce((a,p)=>a+p[1],0)/pts.length;groundProbes.push({name,x:cx,z:cz,y:h(cx,cz)+y});};
+ cover('Dachzeile · durchgehende Gartenfläche hinter den Häusern',[[-23.05,-397.94],[-15.17,-395.20],[-4.83,-390.10],[-6.56,-387.04],[-11.15,-387.96],[-17.42,-390.41],[-24.22,-394.15]],grass,.028);
+ cover('Dachzeile · heller Hofstreifen westlich der Häuser',[[-20.22,-408.46],[-18.64,-407.46],[-23.02,-398.96],[-23.12,-396.98],[-25.29,-398.65],[-23.82,-403.54]],drive,.034);
+ const leaves=[],leafColors=[],leafM=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}),tints=[0x476233,0x597341,0x607b45,0x70834a].map(x=>new T.Color(x));
+ for(const [a,b,H,rad] of [[[-24,-394.8],[-18.1,-392.1],.82,.48],[[-13.28,-388.98],[-7.67,-386.68],.69,.55]]){
+  for(let i=0;i<1100;i++){
+   const t=rnd(),x=T.MathUtils.lerp(a[0],b[0],t)+(rnd()-.5)*rad*2,z=T.MathUtils.lerp(a[1],b[1],t)+(rnd()-.5)*rad*2,
+     y=h(x,z)+.09+Math.pow(rnd(),.64)*H*(.78+.22*Math.sin(t*Math.PI)),c=V(x,y,z),phi=rnd()*Math.PI*2,f=.03+rnd()*.055,U=V(Math.cos(phi)*f,(rnd()-.50)*.045,Math.sin(phi)*f),W=V(-Math.sin(phi)*f*.63,.014,Math.cos(phi)*f*.63);
+   leaves.push(...Q(c.clone().sub(U),c.clone().sub(W),c.clone().add(U),c.clone().add(W)));const k=tints[i%tints.length];for(let j=0;j<6;j++)leafColors.push(k.r,k.g,k.b);
+  }
+ }
+ mesh('Dachzeile · kleinteilige Gartenhecken',leafM,leaves,undefined,leafColors);
+ q.userData.h109={roofInfo,gutterProbes,groundProbes,leaves:leaves.length/6};
 }
 
 function balkonhaeuser108({T,scene,city,h,terrainCover,streetMaterial}){
@@ -12523,6 +12604,7 @@ function houseBatch60({T,scene,city,h,streetMaterial}){
  adlerHof101({T,scene,city,h,terrainCover,streetMaterial});
  haupt106({T,scene,city,h,terrainCover,streetMaterial});
  balkonhaeuser108({T,scene,city,h,terrainCover,streetMaterial});
+ suedlicheDachzeile109({T,scene,city,h,terrainCover,streetMaterial});
  ulmerRoterGasthof99({T,scene,city,roadEdge:ulmerRim99,h,terrainCover,streetMaterial});
  whiteBarn92({T,scene,footprint:buildings[1],xy,h,terrainCover,streetMaterial});
  // Register the exact rendered replacement roof in the existing house
@@ -16145,6 +16227,15 @@ bachVerges45({T,scene,h,terrainCover});
   camera.position.set(x,h(x,z)+(modern?3.12:2.86),z);controls.target.set(modern?-4.76:13.97,modern?13.01:12.06,modern?-420.84:-411.92);camera.lookAt(controls.target);controls.update();
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ const hauptDach109Camera=(above)=>{
+  stopFlight();$('detail').textContent='';
+  const narrow=innerWidth<innerHeight,x=above?-33:2,z=above?-374:-421;
+  camera.fov=narrow?84:57;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,h(x,z)+(above?23:19.1),z);controls.target.set(-12.15,above?14.0:16.5,above?-399.4:-399.1);camera.lookAt(controls.target);controls.update();
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('hauptDach109View').onclick=()=>hauptDach109Camera(false);
+ $('hauptGaerten109View').onclick=()=>hauptDach109Camera(true);
  $('hauptBalkon108View').onclick=()=>hauptHaus108Camera(false);
  $('hauptFensterband108View').onclick=()=>hauptHaus108Camera(true);
  $('hauptEinmuendung107View').onclick=()=>hauptStr107Camera(false);

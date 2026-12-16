@@ -294,3 +294,19 @@ Häuseransicht verfügbar. Alle 60 Einträge aus 0.49 bleiben auswählbar.
 Die Häuser entlang der Straße sind weiterhin unterschiedlich weit
 ausgearbeitet; insbesondere die Rückseiten sind nicht aus diesen
 Straßenbildern belegt.
+
+## 0.51: Westdach und Westfassade des weißen Hauses
+
+LGL-LoD2-Fläche 13 mit dem Luftbild überlagert und mit der
+[Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15561,9.85895&heading=122&pitch=13)
+abgeglichen. Die große und die kleineren Modulgruppen, der Kamin am First
+und die verglaste Giebelgaube liegen auf der westlichen Dachhälfte. Die
+Module sitzen auf der geneigten Dachfläche, mit eigenen Rahmen und
+Geometrie für die sichtbaren Zellfelder. Anzahl und Maße sind eine
+Rekonstruktion, keine Bestandsaufnahme.
+
+Eingang und die Fensterzone sitzen auf der Westfassade unterhalb der
+Gaube statt auf dem nördlichen Giebel. Der Zugang bindet ans Pflaster
+des Vorplatzes an. Der Menüpunkt „Hintere Straße · Dach und Gaube“ zeigt
+das Haus aus der Nähe. Die östliche Dachseite bleibt im amtlichen
+Grundmodell; nicht sichtbare Details wurden dort nicht ergänzt.

@@ -68,12 +68,12 @@ function seam(line,first,second,normal){
 seam(B.narrowDrive.slice(0,3),gN,north2,-1);
 seam(B.northMain.slice(0,3),gN,north1,-1);
 seam(B.southPave.slice(0,4),gS,south,1);
-seam([[54.93,-200.65],[55.49,-205.85]],north2,west,0);
+seam([[54.93,-200.65],[55.49,-205.85]],north2,scene.getObjectByName('Orange Garage · Pflaster vom Granitstreifen zur Torschwelle'),0);
 seam([[70.99,-204.42],[71.65,-209.6],[73.30,-212.38]],north1,green,0);
 assert.ok(max<.035,'unacceptable height mismatch '+max);
 for(const [x,z] of [[74,-204],[58,-201],[72.8,-194.5]])assert.ok(
  [north1,north2,south].some(m=>Number.isFinite(trace(m,x,z))), 'empty paving '+[x,z]);
-for(const [x,z] of [[53.38,-198.78],[54.51,-199.42],[41.80,-194.18]]){
+for(const [x,z] of [[50.03,-198.96],[50.17,-197.55],[41.80,-194.18]]){
  assert.ok(Number.isFinite(trace(west,x,z)),'floating plant '+[x,z]);
  assert.ok(!Number.isFinite(trace(north2,x,z)),'tree in the driveway '+[x,z]);
 }

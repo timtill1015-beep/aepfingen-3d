@@ -268,3 +268,39 @@ assert(dorm39&&dorm39.children.filter(o=>o.geometry?.type==='ExtrudeGeometry').l
 const gaubeStart=new lib.Vector3(0,.18,.09);dorm39.localToWorld(gaubeStart);
 const surroundingRoof=trace34(gaubeStart.x,gaubeStart.z,lastRender.scene.children.filter(m=>m.isMesh&&m.userData.owners));
 assert(Number.isFinite(surroundingRoof)&&gaubeStart.y>surroundingRoof+.07,'Dachgaubenfenster steckt in der LoD2-Dachfläche');
+const tower40=lastRender.scene.getObjectByName('St. Blasius · eindeutiger Turmkörper');
+assert(tower40);
+const box40=new lib.Box3().setFromObject(tower40);
+assert(Math.abs(box40.max.y-36.35)<.00001);
+let duplicate40=0;
+for(const mesh of lastRender.scene.children.filter(m=>m.isMesh&&m.userData.owners)){
+ const p=mesh.geometry.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),z=p.getZ(i),y=p.getY(i);
+  if(x>=49.6&&x<=54.8&&z>=-75.5&&z<=-67.45&&y>31)duplicate40++;
+ }
+}
+assert.equal(duplicate40,0,'old LoD2 tower triangles still present');
+const porch40=lastRender.scene.getObjectByName('St. Blasius · Eingangs-Vorbau');
+assert(porch40?.getObjectByName('Vorbau · Schwelle am Doppeltor'));
+const front40=porch40.getObjectByName('Vorbau · Wand 3');
+const wall40=front40.getObjectByName('Vorbau · Putz mit echten Öffnungen');
+porch40.updateWorldMatrix(true,true);
+const pr40=new lib.Raycaster();
+const from40=(x,y,target)=>{
+ const p=front40.localToWorld(new lib.Vector3(x,y,1)),
+  d=front40.localToWorld(new lib.Vector3(x,y,0)).sub(p).normalize();
+ pr40.set(p,d);return pr40.intersectObjects(target,false);
+};
+assert.equal(from40(1.05,1,[wall40]).length,0,'door is a true opening');
+assert.equal(from40(2.70,1.35,[wall40]).length,0,'windows are true openings');
+assert(from40(2.3,1,[wall40])[0]?.distance<1.01,'adjacent plaster remains');
+const fill40=from40(.72,1.3,front40.children)[0];
+assert(fill40?.distance>1.10&&fill40?.distance<1.25,'door must be visibly recessed');
+console.log('PASS: porch slots and doorway are cut through plaster, door inset is 14–19 cm.');
+const nave40=new lib.Raycaster(new lib.Vector3(53,19.3,-61),new lib.Vector3(0,0,-1));
+const infill40=nave40.intersectObjects(lastRender.scene.children.filter(m=>m.isMesh&&m.userData.owners),false)[0];
+assert(infill40&&infill40.point.z>=-68&&infill40.point.z<=-67.45,'no gap between nave wall and porch');
+els.get('churchPortalView').onclick();
+frame(performance.now());
+assert(Math.abs(lastRender.camera.position.x-45.4)<.01&&els.get('flight').hidden===false);

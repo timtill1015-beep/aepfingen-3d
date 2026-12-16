@@ -141,3 +141,9 @@ Die Karte und das Straßenmodell sind zwei Genauigkeitsstufen. LoD2 und DGM besc
 - Das Modell des Balkons hat offene seitliche Geländer und Stützen bis ins Gelände. Lage und Dachkörper bleiben unverändert; die feinen Profile sind Annäherungen.
 - Ergänzt: 87 Prüfpunkte in der Einmündung und 50 Lattenanschlüsse.
 - Dieselbe Aufnahme zeigt die dreiteilige Gaube. Sie sitzt jetzt über der gemessenen LoD2-Dachfläche statt darin. Die amtliche Dachform bleibt erhalten.
+
+### 0.40 · St. Blasius
+
+- Entfernt die überlappende LoD2-Turmhülle im Bereich mit eigenem Turm. Die sichtbare Form des Stufengiebels bleibt; die Öffnungen/Uhren sitzen an der eigentlichen Turmwand. Der Anschluss des Kirchenschiffs bleibt geschlossen.
+- Rekonstruiert den kleinen Eingangs-Vorbau anhand der Südansicht von Kauk0r (2008): abgewalmtes Dach und Rinne, zurückgesetztes Doppeltor mit Oberlicht, beidseitige schmale Fenster mit Laibung. Der fehlende Wandstreifen hinter dem neuen Dach ist geschlossen. Feinmaße sind Annäherungen.
+- Neuer Sprungpunkt **Kircheneingang**. Geometrieprüfungen prüfen Turmdoppelung, Öffnungen und den Anschluss des Vorbaus.

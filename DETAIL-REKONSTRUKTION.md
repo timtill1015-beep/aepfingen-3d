@@ -730,3 +730,15 @@ und Vorplatz. Öffnungen, Laibungen, Stäbe, Pflanzen, Tonziegel und einzelne Pf
 sind Geometrie, keine aufgeklebten Fotos. Die Hofkante trifft die aus 1.14
 weiterverwendete reale Modellkante. Detailmaße und Pflanzenpositionen sind
 aus der Straßenansicht geschätzt; sie sind keine Vor-Ort-Vermessung.
+
+### 1.16 · Weißer Eckflügel beim Balkonhof
+
+Erneuert wurden LoD2-Teil c21zU sowie der kleine rote Ziergiebel am Übergang
+zum Balkonhof c21zV. Die zwei Fensterbänder des weißen Flügels reichen über
+die Hausecke; die unteren Raffstores haben einzelne Lamellen. Modelliert
+sind außerdem fünf Dachkollektoren entlang der Dachneigung, anthrazitfarbene
+Dachpfannen, Kamin, Fallrohr, gepflasterter Vorplatz und eingefasstes Kiesbeet.
+Das rote Hauptdach erhielt seine Ziegeltextur auch jenseits der einzeln
+geformten Ziegel. Vorlage:
+[Street View Hauptstraße 12, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15845%2C9.85521&heading=352&pitch=7).
+Detailmaße sind Rekonstruktionen, keine Vor-Ort-Messungen.

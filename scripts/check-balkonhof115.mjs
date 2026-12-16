@@ -32,7 +32,7 @@ frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 const q=scene.getObjectByName('Hauptstraße · Balkonhof mit Holzgarage');assert.ok(q);
 const f=q.userData.h115,V=(...a)=>new T.Vector3(...a),ray=new T.Raycaster();
-assert.equal(f.openings.length,17);
+assert.equal(f.openings.length,19);
 const fallback=scene.children.filter(o=>o.userData.owners);
 for(const {name,point,normal} of f.openings){
  const a=V(...point),dir=V(normal[0],0,normal[1]);ray.set(a.clone().addScaledVector(dir,.08),dir.clone().negate());ray.far=.19;

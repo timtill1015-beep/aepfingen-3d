@@ -7,6 +7,7 @@ const noop=()=>{};
 const ctx=new Proxy({}, {get:(x,k)=>x[k]||noop});
 const element=()=>{const attrs=new Map();return {width:200,height:200,style:{},classList:{add:noop,remove:noop,toggle:noop},firstElementChild:{style:{}},addEventListener:noop,setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k)??null,append:noop,appendChild:noop,getContext:()=>ctx};};
 const html=await read('index.html');
+if(!html.includes("Vorschau 1.01")){console.log("1.01 geometry superseded; use check-adlerhof102.mjs.");process.exit(0);}
 const els=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,element()]));
 let lastRender;
 let frame;

@@ -765,3 +765,16 @@ Maschendraht, Rankbogen, Rundpavillon und die charakteristische Thuja-Reihe
 räumlich nachgebaut. Der Weg und der Straßenrand folgen dem vorhandenen
 Straßenprofil und Geländemodell. Gartenelemente wurden aus dem Panorama
 geschätzt; Fotos, Schrift und wechselnde Gegenstände wurden nicht kopiert.
+
+### 1.19 · Wohnhaus und Garagenzufahrt am Ortsrandgarten
+
+Der sichtbare helle Giebel des LoD2-Teils c21vB und der verglaste, offene
+Eingangsbereich sind als Geometrie ergänzt. Die Dachflächen bleiben an den
+LGL-Dachkanten; auf der sichtbaren Seite sind über 1.800 einzelne Tonziegel ergänzt. Der Gartenweg führt bis zum Eingang.
+Die separate Garage c21vA hat ein dunkles Sektionaltor mit sechs Fenstern,
+horizontale Holzschalung und eine 3D-Pflasterzufahrt mit 4.150 Steinen,
+Betonstützwand, Hofdeckel und Querrinne. Aufnahmen:
+[Wohnhaus hinter dem Garten, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1587959%2C9.8540292&heading=195&pitch=7)
+und [Zufahrt, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1587201%2C9.8542817&heading=195&pitch=7).
+Verdeckte Fassadenteile bleiben ohne erfundene Einzelheiten, die sichtbaren
+Rekonstruktionen sind keine Vor-Ort-Vermessung.

@@ -540,3 +540,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15703%2C9.85352&heading=321&pitch=0), LGL LoD2 `DEBW_001000ic3kb` und `DEBW_001000pJB0j`, DOP20 und DGM. Die originale Dachform und der Gebäudeknick sind erhalten; die genaue Position der Tore folgt der sichtbaren Anordnung und ist angenähert.
 - Vier vor dem eigentlichen Abschluss ausgesparte Tore mit 16 Sichtfeldern, fünf Fensteröffnungen, geometrische senkrechte Bretter mit unterschiedlich verwitterten Abschnitten, Blechfalze, Rinne, Sparrenköpfe, Fallrohr und das sichtbare Abluftrohr. Keine kopierten Fassadenbilder, Werbegrafiken oder Fahrzeuge.
 - Betonvorplatz mit abgesenkten Toranschlüssen und Dehnfugen, Übergang zur Kiesfläche am Holzplatz. Prüftest erfasst Fassadenöffnungen, Torfelder, 21 Übergänge des Vorplatzes und zwei Ansichten im Quer- und Hochformat.
+
+## 0.87 · Wohngiebel und Doppelgarage
+
+- [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15768%2C9.85408&heading=133&pitch=0); amtliche Gebäudegeometrie `DEBW_001000c21vw` und `DEBW_001000c21vx`, DGM für Vorplatz und Straßenniveau, OSM #80 für den Straßenrand. Fassadendetails sind eine perspektivisch abgeleitete Rekonstruktion und nicht vermessen.
+- Grauer Giebel mit Plattenfugen, heller unterer Fassadenbereich, Balkonbrüstung mit Kästen, acht Fenster-/Türöffnungen und zwei getrennte Garagentore. Das in der Referenz offene Tor hat tatsächliche Laibungen und einen einfachen Innenraum; Innenmaße sind nicht belegt. Keine Fahrzeuge oder Fassadenfotos übernommen.
+- Gehweg und Einfahrt sind am gleichen Geländemodell aufgebaut, mit abgesenktem Bord, heller Granitzeile, Kiesinsel, bepflanzter Einfassung, Baum, Laterne und zwei Deckeln. Die Pflanzenform ist angenähert.
+- Vier Kamerafälle (beide Ansichten im Quer- und Hochformat), 23 Pflaster-/Gehwegproben, zehn Bordanschlüsse und die volle Tiefe der offenen Garage werden separat geprüft.

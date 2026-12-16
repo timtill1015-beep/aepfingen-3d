@@ -659,3 +659,9 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Grundlage: [Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15774%2C9.85583&heading=140&pitch=7), LGL DOP20 und DGM. Modelliert sind der dichte Bewuchs am Erker, der niedrige Bewuchs am Fuß und die unterschiedlich belegten Flächen am Hof. Die genaue Wuchsform, Steinmaße und Einfassung sind angenähert.
 - Anstelle kugeliger Platzhalter sind Ranken, Zweige, aus mehreren Flächen geformte Blattumrisse, drei unterschiedlich hohe Sträucher und Bodendecker als Geometrie modelliert. Das Beet hat einen eigenen Boden und einzeln ausgeformte Kantensteine.
 - Das großflächige Hofpflaster liegt in versetzten Reihen. Die Steine folgen dem Gelände, enden an der Beeteinfassung und liegen über dem bisherigen flächigen Pflastermaterial. Geprüft sind Geometrie, freie Beetfläche und der neue Blickpunkt auf Desktop und Handy.
+
+## 1.04 · Saubachbrücke der Ulmer Straße und blauer Fußgängersteg
+
+- Quelle: [Street View am nördlichen Brückenkopf, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15843%2C9.85659&heading=248&pitch=2), LGL DOP20, DGM, LoD2-Brückenobjekt `DEBW_B010000BQzu` und der OSM-Fahrbahnverlauf. Die Straßenbreite und Höhenanschlüsse folgen den Geodaten; Steg, Geländer, Stützen und Leuchte sind visuell angenähert.
+- Neu sind ein eigenes Straßendeck mit Betonunterseite und Widerlagern, zwei Gehwege mit grauen Geländern und segmentierten Bordsteinen, Gullys und eine schmale Asphaltfuge. Der separate Fußgängersteg hat zwei blaue Geländer und eigene stufenlose Gehweganschlüsse. Die Leuchte am nördlichen Brückenkopf ist räumlich nachgebaut.
+- Die Straßenzufahrten treffen an identischen Querprofilen zusammen; Fahrbahn und Steg bleiben getrennt. Geprüft: zwölf Punkte an den beiden Asphaltübergängen, 36 Geländerpfosten auf tragenden Flächen, separate Decks und zwei Ansichten im Hoch- und Querformat.

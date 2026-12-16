@@ -159,3 +159,16 @@ Die Karte und das Straßenmodell sind zwei Genauigkeitsstufen. LoD2 und DGM besc
 - Die graue Südfläche war generischer Geländeuntergrund, kein fehlendes Geländedreieck. Laut DOP20 ist dort Wiese. Rasenkante dem Luftbild angeglichen und den untersuchten Hofbereich in fünf separate Modelloberflächen auf denselben Dreiecken aufgeteilt. Die alten vermessungsnahen Stufen, Bordprofile und Wege darüber bleiben erhalten.
 - Die blasse Dreiecksfläche am Lampenweg stammte von einer sich kreuzenden Beeteinfassung. Ersetzt durch einen schmalen geschlossenen Modellstreifen.
 - 0,5-m-Raster: 8.864 Außenpunkte im abgegrenzten Hof- und Nahbereich, 1.464 Punkte unter amtlichen Dächern ausgenommen; kein fehlender Grund und kein nur generischer Untergrund, auch ohne Luftbild. Das gezielte Ausschalten der Modellflächen lässt den Test fehlschlagen. Grenzen und Materialwechsel aus Luftbild erschlossen, keine Zentimetervermessung.
+
+
+## 0.43: Anschlüsse über den Saubach
+
+Bachstraße und Hintere Straße: getrennte Brückendecks erhalten die tatsächlichen
+Endquerschnitte der angrenzenden Modellstraßen, samt allen Geländekanten. Kurze
+Übergänge heben erst abseits der Naht auf das Deckniveau an. Geprüft sind 76
+Querproben an vier Anschlüssen und die Decklage über modelliertem Wasser.
+Die zwei LoD2-Brückenkörper werden nicht doppelt dargestellt; am Saubach
+teilen benachbarte Wassersegmente ihre Kanten.
+Das LGL-Luftbild (August 2025) belegt Lage und sichtbare Randstrukturen, ist
+aber keine Vermessung von Deckhöhe oder Geländer. Die zwei neuen Sprungpunkte
+zeigen die Anschlüsse aus Straßenhöhe.

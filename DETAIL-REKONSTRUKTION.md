@@ -641,3 +641,9 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Auf der Hofseite liegt ein durchgehendes PV-Feld mit modellierten Profilen, Glasflächen und Unterkonstruktion. Das simulierte Raster umfasst 179 Elemente; die Aufnahme liefert kein verlässliches Aufmaß der tatsächlichen Modulzahl. Das vorherige Solarfeld der gegenüberliegenden Dachseite bleibt erhalten.
 - Geprüft: Tiefe aller 20 Wandöffnungen, Auflage und Freiraum aller Hof-PV-Module auf der Dachfläche, vier Punkte im Pflasteranschluss und beide Blickpunkte im Quer- und Hochformat.
 - Die alte untere Außenwand wurde entfernt, damit keine zweite Fläche die neuen Tore verdeckt. Das Hofpflaster verbindet die bisherige Einfahrt mit der hinteren Scheunenecke.
+
+## 1.01 · Hinterer Adler-Hof: Wirtschaftsgiebel und Garagenzufahrt
+
+- Grundlage: [offizielle LGL-Geodaten](https://geodatendienste.lgl-bw.de/Produkte/Open-Data/) (DOP20, DGM, LoD2 `DEBW_001000c21oD`) und die bereits gesichtete [Hofaufnahme von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15774%2C9.85583&heading=154&pitch=7). Der weiße Giebel schließt den Hof hinter Scheune und Gasthaus ab. Die Dachkontur und der Grundriss folgen den amtlichen Messflächen; Anschlüsse, Tor, Lüftung und das Raster des im Luftbild dunkleren Dachbereichs sind angenähert.
+- Garagentor mit zwölf separaten Lamellen und Griff, zwei tiefe Giebellüftungen mit je sieben schrägen Holzlamellen, Firstziegel, Ortgang, Rinnen, Regenrohre und 48 einzeln gerahmte PV-Module auf der Ostseite. Alle Fassadendetails sind Geometrie, keine Fototapeten.
+- Vor dem Tor liegt ein versetzt verlegtes Feld aus abgefasten, einzeln modellierten Pflastersteinen. Der Pflasteranschluss führt von der Scheune an die Garagenschwelle; der schmale Weg setzt sich entlang der westlichen Wand fort. Aussparungen, Höhenanschlüsse und beide Blickpunkte sind per Sichtstrahl bzw. Projektionsprüfung abgesichert.

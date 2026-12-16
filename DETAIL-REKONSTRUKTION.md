@@ -450,3 +450,8 @@ Podesten, 16 an der gemeinsamen Kies-Pflaster-Kante. Aufnahme über
 - [Street View an der Einmündung, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15647,9.85734&heading=250&pitch=-4), dazu amtliches DGM und Orthofoto. Die Aufnahme ist Referenz, kein Fassadenbelag.
 - Sechzehn modellierte Öffnungen; Glas, Laibungen, Sohlbänke, Lamellen und französischer Balkon als getrennte Geometrie, Ostgiebel weiß und Straßenseite wärmer. Zwei Sichtfenster im Flügeltor, Ziegelsockel nur in beobachteten Bereichen, Regenrinne und zum Straßenniveau modellierter Pflastervorplatz.
 - Fenster- und Detailmaße sind aus der Ansicht geschätzt und nicht vor Ort vermessen; nicht sichtbare Hausseiten wurden nicht rekonstruiert.
+
+### 0.67 · Breite Straße, durchgehender Asphalt
+- Rund 255 m Fahrbahn von der Hauptstraße bis zur Ulmer Straße bleiben auch beim Umschalten des Orthofotos als Geländemesh sichtbar. Die beiden OSM-Teilstücke teilen einen einzigen Querschnitt am Knick; die anschließenden Straßenzüge werden vor dem Drapieren an der Hauptfläche abgeschnitten.
+- Pflasteranschluss am weißen Eckhaus, schmale Rinnen und Grasstreifen; keine durchgehenden hochgesetzten Gehwege ergänzt. Einzelner Mast und Gusseisendeckel nach [Straßenreferenz August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15639,9.85646&heading=248&pitch=-6), Positionen der Ausstattung und Bordbreiten sind geschätzt.
+- Das Modell prüft 960 Punkte auf der Fahrbahn, 224 am früheren Texturende und am westlichen Knick sowie 18 an den Anschlüssen von Schulstraße und Ulmer Straße. Straße und Einmündung wurden nicht vor Ort vermessen.

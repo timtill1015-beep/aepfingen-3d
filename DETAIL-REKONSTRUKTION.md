@@ -792,3 +792,16 @@ vier Rampen an die Deckkanten angepasst. Ansichten als Bauvorlage:
 und [oben auf der B30, September 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1590961%2C9.8529483&heading=285&pitch=7).
 Breiten, Pfeilerlage und Deckhöhe sind eine visuelle Rekonstruktion; aus dem
 Modell lässt sich keine reale Durchfahrtshöhe ableiten.
+
+### 1.21 · Weißes Gebäude vor der B30-Brücke
+
+Am LoD2-Gebäude c21ve wurden die sichtbare Straßenfront, sechs tiefe Wandöffnungen
+mit einer verglasten Doppeltür, der farbige Fassadenstreifen, Fensterprofile und
+Rollladen neu aufgebaut. Der Walm zur Straße folgt der beobachteten Silhouette;
+der Einschnitt in die übrigen Dachflächen ist eine angenäherte Rekonstruktion.
+Drei Dachfenster sind tatsächlich aus dem Dach geschnitten. 483 Reliefziegel
+belegen die Straßenfläche des Dachs, über 1.400 einzelne Pflastersteine die Einfahrt.
+Die beiden Laubbäume und die unterbrochene Hecke sind räumliche Geometrie;
+die Türzufahrt reicht bis an die rekonstruierte K7504-Kante. Vorlage:
+[Street View K7504, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1589941%2C9.8534052&heading=220&pitch=4).
+Zwei rückwärtige Modulfelder sind nach dem DOP20 angenähert. Oberflächen wurden nachgebaut, nicht als Straßenfoto aufgebracht.

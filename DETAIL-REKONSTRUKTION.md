@@ -805,3 +805,16 @@ Die beiden Laubbäume und die unterbrochene Hecke sind räumliche Geometrie;
 die Türzufahrt reicht bis an die rekonstruierte K7504-Kante. Vorlage:
 [Street View K7504, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1589941%2C9.8534052&heading=220&pitch=4).
 Zwei rückwärtige Modulfelder sind nach dem DOP20 angenähert. Oberflächen wurden nachgebaut, nicht als Straßenfoto aufgebracht.
+
+### 1.22 · Holzscheune und T-Einmündung An der Schnellstraße
+
+Die Straßenfront und der Westgiebel der Holzscheune c21vC wurden nach der
+[Straßenansicht am Ortsrand, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1589135%2C9.8536543&heading=192&pitch=7)
+nachgebaut: 298 einzeln geformte verwitterte Bretter, Traufrohr, zwei
+Wagenräder und Nadelbäume. Die beiden LGL-Dachflächen blieben georeferenziert;
+ergänzt sind 1.484 modellierte Tonziegel und die
+[rückseitig beobachtete Solaranlage](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1586543%2C9.8534758&heading=113&pitch=7)
+auf einem geformten Wellblechstreifen; die Modulzahl ist angenähert.
+Hauptstraße und An der Schnellstraße treffen in einer zusammenhängenden
+Asphaltfläche zusammen. Der Gehweg folgt dem gerundeten Bord; zwei
+Kanaldeckel und der Leuchtenmast setzen sichtbare Orientierungspunkte.

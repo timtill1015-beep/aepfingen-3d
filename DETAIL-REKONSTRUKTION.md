@@ -310,3 +310,20 @@ Gaube statt auf dem nördlichen Giebel. Der Zugang bindet ans Pflaster
 des Vorplatzes an. Der Menüpunkt „Hintere Straße · Dach und Gaube“ zeigt
 das Haus aus der Nähe. Die östliche Dachseite bleibt im amtlichen
 Grundmodell; nicht sichtbare Details wurden dort nicht ergänzt.
+
+## 0.52: Freistehende Doppelgarage und durchgehende Einfahrt
+
+Die flache Garage südwestlich des weißen Hauses wurde mit dem
+amtlichen LoD2-Grundriss rZDcX, dem DOP20 und der
+[Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15561,9.85895&heading=122&pitch=13)
+abgeglichen. Zwei zurückgesetzte dunkle Tore mit eigenen Zargen und
+Schwellen, das seitliche Fenster, Dachblende und Fallrohr sind als
+Geometrie ausgeführt. Die beiden Drainpflasterstreifen liegen in einer
+zusammenhängenden Pflasterfläche. Die Hecke steht neben, nicht in der
+Zufahrt. Maße der Tore und Ausführung der kleinen Details sind geschätzt.
+
+Der Vorplatz nutzt vier lokal unterteilte Geländezellen. Deren Rand
+schließt an das unmodifizierte Modell an; die Steigung unmittelbar an der
+Garage wurde für die rekonstruierten Schwellen angepasst. Der Test
+misst die Modellhöhe, keine Vermessung vor Ort: 28 Proben an der
+Fahrbahnkante und 14 Torschwellenproben.

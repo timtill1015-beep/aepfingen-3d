@@ -554,3 +554,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Weißer Giebel, grauer Vorbau mit Blechabschluss und Fallrohr, teilweise geschlossene Rollläden, Terrasse mit einzelnen Geländerstäben sowie breites anthrazitfarbenes Tor links. Keine Logos, Bewohner, Fahrzeuge oder Fassadenbilder übernommen.
 - 3.392 einzeln modellierte Pflastersteine im Halbverband, Entwässerung und Pflanzstreifen. Knapp 31 Meter Gehweg schließen direkt an Version 0.87 an. Die im selben Panorama sichtbare PV-Fläche auf dem grauen Nachbarhaus ist in grober 32er-Teilung nachgebildet; dies ist keine Inventarangabe.
 - Prüftest: acht Ausschnitte, 23 Pflaster-/Gehwegproben, neun gemeinsame Nahtproben zum Nachbarabschnitt und zwei Ansichten im Quer- und Hochformat.
+
+## 0.89 · Gehweg und Werkstattgiebel
+
+- [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15712%2C9.85363&heading=59&pitch=-6), LGL DOP20, DGM, LoD2 `DEBW_001000ic3lg` und OSM #80. Sichtbare Einfahrt, Gehweg und Gartensaum wurden separat nachgebaut. Breiten und Einbaudetails sind abgeleitet, nicht vermessen.
+- Rund 48 m eigenständiger Gehweg verbinden die Einmündung und den Wohnabschnitt. Die zwei Stirnseiten teilen sich die identischen Lagekanten ihrer Nachbarstücke, die Höhen passen sich innerhalb der ersten zwei Meter an. 79 Bordsegmente, abgesenkter Bord an der Zufahrt, Granitzeile, Gartensaum, Gabione und Leuchte. Gegenüber bleibt die Wiese ohne erfundenen zweiten Gehweg.
+- Werkstattgiebel als Blechfassade mit zwei getrennten Fenstern, Nebentür, breitem Sektionaltor mit sechs Sichtfeldern, profiliertem Überstand und sichtbaren Sparren. Werbung, Fahrzeuge und Personen wurden nicht übernommen.
+- Test: 22 Gehweg-Nahtproben, 17 Einfahrtproben, vier Öffnungen und zwei Ansichten im Quer- und Hochformat.

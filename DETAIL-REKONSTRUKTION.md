@@ -444,3 +444,9 @@ Podesten, 16 an der gemeinsamen Kies-Pflaster-Kante. Aufnahme über
 
 - [Street View, August 2023, Garagenfront](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.156495,9.85720&heading=321&pitch=0); die östliche Seite mit den Glasbausteinen ist im [Panorama nahe der Einmündung](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15647,9.85734&heading=277&pitch=-5) sichtbar. LoD2 c21pj: Giebelflächen 1 und 4, östliche Traufwand 0. Beide Tore und die zwei Glasbausteinfelder sind tatsächliche Öffnungen mit nach innen versetzten Flächen. Größen und Rasterteilung sind nicht vermessen.
 - Holzbretter, Beschläge, rote Sockelziegel, Glasbausteine, Zinkrinne und Fallrohr sind einzeln geometrisch ausgeführt. Die Dachform bleibt, die Oberfläche hat modellbezogene Ziegeltextur. Die vom Luftbild abgeleitete Pflasterfläche schließt an beide Torschwellen und bündig an den vorhandenen Straßenrand an. Temporär abgestellte Gegenstände aus dem Panorama wurden nicht übernommen.
+
+### 0.66 · Weißes Eckhaus an der Breiten Straße
+- LoD2 `DEBW_001000c21pO`, Straßenwand #1 und Ostgiebel #2/#3. Die Form des sichtbaren Norddachs ist amtlich; es erhält eine Tonziegeloberfläche und einen First. Die übrigen Außenwände bleiben erhalten.
+- [Street View an der Einmündung, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15647,9.85734&heading=250&pitch=-4), dazu amtliches DGM und Orthofoto. Die Aufnahme ist Referenz, kein Fassadenbelag.
+- Sechzehn modellierte Öffnungen; Glas, Laibungen, Sohlbänke, Lamellen und französischer Balkon als getrennte Geometrie, Ostgiebel weiß und Straßenseite wärmer. Zwei Sichtfenster im Flügeltor, Ziegelsockel nur in beobachteten Bereichen, Regenrinne und zum Straßenniveau modellierter Pflastervorplatz.
+- Fenster- und Detailmaße sind aus der Ansicht geschätzt und nicht vor Ort vermessen; nicht sichtbare Hausseiten wurden nicht rekonstruiert.

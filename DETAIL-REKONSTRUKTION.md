@@ -633,3 +633,11 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Der Hof ist als höhenfolgende, durchgehende Pflasterfläche modelliert. Efeu, Sträucher und Sockel bleiben eigene räumliche Elemente. Keine Fotos auf die Fassaden projiziert.
 - Geprüft: alle 44 Laibungen per Sichtstrahl, drei Punkte auf dem Hofbelag und die drei Kamerastandorte in Hoch- und Querformat.
 - Der Straßenbelag und der Gehweg treffen an der bestehenden Fahrbahnkante zusammen; die neue Gehwegfläche reicht bis zum Haussockel.
+
+## 1.00 · Weiße Hofscheune mit hohen Holztoren und großem Solardach
+
+- [Hofseite im August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15774%2C9.85583&heading=154&pitch=7), DOP20, DGM sowie LGL LoD2 `DEBW_001000c21oE`. Die neue Detailfront liegt hofseitig am 0.98-Fachwerkgiebel und gegenüber dem roten Gasthof aus 0.99. Aus amtlicher Traufkante und Dachenden wird die in der Straßenaufnahme als zusammenhängend sichtbare Dachseite rekonstruiert.
+- In der verputzten Front liegen zwei unterschiedliche Holztore, zehn schmale Lüftungsöffnungen und acht Stallfenster als echte Aussparungen. Die Tore bestehen aus 44 gegliederten Bohlen, separaten Scharnierbändern, Griffen und einem gedrechselten Zierband. Die Lüftungen haben einzelne geneigte Lamellen statt dunkler aufgemalter Flächen.
+- Auf der Hofseite liegt ein durchgehendes PV-Feld mit modellierten Profilen, Glasflächen und Unterkonstruktion. Das simulierte Raster umfasst 179 Elemente; die Aufnahme liefert kein verlässliches Aufmaß der tatsächlichen Modulzahl. Das vorherige Solarfeld der gegenüberliegenden Dachseite bleibt erhalten.
+- Geprüft: Tiefe aller 20 Wandöffnungen, Auflage und Freiraum aller Hof-PV-Module auf der Dachfläche, vier Punkte im Pflasteranschluss und beide Blickpunkte im Quer- und Hochformat.
+- Die alte untere Außenwand wurde entfernt, damit keine zweite Fläche die neuen Tore verdeckt. Das Hofpflaster verbindet die bisherige Einfahrt mit der hinteren Scheunenecke.

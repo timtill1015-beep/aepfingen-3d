@@ -616,3 +616,12 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Neu: dunkles Walmdach mit 1.155 geformten Ziegeln auf der sichtbaren Front, zurückgesetzte Terrasse mit zwei Pfosten, dreiteilige Gartenschiebetür und weißes Sektionaltor. Staketenzaun mit 258 einzeln geformten Hölzern, sichtbarem Draht und zwei rostfarbenen Sichtschutztafeln. Spielturm und Rutsche geben den groben Stand des Panoramas wieder.
 - Der südliche Gehweg setzt höhengleich am Straßenmodell an. Die Fahrbahn hat eine echte Öffnung für den Einlauf mit acht einzeln modellierten Roststäben und tieferliegendem Boden; der runde Schachtdeckel hat einen separaten Gussrand. Positionen von Einlauf und Schachtdeckel wurden visuell angenähert.
 - Geprüft: drei Öffnungen, fehlender Asphalt über dem Einlauf, Lage des Schachtdeckels auf der Fahrbahn, sechs Übergangsproben und die zwei Blickpunkte in beiden Bildschirmformaten.
+
+## 0.98 · Fachwerkgiebel mit Gasthofschrift an der Ulmer Straße
+
+- [Giebel aus der Berblingerstraße, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15760%2C9.85548&heading=116&pitch=7), [Südseite und Nebentor, Mai 2022](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15748%2C9.85559&heading=70&pitch=6), LGL DOP20 und LoD2 `DEBW_001000c21oE`. Erhalten ist die amtliche Dachform; das sichtbare Holzraster, der übergrünte Bereich und der Sockel sind anhand der Aufnahmen angenähert. Der historische Schriftzug ist kein Hinweis auf einen aktuellen Betrieb.
+- Am Giebel sitzen 43 ausmodellierte Hölzer vor den hellen Gefachen. Die sieben Metallbuchstaben von GASTHOF sind extrudierte 3D-Umrisse, keine Bildtafel. Das Nebentor besteht aus 17 vergrauten Bohlen mit geschmiedeten Bändern; der tiefe Anschlag wurde per Sichtstrahl geprüft.
+- Neu sind modellierter Efeu, Ranktriebe, gealterter Sockelputz und die räumlich nachgebildeten Schildhalter. Nicht überprüfbare Auslegertexte und Reklame wurden weggelassen. Das in der Seitenaufnahme sichtbare Solarfeld ist in zwei Reihen angenähert; die Zahl der dargestellten Module ist kein Aufmaß.
+- Für den Schriftzug wurde die frei lizenzierte Schrift DejaVu Sans Bold als Umrissvorlage verwendet. Blickpunkte im Quer- und Hochformat geprüft.
+- Der lokale Asphaltabschnitt an der Ulmer Straße bleibt auch bei eingeschaltetem Luftbild sichtbar und nutzt dieselben Straßenquerschnitte wie der restliche Straßenverlauf.
+- An der Einmündung wurden die beiden Asphaltflächen aus derselben Geometrie zugeschnitten, damit sie sich nicht überlagern und flackern.

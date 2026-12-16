@@ -3031,7 +3031,11 @@ function berblingerCorner96({T,scene,city,rim,h,terrainCover,streetMaterial}){
   const p=i<11?railA.clone().lerp(railB,i/11):railB.clone().lerp(railC,(i-11)/11),Y=i<11?base+.084+i*.068:landing+.026;
   rod('Eingang · einzelne Geländerstrebe',black,V(p.x,Y,p.z),p,.0085,.0085,7);
  }
- vb(F,'Eingang · schlanke dunkle Dachstütze',black,entryU+.73,(landing+17.67)/2,.69,.129,17.67-landing,.131);
+ const canopy=17.568;
+ vb(F,'Eingang · durchgehende Dachstütze',black,entryU+.73,(landing+canopy)/2,.69,.129,canopy-landing,.131);
+ vb(F,'Eingang · Dachunterseite bis an die Fassade',oak,entryU+.11,canopy+.072,.437,2.84,.151,.93);
+ vb(F,'Eingang · schmale vordere Dachblende',zinc,entryU+.11,canopy+.11,.895,2.93,.155,.095);
+ quad('Eingang · geneigte Abdeckung zwischen Wand und Dachblende',tile,F.at(entryU-1.37,17.823,-.026),F.at(entryU+1.57,17.824,-.026),F.at(entryU+1.57,canopy+.190,.928),F.at(entryU-1.37,canopy+.190,.928));
  // South half: walk attaches to the exact same cross-section vertices as road.
  const sorted=rim.slice().reverse(),edgeAt=(x,off=0)=>{
   const k=sorted.findIndex((a,i)=>i>0&&x<=a[0]);if(k<1)return null;
@@ -3094,7 +3098,7 @@ function berblingerCorner96({T,scene,city,rim,h,terrainCover,streetMaterial}){
  rod('Straßenleuchte · konischer Mast',zinc,p,top,.056,.035,12);
  rod('Straßenleuchte · lichtdurchlässiges Gehäuse',glass,top,top.clone().add(V(0,.282,0)),.148,.183,20);
  rod('Straßenleuchte · runder heller Schirm',trim,top.clone().add(V(0,.275,0)),top.clone().add(V(0,.350,0)),.369,.342,28);
- q.userData.h96={openings,sky,roadProbes,pavers:pavers.length,tiles:tilePos.length/36,landing,base};
+ q.userData.h96={openings,sky,roadProbes,pavers:pavers.length,tiles:tilePos.length/36,landing,base,canopyP:F.at(entryU+.73,canopy,.69).toArray()};
 }
 
 function berblingerGarden95({T,scene,rim,h,terrainCover,streetMaterial}){

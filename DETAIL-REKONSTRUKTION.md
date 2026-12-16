@@ -608,3 +608,4 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Neu sind die helle Straßenfront, sieben ausgesparte Fenster-, Tür- und Toröffnungen, die fünfstufige Außentreppe mit Podest und einzeln modellierten Geländerstäben sowie das rote Dach mit drei vertieften Dachfenstern. Die zwei Garagentore tragen diagonale Fugen.
 - Der südliche Gehweg hängt an denselben Knoten wie die Fahrbahnkante und folgt dem Gelände. Der Hof hat einzeln modellierte Pflastersteine, niedrige Borde, Laubkronen, eine gebogene Hecke und eine Leuchte mit rundem Schirm. Das abgestellte Fahrzeug im Panorama wurde nicht nachgebaut.
 - Tests: drei Dachfenster, sieben Öffnungen, 24 Fahrbahn-Gehweg-Messpunkte im Modell sowie die zwei Kameras in beiden Bildschirmformaten.
+- Die Eingangsstütze endet unter der modellierten Dachunterseite. Diese Verbindung wurde separat am Stützenkopf geprüft.

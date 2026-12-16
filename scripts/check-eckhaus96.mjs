@@ -38,6 +38,9 @@ assert.equal(f.openings.length,7);assert.equal(f.sky.length,3);assert.ok(f.tiles
 assert.equal(q.getObjectsByProperty('name','Eingang · einzelne massive Treppenstufe').length,5);
 assert.ok(Math.abs(f.landing-f.base-.81)<1e-8);
 const V=(x,y,z)=>new T.Vector3(x,y,z),down=(ms,x,z)=>new T.Raycaster(V(x,85,z),V(0,-1,0)).intersectObjects(ms,false)[0]?.point?.y;
+const [cx,cy,cz]=f.canopyP,cu=down([q.getObjectByName('Eingang · Dachunterseite bis an die Fassade')],cx,cz),pole=down([q.getObjectByName('Eingang · durchgehende Dachstütze')],cx,cz);
+assert.ok(Math.abs(pole-cy)<.003,'canopy support not continuous');
+assert.ok(cu-.156<pole&&cu>pole,'support misses the roof soffit');
 for(const {name,p,n} of f.openings){
  const at=new T.Vector3(...p),out=V(n[0],0,n[1]),ray=new T.Raycaster(at.clone().addScaledVector(out,1),out.clone().negate(),0,1.35);
  assert.equal(ray.intersectObject(q.getObjectByName(name),false).length,0,name+' blocks the opening');

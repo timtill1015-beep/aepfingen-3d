@@ -50,3 +50,6 @@ Der vorhandene einseitige Handlauf folgt der modellierten Mauerabdeckung. Fünf 
 
 ## Version 1.28: Pflanzflächen am Kirchhof
 Die Grüninsel und das Baumbeet haben eigene Materialien, maßstäbliche Texturkoordinaten und abgestufte Grün- und Erdtöne. Fehlende Farbwerte hatten beide im Schatten nahezu schwarz erscheinen lassen. Echte Schatten bleiben erhalten. `node scripts/check-beete128.mjs` prüft auch den Rest der Szene auf vergleichbare Materialfehler.
+
+## Version 1.29: Balkonhaus an der Hauptstraße
+Am Haus südlich des Kirchhofs zeigt der neue Kamerapunkt die nachgebildeten sichtbaren Teile: ein weißes Balkongeländer, dunkle Träger, ein kleines Vordach und ein vertieftes Fenster über der Hecke. Orientierung und Hauptdach stammen aus LoD2, die sichtbaren Fassadendetails aus [KartaView 1571501/44](https://kartaview.org/details/1571501/44) und [1571501/45](https://kartaview.org/details/1571501/45) (2019, © Grab und Beitragende, CC BY-SA 4.0). Einzelmaße sind geschätzt. Nicht sichtbare Öffnungen wurden nicht ergänzt.

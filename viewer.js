@@ -1248,6 +1248,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const owner=labels.push((name||'Gebäude')+' · LGL LoD2'+(height>0?' · '+height.toLocaleString('de-DE',{maximumFractionDigits:1})+' m':''))-1;
   const sampled=roofSamples[id]!==undefined,localRoof=sampled?new T.Color(roofSamples[id]):null;
   for(const [face,[kind,rawRings]] of parts.entries()){
+   if(id==='DEBW_001000c21qy'&&(face===14||face===23))continue;
    if(id==='DEBW_001000c21pK'&&face===20)continue; // Exact duplicate of face 13.
    if(id==='DEBW_001000c21sp'&&[8,9].includes(face))continue;
    if(id==='DEBW_001000c21so'&&[10,11].includes(face))continue;
@@ -1321,7 +1322,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    // The former LoD2 porch ran all the way up to the nave facade's
    // lower edge. Its lower replacement hip exposes this missing strip.
    if(churchTower&&face===10)addSurface([[51.34,13.63,-67.5,57.4,13.63,-67.97,57.4,19.57,-67.97,51.34,19.57,-67.5]],batch,churchWallColor,owner);
-   if(addSurface(rings,batch,name==='St. Blasius'?(roof?churchRoofColor:churchWallColor):(roof?(id==='DEBW_001000c21S9'?new T.Color(0x989d9a):localRoof||roofPalette[hash%roofPalette.length]):(id==='DEBW_001000c21qT'?new T.Color(0xe4e1d6):wallPalette[hash%wallPalette.length])),owner)&&roof)roofFaces++;
+   if(addSurface(rings,batch,name==='St. Blasius'?(roof?churchRoofColor:churchWallColor):(roof?(id==='DEBW_001000c21S9'?new T.Color(0x989d9a):localRoof||roofPalette[hash%roofPalette.length]):((id==='DEBW_001000c21qT'||id==='DEBW_001000c21qy')?new T.Color(0xe4e1d6):wallPalette[hash%wallPalette.length])),owner)&&roof)roofFaces++;
    if(name)for(let i=0;i<rings[0].length;i+=3){sx+=rings[0][i];sz+=rings[0][i+2];sc++;}
   }
   if(name&&sc)loci[name]=[sx/sc,sz/sc];
@@ -17097,6 +17098,92 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
    }
   }
  }
+ // KartaView 1571501/44–45: white balcony railing, dark canopy post and
+ // an exposed tall window above the tall hedge. Other openings are hidden.
+ function house129(){
+  const id='DEBW_001000c21qy',row=city.find(b=>b[0]===id);if(!row)return;
+  const root=new T.Group();root.name='Hauptstraße · weißes Balkonhaus hinter der Hecke';scene.add(root);
+  const V=(x,y,z)=>new T.Vector3(x,y,z),std=(c,roughness=.91,metalness=0)=>new T.MeshStandardMaterial({color:c,roughness,metalness,side:T.DoubleSide});
+  const chalk=streetMaterial('plastered_wall',2.55,.29,0xe5e1d4),soffit=streetMaterial('wood_58',1.80,.34,0x806c59),roof=streetMaterial('roof_tiles_14',1.84,.32,0xc0a49a);
+  const pane=new T.MeshPhysicalMaterial({color:0x4a6263,roughness:.27,metalness:.22,clearcoat:.77,side:T.DoubleSide});
+  const white=std(0xe3e0d4,.66),base=std(0x9b978a,.94),metal=std(0x575955,.61,.49),door=std(0x55504a,.88);
+  const openings129=[];
+  const vec=a=>V(...a);
+  function face(i,origin,end,outward){
+   const f=new T.Group();f.name='Balkonhaus · Wandfeld '+i;root.add(f);
+   f.position.copy(vec(origin));const u=vec(end).sub(f.position);u.y=0;const len=u.length();u.normalize();
+   f.rotation.y=-Math.atan2(u.z,u.x);f.scale.z=outward;
+   const inverse=new T.Quaternion().setFromEuler(f.rotation).invert();
+   const ring=row[3][i][1][0],outline=[];
+   for(let j=0;j<ring.length;j+=3){const p=vec(ring.slice(j,j+3)).sub(f.position).applyQuaternion(inverse);outline.push([p.x,p.y]);}
+   return {f,len,outline};
+  }
+  const front=face(14,[90.49,9.95,-10.77],[96.09,9.95,-9.11],1);
+  const west=face(23,[92.94,9.95,-14.87],[94.78,9.95,-21.61],-1);
+  const outline=(p,g)=>{p.moveTo(...g[0]);for(const x of g.slice(1))p.lineTo(...x);p.closePath();};
+  const b=(f,name,mat,x,y,z,w,H,D)=>{
+   const m=new T.Mesh(new T.BoxGeometry(w,H,D),mat);m.position.set(x,y,z);m.name=name;m.castShadow=true;m.receiveShadow=true;f.add(m);return m;
+  };
+  function poly(f,name,mat,pts){
+   const pos=[],uv=[],u=mat.userData.meters||1;for(let i=1;i<pts.length-1;i++)for(const p of [pts[0],pts[i],pts[i+1]]){pos.push(...p);uv.push(p[0]/u,(p[1]+p[2]*.7)/u);}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+   const m=new T.Mesh(g,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;f.add(m);return m;
+  }
+  const pipe=(f,name,a,b0,r)=>{const a0=vec(a),d=vec(b0).sub(a0),c=a0.clone().addScaledVector(d,.5),m=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),11),metal);m.position.copy(c);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());m.name=name;m.castShadow=true;m.receiveShadow=true;f.add(m);return m;};
+  function shell({f,outline:edge},holes){
+   const p=new T.Shape();outline(p,edge);
+   for(const [x,y,w,H] of holes){const h=new T.Path();outline(h,[[x-w/2,y],[x+w/2,y],[x+w/2,y+H],[x-w/2,y+H]]);p.holes.push(h);}
+   const g=new T.ExtrudeGeometry(p,{depth:.235,steps:1,bevelEnabled:false});g.translate(0,0,-.235);
+   const v=g.attributes.position,uv=[];for(let i=0;i<v.count;i++)uv.push((v.getX(i)-v.getZ(i))/2.55,v.getY(i)/2.55);
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   const m=new T.Mesh(g,chalk);m.name='Balkonhaus · Putzwand mit echter Öffnung';m.castShadow=true;m.receiveShadow=true;f.add(m);
+   for(const [x,y,w,H,kind] of holes){
+    b(f,kind==='door'?'Balkon · verglaste Tür':'Fassade · zurückgesetztes Fenster',pane,x,y+H*.5,-.211,w-.047,H-.039,.035);
+    for(const k of [-1,1]){
+     b(f,'Laibung · senkrechter Rahmen',white,x+k*(w*.5-.035),y+H*.5,-.164,.068,H-.025,.071);
+     b(f,'Laibung · waagerechter Rahmen',white,x,y+H*.5+k*(H*.5-.035),-.164,w-.039,.068,.071);
+    }
+    b(f,'Fenster · mittleres Profil',white,x,y+H*.5,-.156,.044,H-.121,.057);
+    if(kind==='door'){
+     b(f,'Balkontür · Sockelfeld',door,x,y+.31,-.158,w-.14,.51,.027);
+     b(f,'Balkontür · Griff',metal,x+.085,y+1.01,-.092,.029,.147,.032);
+    }else b(f,'Fenster · vorspringende Sohlbank',base,x,y-.038,.019,w+.186,.068,.279);
+    openings129.push([f,x,y,w,H]);
+   }
+  }
+  const floor=6.01,first=[[3.69,floor+.045,1.43,2.13,'door']];
+  const second=[[5.05,6.32,.62,1.48,'window']];
+  shell(front,first);shell(west,second);
+  const f=front.f,lo=1.79,hi=5.59,L=hi-lo,U=(hi+lo)/2;
+  b(f,'Balkon · Tragplatte',base,U,floor-.144,.60,L,.242,1.38);
+  b(f,'Balkon · oberer heller Rand',white,U,floor-.022,.63,L+.015,.052,1.41);
+  for(const z of [.08,1.276])b(f,'Geländer · Querholm',white,U,floor+(z>1?.99:0),z,L+.045,.045,.055);
+  b(f,'Geländer · unterer Querholm',white,U,floor+.16,1.276,L,.045,.054);
+  for(let i=0;i<=29;i++)b(f,'Geländer · einzelner heller Stab',white,lo+i*L/29,floor+.576,1.276,.033,.835,.038);
+  for(const x of [lo,hi]){
+   for(const y of [floor+.16,floor+.99])b(f,'Geländer · seitlicher Holm',white,x,y,.681,.048,.045,1.188);
+   for(let i=0;i<=8;i++)b(f,'Geländer · seitlicher Stab',white,x,floor+.576,.192+i*.128,.036,.835,.036);
+   b(f,'Vordach · dunkler Träger',metal,x+.025*(x===lo?1:-1),floor+1.72,1.18,.081,3.39,.084);
+   b(f,'Vordach · Pfostenschuh',metal,x+.025*(x===lo?1:-1),floor+.031,1.18,.132,.055,.134);
+  }
+  const C=[U,10.53,1.48],D=[U,10.87,-.065],A=[lo-.16,9.44,1.48],B=[hi+.16,9.44,1.48],E=[lo-.16,9.54,-.068],F=[hi+.16,9.54,-.068];
+  poly(f,'Balkon · linke Vordachfläche',roof,[A,E,D,C]);poly(f,'Balkon · rechte Vordachfläche',roof,[C,D,F,B]);
+  poly(f,'Vordach · zurückliegendes Giebelfeld',pane,[[lo+.024,9.56,1.284],[hi-.024,9.56,1.284],[U,10.36,1.284]]);
+  function rake(a,c,w){
+   const p=vec(a),q=vec(c),d=q.clone().sub(p),v=p.clone().lerp(q,.5);
+   const m=b(f,'Vordach · Ortgang',soffit,v.x,v.y-.04,v.z,d.length(),w,.119);m.rotation.z=Math.atan2(d.y,d.x);
+  }
+  rake(A,C,.114);rake(C,B,.114);
+  pipe(f,'Vordach · Rinne links',[A[0]-.041,A[1]-.12,A[2]],[E[0]-.041,E[1]-.12,E[2]],.063);
+  pipe(f,'Vordach · Rinne rechts',[B[0]+.041,B[1]-.12,B[2]],[F[0]+.041,F[1]-.12,F[2]],.063);
+  const w=west.f,wx=west.len;
+  pipe(w,'Traufe · Zinkrinne',[.025,8.52,.23],[wx-.025,8.50,.23],.072);
+  pipe(w,'Traufe · Fallrohr',[wx-.18,8.38,.118],[wx-.18,2.07,.118],.038);
+  for(const y of [2.41,4.0,5.63,7.56])b(w,'Traufe · Rohrhalter',metal,wx-.18,y,.072,.10,.043,.15);
+  root.userData.h129={model:id,faces:[14,23],source:'https://kartaview.org/details/1571501/44',openings:openings129.map(([f,x,y,w,H])=>[f.name,x,y,w,H]),frontSlats:30};
+ }
+ house129();
+
  if(loci['St. Blasius']){
   const wallwork=new T.Group();wallwork.name='Hauptstraße · modellierte Fassaden';scene.add(wallwork);
   const chalk=streetMaterial('plastered_wall',2.45,.31,0xe5dfd1),warm=streetMaterial('plastered_wall',2.7,.26,0xdbd6c3);
@@ -18243,6 +18330,13 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
   const x=88.67,z=-71.85,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(83.4,y+1.65,-73.95);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('balconyHouse129View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=86.7,z=1.9,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?83:57;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.32,z);controls.target.set(93.7,16.75,-13.1);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('choirView').onclick=()=>{

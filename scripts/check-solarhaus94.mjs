@@ -52,7 +52,7 @@ for(const {p,n} of f.panels){
  const panel=ray.intersectObjects(q.getObjectsByProperty('name','PV · einzelnes Solarmodul mit Aluminiumkante'),false)[0];
  assert.ok(panel?.distance>.69&&panel?.distance<.74,'panel incorrectly mounted');
 }
-for(const [x,z] of f.grade)assert.ok(Number.isFinite(down([q.getObjectByName('Solarhaus · zusammenhängende Kieszufahrt')],x,z)),'missing gravel at '+x+' '+z);
+for(const [x,z] of f.grade)assert.ok(Number.isFinite(down([(q.getObjectByName('Solarhaus · zusammenhängende Kieszufahrt')??scene.getObjectByName('Kieseinfahrt · durchgehender Anschluss bis an die Fahrbahn'))],x,z)),'missing gravel at '+x+' '+z);
 for(const id of ['solarhaus94View','solardach94View'])for(const [w,H] of [[1280,850],[390,844]]){
  Object.assign(globalThis,{innerWidth:w,innerHeight:H});els.get(id).onclick();frame(performance.now());
  const c=lastRender.camera;c.updateMatrixWorld(true);

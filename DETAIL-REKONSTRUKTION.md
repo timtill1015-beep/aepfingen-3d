@@ -594,3 +594,10 @@ Amtliches LoD2-Gebäude DEBW_001000hbeZr mit unverändertem Grundriss und geneig
 - Auf der sichtbaren südlichen Dachfläche liegen versetzte, einzeln geformte dunkle Ziegel, zwei ausgesparte Dachfenster und eine PV-Reihe auf Schienen. Fünf Module sind modelliert; exakte Anzahl und Maße lassen sich aus den Ansichten nicht sicher bestimmen. Keine Bilder als Fassadenbelag.
 - Die südliche Putzfront hat vertiefte Fenster. Die Garage hat zwei separat ausgesparte braune Tore. Ein Pflasterplatz am Versorgungskasten, zwei geformte Hecken und eine dem Gelände folgende Kieszufahrt mit 46 Bordstücken ergänzen die Ecke. Höhen und kleine Abstände sind angenähert.
 - Getestet: Sichtstrahlen an fünf Fassaden- und Toröffnungen, an beiden Dachfenstern und an allen fünf Modulen, drei Punkte auf der Zufahrt sowie beide Kamerablickpunkte in Hoch- und Querformat.
+
+## 0.95 · Sichtschutz, Pflasterkeil und abgesenkte Bordkante an der Berblingerkurve
+
+- [Street View im August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15791%2C9.85460&heading=321&pitch=-10), LGL DOP20 und DGM. An der Stelle sind drei Anschlüsse ablesbar: heller Kies am Holzpolter, ein kleiner Pflasterkeil am Versorgungskasten und der Kies der Solarhauszufahrt.
+- Die alte Überlappung am Übergang ist durch Flächen ersetzt, die auf denselben Knoten und Höhen wie die Fahrbahnkante aufsetzen. 1.084 modellierte Pflastersteine im Halbverband, 48 abgesenkte Bordstücke, separat eingefasstes Pflaster und flacher Kiesanschluss.
+- Dunkelgrüne Pfosten, eigene Drahtlinien und helle Flechtstreifen am Sichtschutz; Laubgehölze, rosafarbene Blütendolden und die höheren Koniferen neben dem Schrank. Der Holzpolter zeigt den ungefähren Stand des Panoramas, nicht den heutigen Zustand. Maße der Gegenstände, Bepflanzung und Bordhöhen sind angenähert.
+- An 18 Stellen wurden die Fahrbahn und der jeweilige Hofbelag auf beiden Seiten der Anschlusslinie geprüft; vier Kameravarianten und der Solarhaus-Test bestehen weiter.

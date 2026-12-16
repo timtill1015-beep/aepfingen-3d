@@ -2942,10 +2942,13 @@ function berblingerHouse87({T,scene,roads,xy,h,terrainCover,streetMaterial}){
      for(const dx of [-.5,0,.5])box(B,'Garagentor · feine Stehfuge',silver,u+dx*(w-.11),y+H*.51,dep+.122,.013,H-.14,.017);
      box(B,'Garagentor · mittiger Griff',black,u+.032,y+1.00,dep+.149,.146,.039,.043);
     }
-    const a=B.a(u-w/2,0,.72),b=B.a(u+w/2,0,.72),c=B.a(u+w/2,0,-.25),d=B.a(u-w/2,0,-.25),Q=[a,b,c,d].map(p=>p.setY(Math.max(y-.050,h(p.x,p.z)+.074)));
-    mesh('Doppelgarage · Übergang von Pflaster zur Schwelle',plinth,[Q[0],Q[1],Q[2],Q[0],Q[2],Q[3]]);
-    const A=Q[0].clone().setY(h(Q[0].x,Q[0].z)+.103),D=Q[1].clone().setY(h(Q[1].x,Q[1].z)+.103);
-    mesh('Garagenschwelle · geschlossener Anschluss ans Pflaster',plinth,[A,D,Q[1],A,Q[1],Q[0]]);
+    const a=B.a(u-w/2,0,1.14),b=B.a(u+w/2,0,1.14),c=B.a(u+w/2,0,-.25),d=B.a(u-w/2,0,-.25);
+    const Q=[a,b,c,d].map((p,j)=>p.setY(j<2?h(p.x,p.z)+.099:Math.max(y-.029,h(p.x,p.z)+.099)));
+    mesh('Doppelgarage · flache Rampe vom Pflaster zur Schwelle',plinth,[Q[0],Q[1],Q[2],Q[0],Q[2],Q[3]]);
+    for(const [x,z] of [[0,3],[1,2]]){
+     const A=Q[x].clone().setY(h(Q[x].x,Q[x].z)+.098),D=Q[z].clone().setY(h(Q[z].x,Q[z].z)+.098);
+     mesh('Garagenschwelle · geschlossener Seitenanschluss',plinth,[A,D,Q[z],A,Q[z],Q[x]]);
+    }
    }else{
     box(B,'Fenster/Tür · tiefe dunkle Fuge',black,u,y+H*.5,dep,w-.018,H-.018,.061);
     for(let j=0;j<N;j++){

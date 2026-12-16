@@ -46,6 +46,13 @@ for(const {name,p,normal,k} of f.refs){
  }else assert.ok(hits.length,'opening lacks joinery: '+k);
 }
 const yard=q.getObjectByName('Einfahrt · gepflasterter Garagen- und Eingangshof'), walk=q.getObjectByName('Wohnseite · durchgehender Gehweg'),street=scene.getObjectByName('Berblingerstraße · anschließende Fahrbahnen');
+for(const ramp of q.getObjectsByProperty('name','Doppelgarage · flache Rampe vom Pflaster zur Schwelle')){
+ const pos=ramp.geometry.attributes.position;
+ for(const i of [0,1]){
+  const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i),base=down(yard,x,z);
+  assert.ok(Number.isFinite(base)&&Math.abs(y-base)<.018,'ramp suspended above the driveway '+[x,z,y,base]);
+ }
+}
 const [A,B]=f.checks,dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),nx=-dz/L*.067,nz=dx/L*.067;
 for(let j=1;j<=23;j++){
  const t=j/24,x=T.MathUtils.lerp(A[0],B[0],t),z=T.MathUtils.lerp(A[1],B[1],t);

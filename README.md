@@ -188,3 +188,7 @@ Der schmale Weg (OSM 136 im Export) endet bündig an der Westkante der Auhaldens
 ### 1.61 – Die Höfe gegenüber dem Gartenweg
 
 Auf der Ostseite der Auhaldenstraße bleiben die zwei hellen Zufahrten getrennt. Gegenüber der Mündung des Gartenwegs liegt der Garten, kein Übergang. Der kurze helle Weg im Garten ist eine DOP20-Interpretation. Sieben LoD2-Bauteile (rZDd4/d5/d6/d7/d8/d9/de) bilden zwei Gruppen mit unterschiedlichen Flachdach-Höhen. Gemeinsame Innenwände sind ausgeblendet, nur sichtbare Stufen bleiben. `node scripts/check-schiessberg161.mjs` prüft beide Straßenanschlüsse und die davorliegenden Beläge.
+
+### 1.62 – Feuerwehrhaus und Zunftheim an der Auhaldenstraße
+
+Das Gerätehaus c21sG, das Zunftheim c21sH und der östliche Unterstand i6yzd folgen ihren amtlichen LoD2-Hüllen. Die Ortszuordnung ist im [Gutachten der Gemeinde zum Schießberg Nord](https://www.maselheim.de/fileadmin/Dateien/Gutachten_BPlan_Am_Schiessberg_Nord_-_AEpfingen_9-IV-19_Aktualisiert.pdf#page=18) beschrieben. Die Fläche zwischen den beiden Straßenseiten, schmaler Belag hinter dem Zunftheim und der östliche Feldrain sind am DOP20-Luftbild ausgerichtet. Keine unbelegten Tor- oder Fensteranordnungen. Drei Bäume nördlich des Vorplatzes folgen den nDOM-Positionen und -Höhen. `node scripts/check-schiessberg162.mjs` prüft die Flächen und beide Übergänge zur Straße.

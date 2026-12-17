@@ -1357,6 +1357,8 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if(id==='DEBW_001000c21S9'&&[3,6].includes(face))continue;
    if((id==='DEBW_001000c21vk'&&parts.length===10)||(['DEBW_001000c21vl','DEBW_001000c21vt'].includes(id)&&parts.length===5)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21oB'&&parts.length===12)||(id==='DEBW_001000c21oD'&&parts.length===8)){if(kind===2)roofFaces++;continue;}
+   if(id==='DEBW_001000c21oN'&&parts.length===16&&[7,11,14].includes(face)){if(kind===2)roofFaces++;continue;}
+   if(id==='DEBW_001000c21oL'&&parts.length===8){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oW'&&parts.length===8&&[0,3,5].includes(face))continue;
    if(id==='DEBW_001000c21zJ'&&[3,7,8].includes(face)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21zN'&&parts.length===8)||(id==='DEBW_001000c21zM'&&parts.length===16&&[2,3,7,8,11,14].includes(face))){if(kind===2)roofFaces++;continue;}
@@ -20580,6 +20582,166 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.ufer145={segments,poles:poles.map(p=>p.toArray()),brPosts,span,A,Q,deck:bridgeDeck.name,e,d,wet,sw,returnPoint:turn.toArray()};
  }
  uferUndZweiteBruecke145();
+ function saubachHof146(){
+  const o=city.find(b=>b[0]==='DEBW_001000c21oL');if(o?.[3]?.length!==8||!roads[254]?.bridge||!roads[253])return;
+  const g=new T.Group();g.name='Saubach · Hof östlich der zweiten Brücke';scene.add(g);
+  const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=T.MathUtils.lerp,box=new T.BoxGeometry(),std=(color,roughness=.91,metalness=0,more={})=>new T.MeshStandardMaterial({color,roughness,metalness,...more});
+  const plaster=streetMaterial('plastered_wall',1.72,.47,0xe9e6d9);plaster.map=null;
+  const base=streetMaterial('rock_wall_02',.92,.59,0x939082),tiles=streetMaterial('roof_tiles_14',1.35,.61,0xaf7861),clay=std(0xffffff,.91);
+  const timber=std(0x675345),zinc=std(0x8c9390,.65,.41),gutterShade=std(0x585a54,.73,.32),hinge=std(0x424442,.78,.32),
+   brick=std(0x82594b),oak=streetMaterial('wood_58',.92,.55,0xad6a58),grass=streetMaterial('grass_path_2',1.85,.64,0x87965f),
+   sandy=streetMaterial('gravel_58',1.87,.52,0xc0b29d),grit=streetMaterial('gravel_58',1.52,.62,0xa99f8c);
+  function put(n,geo,m,shadow=true,parent=g){
+   const o=new T.Mesh(geo,m);o.name=n;o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o;
+  }
+  function B(n,m,p,w,H,d,parent=g){const o=put(n,box,m,true,parent);o.position.copy(p);o.scale.set(w,H,d);return o;}
+  function face(pos,uv,n,m,shadow=true){
+   const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   if(uv)b.setAttribute('uv',new T.Float32BufferAttribute(uv,2));b.computeVertexNormals();
+   m.side=T.DoubleSide;return put(n,b,m,shadow);
+  }
+  function ringParts(ring){return Array.from({length:ring.length/3},(_,i)=>V(...ring.slice(i*3,i*3+3)));}
+  function extrudeWall(n,F,m){
+   const P=F[0],along=F.slice(1).map(p=>p.clone().sub(P).setY(0)).sort((a,b)=>b.lengthSq()-a.lengthSq())[0].normalize(),
+    UV=p=>new T.Vector2(p.clone().sub(P).dot(along),p.y),flat=F.map(UV),coords=[],tex=[];
+   for(const t of T.ShapeUtils.triangulateShape(flat,[]))for(const i of t){coords.push(...F[i].toArray());tex.push(flat[i].x/.92,flat[i].y/.92);}
+   return face(coords,tex,n,m);
+  }
+  for(const [i,[k,[ring]]] of o[3].entries()){
+   if(k!==1)continue;
+   const f=ringParts(ring);
+   extrudeWall(i===3||i===5?'Nebengebäude · heller Westgiebel':'Nebengebäude · heller Rauputz',f,plaster);
+   if(i<4){
+    const a=f[3],b=f[2],L=b.clone().sub(a).setY(0),N=V(-L.z,0,L.x).normalize(),c=V(118,0,-325.4);
+    if(c.clone().sub(a).dot(N)>0)N.negate();
+    const A=a.clone().addScaledVector(N,.018),B=b.clone().addScaledVector(N,.018),
+     fA=V(A.x,Math.min(A.y,h(A.x,A.z))-.091,A.z),fB=V(B.x,Math.min(B.y,h(B.x,B.z))-.091,B.z);
+    const y0=Math.max(A.y,h(A.x,A.z))+.22,y1=Math.max(B.y,h(B.x,B.z))+.22;
+    extrudeWall('Nebengebäude · leicht abgesetzter Sockel',[fA,fB,V(B.x,y1,B.z),V(A.x,y0,A.z)],base);
+   }
+  }
+  function rod(name,m,a,b,r,H,W,wood=false,parent=g){
+   const diff=b.clone().sub(a),P=a.clone().lerp(b,.5),o=wood?B(name,m,P,diff.length(),H,W,parent):put(name,new T.CylinderGeometry(r,r,diff.length(),9),m,true,parent);
+   o.position.copy(P);o.quaternion.setFromUnitVectors(wood?V(1,0,0):V(0,1,0),diff.normalize());return o;
+  }
+  const ridge=[V(114.94,14.32,-325.15),V(120.93,14.32,-325.64)];
+  const edges=[[V(114.71,12.30,-327.99),V(120.69,12.30,-328.48)],[V(115.18,12.28,-322.30),V(121.18,12.28,-322.79)]];
+  const R=ridge[1].clone().sub(ridge[0]).normalize(),tileCoords=[],cols=25,rows=10;
+  const tileG=new T.BufferGeometry(),pts=[],uv=[];
+  const profile=[[-.5,.006],[-.34,.011],[-.15,.048],[.01,.066],[.17,.052],[.33,.018],[.5,.009]];
+  for(let i=1;i<profile.length;i++){
+   const [a,b]=profile[i-1],[x,y]=profile[i];
+   for(const p of [[a,b,0],[x,y,0],[x,y*.62,1],[a,b,0],[x,y*.62,1],[a,b*.62,1]]){pts.push(...p);uv.push(p[0]+.5,p[2]);}
+  }
+  tileG.setAttribute('position',new T.Float32BufferAttribute(pts,3));tileG.setAttribute('uv',new T.Float32BufferAttribute(uv,2));tileG.computeVertexNormals();
+  clay.side=T.DoubleSide;
+  const roof=new T.InstancedMesh(tileG,clay,cols*rows*2),o3=new T.Object3D();
+  roof.name='Nebengebäude · 500 geformte Tonziegel';roof.castShadow=true;roof.receiveShadow=true;g.add(roof);
+  const color=new T.Color();
+  for(let k=0;k<2;k++){
+   const [A,B]=edges[k],S=ridge[0].clone().sub(A).normalize(),raw=S.clone().cross(R).normalize(),N=raw.y<0?raw.negate():raw;
+   const lower=[A.clone().addScaledVector(S,-.124).addScaledVector(R,-.145),B.clone().addScaledVector(S,-.124).addScaledVector(R,.145)],
+    cap=[ridge[0].clone().addScaledVector(R,-.15),ridge[1].clone().addScaledVector(R,.15)];
+   const at=(u,v)=>lower[0].clone().lerp(lower[1],u).lerp(cap[0].clone().lerp(cap[1],u),v);
+   const v=[],uv=[];
+   for(const p of [lower[0],lower[1],cap[1],lower[0],cap[1],cap[0]]){const q=p.clone().addScaledVector(N,.022);v.push(...q.toArray());uv.push(p.dot(R)*.78,p.dot(S)*.78);}
+   face(v,uv,'Nebengebäude · rotbraune Satteldachfläche',tiles);
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const u=(i+.5+(j%2?.13:-.13))/cols,w=(j+.06)/rows,P=at(u,w).addScaledVector(N,.053);
+    o3.matrix.makeBasis(R.clone().multiplyScalar(B.distanceTo(A)/cols+.007),N,S.clone().multiplyScalar(A.distanceTo(ridge[0])/rows+.038));
+    o3.matrix.setPosition(P);const idx=k*cols*rows+j*cols+i;roof.setMatrixAt(idx,o3.matrix);
+    color.setHSL(.039+.007*Math.sin(i*2.7+j*3.1),.44+.084*Math.sin(i*1.72-j),.41+.053*Math.sin(i*4.63+j*5.2));
+    roof.setColorAt(idx,color);if(i===0||i===cols-1)tileCoords.push(P.toArray());
+   }
+   for(const i of [0,1])rod('Nebengebäude · rötlicher Ortgang mit Untersicht',brick,lower[i],cap[i],0,.095,.126,true);
+   const p=lower[0].clone().addScaledVector(S,-.032).add(V(0,-.074,0)),q=lower[1].clone().addScaledVector(S,-.032).add(V(0,-.088,0));
+   rod('Nebengebäude · schmale graue Traufrinne',zinc,p,q,.049,0,0);
+   rod('Nebengebäude · dunkle Traufkante',timber,lower[0].clone().add(V(0,-.075,0)),lower[1].clone().add(V(0,-.075,0)),0,.091,.092,true);
+   for(let i=1;i<11;i++){const a=lower[0].clone().lerp(lower[1],i/11).add(V(0,-.133,0)),b=a.clone().addScaledVector(S,.245);rod('Nebengebäude · sichtbarer Sparrenkopf',timber,a,b,0,.074,.077,true);}
+  }
+  roof.computeBoundingSphere();
+  for(let i=0;i<19;i++){const a=ridge[0].clone().lerp(ridge[1],i/19).add(V(0,.071,0)),b=ridge[0].clone().lerp(ridge[1],(i+1)/19).add(V(0,.073,0));rod('Nebengebäude · einzelne Firstkappe',brick,a,b,.084,0,0);}
+  const down=edges[1][0].clone().add(V(-.06,.02,.145)),downFoot=V(down.x,h(down.x,down.z)+.31,down.z);
+  const downCurve=new T.CatmullRomCurve3([down,down.clone().add(V(-.02,-.20,-.075)),down.clone().add(V(-.015,-.51,-.059)),downFoot]);
+  put('Nebengebäude · ecknahes Fallrohr',new T.TubeGeometry(downCurve,19,.031,8,false),gutterShade);
+
+  // The long west roof at the far court is visible in DOP20. Keep its
+  // official geometry and improve the material only; no guessed openings.
+  const neighbor=city.find(b=>b[0]==='DEBW_001000c21oN');
+  if(neighbor?.[3]?.length===16){
+   extrudeWall('Hofseite der langen Scheune · geschlossene Putzfläche',ringParts(neighbor[3][7][1][0]),plaster);
+   extrudeWall('Hofseite der langen Scheune · Anschluss an die Traufe',ringParts(neighbor[3][11][1][0]),plaster);
+   const p=ringParts(neighbor[3][14][1][0]),pos=[],uv=[],along=p[3].clone().sub(p[0]).normalize(),
+    across=p[1].clone().sub(p[0]).normalize();
+   for(const t of T.ShapeUtils.triangulateShape(p.map(v=>new T.Vector2(v.x,v.z)),[]))for(const i of t){
+    pos.push(p[i].x,p[i].y+.025,p[i].z);uv.push(p[i].dot(along)/1.52,p[i].dot(across)/1.52);
+   }
+   face(pos,uv,'Lange Scheune · texturierte westliche LoD2-Dachfläche',streetMaterial('roof_tiles_14',1.52,.62,0x966d5d));
+   const a=p[0].clone().add(V(-.06,-.082,.013)),b=p[3].clone().add(V(-.06,-.089,.013));
+   rod('Lange Scheune · dunkle Traufe',timber,a,b,0,.12,.167,true);
+   rod('Lange Scheune · schmale Dachrinne',zinc,a.clone().add(V(-.109,-.031,0)),b.clone().add(V(-.109,-.039,0)),.053,0,0);
+  }
+
+  const [A,Q]=roads[254].points.map(xy),P=xy(roads[253].points.at(-1)),dx=Q[0]-A[0],dz=Q[1]-A[1],dl=Math.hypot(dx,dz),n=[-dz/dl,dx/dl];
+  const left=[P[0]-n[0]*1.50,P[1]-n[1]*1.50],right=[P[0]+n[0]*1.50,P[1]+n[1]*1.50];
+  // DOP20 shows a pale access court between the little shed and the long
+  // roof on its east. Materials near the edge are illustrative, not survey.
+  const path=[left,[121.85,-313.77],[121.55,-317.46],[120.96,-322.00],[121.48,-322.87],[120.99,-328.51],
+   [122.62,-330.09],[124.21,-329.66],[124.32,-327.91],[125.07,-323.40],
+   [126.51,-315.59],[127.94,-309.74],[127.75,-306.59],[126.12,-306.36],right];
+  function ground(label,poly,m,grade){
+   const o=put(label,terrainCover(poly,grade,(x,z)=>[x*.67,-z*.67]),m,false);return o;
+  }
+  const court=ground('Hofzufahrt · heller mineralischer Belag hinter dem Kiesweg',path,sandy,.039);
+  // Match a narrow grass verge to the new yard edge; the old river-bank
+  // geometry remains in place and the verge starts on dry land.
+  const nearQ=[Q[0]-n[0]*1.50,Q[1]-n[1]*1.50],farQ=[Q[0]+n[0]*1.50,Q[1]+n[1]*1.50];
+  const garden=[...path.slice(0,6),[120.69,-328.48],[114.71,-327.99],[115.18,-322.30],[114.18,-320.61],
+   [113.98,-317.17],[115.01,-314.3],[116.12,-311.16],nearQ];
+  const plot=ground('Nebengebäude · bewachsener Hofrand am Saubach',garden,grass,.037);
+  const gravelNode=[right,[126.12,-306.36],[127.75,-306.59],[129.01,-305.83],[129.85,-303.11],[128.81,-300.73],[124.22,-300.95],[122.72,-304.15],farQ];
+  ground('Hofzufahrt · Übergang von geschotterter Fahrspur zu Grün',gravelNode,grit,.037);
+  ground('Lange Scheune · schmaler Grünsaum bis an die Westwand',
+   [[124.32,-327.91],[125.07,-323.40],[126.51,-315.59],[127.94,-309.74],[127.75,-306.59],
+    [129.01,-305.83],[126.42,-319.62],[124.84,-328.03]],grass,.036);
+  // One rounded timber panel on the bank, visible behind the bridge railing.
+  // Its exact placement is inferred; it does not close the bridge driveway.
+  const F=new T.Group(),wx=110.35,wz=-313.05;
+  F.name='Hof am Rankengiebel · niedrige rundbogige Holzpforte';F.position.set(wx,h(wx,wz),wz);F.rotation.y=-.12;g.add(F);
+  const leafW=1.05,leafN=11,leafTop=x=>1.15+.23*Math.sqrt(Math.max(0,1-(2*x/leafW)**2));
+  for(let i=0;i<leafN;i++){
+   const a=-leafW/2+i*leafW/leafN+.002,b=-leafW/2+(i+1)*leafW/leafN-.002,x=(a+b)*.5;
+   const shape=new T.Shape().moveTo(a,.095).lineTo(b,.095).lineTo(b,leafTop(b)).quadraticCurveTo(x,leafTop(x)+.004,a,leafTop(a)).closePath();
+   put('Holzpforte · einzeln geformte Bretter',new T.ExtrudeGeometry(shape,{depth:.052,bevelEnabled:false,curveSegments:2}),oak,true,F);
+  }
+  for(const x of [-.598,.598])B('Holzpforte · eingelassener Pfosten',brick,V(x,.55,.013),.105,1.30,.104,F);
+  for(const y of [.29,.94])B('Holzpforte · eisenbeschlagener Querriegel',hinge,V(-.06,y,.058),.91,.039,.020,F);
+  B('Holzpforte · kleiner seitlicher Riegel',hinge,V(.426,.65,.074),.196,.047,.044,F);
+  const shoots=[],rgb=[],colors=[0x697f42,0x839956,0x91a36a,0x59753c,0x4c6036].map(c=>new T.Color(c));
+  let seed=14671;const next=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const bladeSpots=[[114.92,-316.5,.65],[116.41,-317.9,.75],[118.94,-316.83,.49],[120.6,-310.44,.52],[117.60,-321.61,.80],[115.74,-321.82,.53]];
+  for(let i=0;i<391;i++){
+   const [sx,sz,R]=bladeSpots[i%bladeSpots.length],a=next()*Math.PI*2,r=Math.sqrt(next())*R,x=sx+Math.sin(a)*r,z=sz+Math.cos(a)*r,
+    y=h(x,z)+.034,H=.12+.48*next()**1.5;
+   for(let j=0;j<5;j++){
+    const p=a+j*2.4,w=.012+.015*next(),d=.035+.155*next(),l=H*(.49+.51*next()),u=Math.cos(p)*w,v=Math.sin(p)*w;
+    shoots.push(x-u,y,z-v,x+u,y,z+v,x+Math.sin(p)*d,y+l,z-Math.cos(p)*d);
+    const c=colors[(i+j)%colors.length];for(const k of [.61,.71,1])rgb.push(k*c.r,k*c.g,k*c.b);
+   }
+  }
+  const vg=new T.BufferGeometry();vg.setAttribute('position',new T.Float32BufferAttribute(shoots,3));vg.setAttribute('color',new T.Float32BufferAttribute(rgb,3));vg.computeVertexNormals();
+  put('Nebengebäude · Stauden am Grünrand',vg,std(0xffffff,1,0,{side:T.DoubleSide,vertexColors:true}),false);
+  g.userData.hof146={court:court.name,plot:plot.name,gate:F.name,roof:roof.name,tiles:roof.count,gateBoards:leafN,left,right,path,tileCoords};
+ }
+ saubachHof146();
+ $('saubachhof146View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=118.3,z=-307.96,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.86,z);controls.target.set(118.0,y+2.83,-322.8);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+
  $('saubachufer145View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=117.0,z=-271.2,y=h(x,z);

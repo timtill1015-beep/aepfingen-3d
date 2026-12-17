@@ -274,3 +274,7 @@ Die knapp 48 m lange Halle (`DEBW_001000c2nyi`) und der kleine Giebelbau (`DEBW_
 ### 1.81 · Östlicher Wirtschaftsweg bis an den Modellrand
 
 Vom Nordhof führt die helle Wirtschaftswegspur weitere rund 164 m nach Osten bis zur DGM-Kante. Der im DOP20 und in OSM vorhandene nördliche Abzweig am Ende ist auf seinen ersten rund 37 m modelliert. Beide Wege liegen auf der vorhandenen Geländeoberfläche und treffen am Abzweig ohne Überlappung aufeinander. Die mineralische Oberfläche und der grasige Rand sind angenähert; es gibt keine erfundenen Bordsteine, Bemalung oder zweite Zufahrt zur weiter nördlichen hellen Fläche. Elf weitere Saumkronen verwenden die vorhandenen nDOM-Punkte und bleiben neben dem Weg. Menü: **Dürnach · Östlicher Wirtschaftsweg und Abzweig**.
+
+### 1.82 · Wegschleife und Grüninsel am östlichen Modellrand
+
+Der nördliche Abzweig ist nun über weitere rund 156 m bis durch die komplette knapp 123 m lange Schleife als 3D-Oberfläche ausgearbeitet. Die Breite folgt dem sichtbaren Luftbild: enger am Nordbogen, breiter auf dem südlichen Querstück. Drei gerundete Arme treffen am gemeinsamen OSM-Knoten auf exakt denselben Geländerippen. Die üppigere Grüninsel und die zweite begrünte Mulde bleiben frei vom Wegbelag; bodennaher Bewuchs und weiche Erdpartien sind modelliert, nicht einzeln kartiert. Die sichtbaren, aber nicht belegten Spuren außerhalb des Wegs wurden nicht als weitere Straße ausgegeben. Menü: **Dürnach · Wegschleife und Grüninsel**.

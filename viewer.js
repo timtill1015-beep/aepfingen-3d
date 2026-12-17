@@ -879,6 +879,38 @@ async function run(renderer){
   }
   return {C,main,walk,spur,P,arcs};
  })();
+ const kiesSchleife182=(()=>{
+  const A=roads[325].points.map(xy),C=A[6];
+  const cut=(i,L,W)=>{
+   const p=A[i],dx=p[0]-C[0],dz=p[1]-C[1],d=Math.hypot(dx,dz),u=[dx/d,dz/d],
+    center=[C[0]+u[0]*L,C[1]+u[1]*L];
+   return {i,u,center,rib:[1,-1].map(t=>[center[0]-t*u[1]*W*.5,center[1]+t*u[0]*W*.5])};
+  };
+  const south=cut(5,5.25,4.25),north=cut(7,5.40,4.20),west=cut(18,5.50,5.65),arms=[south,north,west];
+  const sorted=arms.flatMap((a,k)=>a.rib.map(p=>({p,k}))).sort((a,b)=>
+   Math.atan2(a.p[1]-C[1],a.p[0]-C[0])-Math.atan2(b.p[1]-C[1],b.p[0]-C[0]));
+  const P=[];
+  for(const [i,a] of sorted.entries()){
+   const b=sorted[(i+1)%sorted.length];P.push(a.p);
+   if(a.k===b.k)continue;
+   const H=a.p.map((p,j)=>.24*(p+b.p[j])+.52*C[j]);
+   for(let j=1;j<9;j++){const t=j/9,u=1-t;P.push(a.p.map((p,k)=>u*u*p+2*u*t*H[k]+t*t*b.p[k]));}
+  }
+  const station=A.slice(1).map((b,j)=>Math.hypot(b[0]-A[j][0],b[1]-A[j][1]));
+  const width=[1.40,1.42,1.46,1.48,1.59,1.82,1.85,1.83,1.79,1.88,2.01,2.00,1.91,1.86,1.88,1.90,2.27,2.72,2.97,1.86];
+  const nearest=(x,z)=>{
+   let best={d:Infinity,s:0,w:1.4};let start=0;
+   for(let i=1;i<A.length;i++){
+    const [a,b]=A[i-1],[c,e]=A[i],dx=c-a,dz=e-b,l=station[i-1],t=T.MathUtils.clamp(((x-a)*dx+(z-b)*dz)/(l*l),0,1);
+    const d=Math.hypot(x-a-dx*t,z-b-dz*t);
+    if(d<best.d)best={d,s:start+t*l,w:T.MathUtils.lerp(width[i-1],width[i],t)};
+    start+=l;
+   }
+   return best;
+  };
+  return {A,C,arms,south,north,west,P,width,nearest,station};
+ })();
+
  const lo178=-884.5,hi178=-516,west179=819.8,east179=right,top181=-846.75;
  const main178=[95,228,230,154,229,325],regions178=new Map(main178.map(i=>[i,[]]));
  function cutZ178(P,z,sign,axis=1){
@@ -900,13 +932,14 @@ async function run(renderer){
    [230,'Osthang · kurzer Verbindungsweg','gravel_58',0xc3bfb0,.30],
    [154,'Osthang · westlicher Feldweganschluss','gravel_58',0xb7b4a1,.39],
    [229,'Osthang · Hofzufahrt über den Parallelweg','gravel_58',0xceccc1,.30],
-   [325,'Osthang · nördlicher Abzweig am Modellrand','gravel_58',0xc6c2b2,.33]
+   [325,'Osthang · nördlicher Abzweig und Wegschleife','gravel_58',0xe0dace,.31]
   ];
   const len=(([a,b],[c,d])=>Math.hypot(c-a,d-b));
   const links=roads[95].points.slice(2,9).map(xy),length=links.slice(1).map((b,j)=>len(links[j],b));
   const station=[0];for(const d of length)station.push(station.at(-1)+d);
   const v=p=>'vec2('+p.map(x=>Number(x).toFixed(5)).join(',')+')';
   const pScale=v([right-left,bottom-top]),pStart=v([left,top]);
+  const loopEval182=kiesSchleife182.A.slice(1).map((b,j)=>'probe178(P,'+v(kiesSchleife182.A[j])+','+v(b)+','+kiesSchleife182.width[j].toFixed(4)+',closest182);').join('\n');
   const roadEval=links.slice(1).map((b,j)=>'probe178(P,'+v(links[j])+','+v(b)+','+station[j].toFixed(4)+',closest178);').join('\n');
   for(const [id,n,texture,color,normal] of defs){
    const verts=[],uv=[];
@@ -921,15 +954,15 @@ async function run(renderer){
    if(!verts.length)continue;
    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));
    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();geo.computeBoundingSphere();
-   const mat=streetMaterial(texture,1.8,normal,color);mat.customProgramCacheKey=()=> 'osthang181-'+id;
+   const mat=streetMaterial(texture,1.8,normal,color);mat.customProgramCacheKey=()=> 'osthang182-'+id;
    mat.onBeforeCompile=shader=>{
     shader.uniforms.ortho178=aerialEdgeMap168;shader.uniforms.photo178=aerialEdgeOn168;
-    const seam179=id===154?'vRoad178.x-'+west179:id===229?'100.':id===325?'vRoad178.y-('+top181+')':
+    const seam179=id===154?'vRoad178.x-'+west179:(id===229||id===325)?'100.':
       'min(vRoad178.y-('+lo178+'),'+hi178+'.-vRoad178.y)';
     shader.vertexShader='varying vec2 vRoad178;\n'+shader.vertexShader.replace('#include <begin_vertex>',
      '#include <begin_vertex>\nvRoad178=position.xz;');
-    shader.fragmentShader='varying vec2 vRoad178;uniform sampler2D ortho178;uniform float photo178;\n'+(id===95?
-     'void probe178(vec2 P,vec2 a,vec2 b,float start,inout vec2 best){vec2 D=b-a;float L=length(D);float s=clamp(dot(P-a,D)/(L*L),0.,1.);float d=length(P-a-D*s);if(d<best.x)best=vec2(d,start+L*s);}\n':'')+
+    shader.fragmentShader='varying vec2 vRoad178;uniform sampler2D ortho178;uniform float photo178;\n'+([95,325].includes(id)?
+     'void probe178(vec2 P,vec2 a,vec2 b,float start,inout vec2 best){vec2 D=b-a;float L=length(D);float s=clamp(dot(P-a,D)/(L*L),0.,1.);float d=length(P-a-D*s);if(d<best.x)best=vec2(d,start+L*s);}\nvec3 under182(sampler2D t,vec2 uv){return texture2D(t,uv).rgb;}\n':'')+
      shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
       vec2 P=vRoad178;
@@ -955,6 +988,14 @@ async function run(renderer){
        float north179=smoothstep(-880.,-874.,P.y)*(1.-smoothstep(-835.,-827.,P.y));
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.67,.66,.64),dash178*rim179*north179*.49);
        `:''}
+      ${id===325?`vec2 closest182=vec2(999.,0.);
+       ${loopEval182}
+       float rim182=smoothstep(.70,1.02,closest182.x/max(closest182.y,.5));
+       float dust182=.94+.09*sin(P.x*.59-P.y*.63)*cos(P.y*.91);
+       float grass182=smoothstep(.32,.91,.53+.31*cos(P.x*.804-P.y*1.41));
+       diffuseColor.rgb*=mix(vec3(dust182),vec3(.80,.83,.66),rim182*grass182*.45);
+       if(photo178>.5)diffuseColor.rgb=mix(diffuseColor.rgb,under182(ortho178,oldUv178),.23*rim182);
+      `:''}
      `).replace('#include <tonemapping_fragment>',`
       #include <tonemapping_fragment>
       if(photo178>.5){
@@ -967,7 +1008,7 @@ async function run(renderer){
    };
    const mesh=new T.Mesh(geo,mat);mesh.name=n;mesh.receiveShadow=true;root.add(mesh);
   }
-  root.userData.hang178={regions178,lo178,hi178,h,lift:roadLift35,west179,east179,top181};
+  root.userData.hang178={regions178,lo178,hi178,h,lift:roadLift35,west179,east179,top181,loop182:kiesSchleife182};
  }
 
 
@@ -1029,6 +1070,22 @@ async function run(renderer){
     const [a,b]=line,L=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(L>apron179.dist.at(-1)+1)line.splice(1,0,...apron179.dist.map(d=>a.map((v,k)=>T.MathUtils.lerp(v,b[k],d/L))));
    }
+   if(item===roads[325]){
+    // Round the small mapped kinks without moving the shared fork vertex.
+    // The control point sits on the original line and at most 1.85 m
+    // of either side is used to interpolate the visible curve.
+    const corners=line.slice(),smooth=[];
+    for(const [i,B] of corners.entries()){
+     if(i<9||i>=corners.length-1){smooth.push(B);continue;}
+     const a=corners[i-1],c=corners[i+1],A=Math.hypot(B[0]-a[0],B[1]-a[1]),C=Math.hypot(B[0]-c[0],B[1]-c[1]),
+      d=Math.min(1.85,A*.24,C*.24),P=B.map((v,k)=>T.MathUtils.lerp(v,a[k],d/A)),Q=B.map((v,k)=>T.MathUtils.lerp(v,c[k],d/C));
+     smooth.push(P);
+     for(let j=1;j<=6;j++){
+      const t=j/6,u=1-t;smooth.push(B.map((v,k)=>P[k]*u*u+2*u*t*v+Q[k]*t*t));
+     }
+    }
+    line.splice(0,line.length,...smooth);
+   }
    if(line.length<2||item===roads[243]||item===roads[256]||item===roads[242]||item===roads[253])continue;
    const w=(item.width??2)*.5,tone=/track|path|footway/.test(item.kind)?gravel:asphalt;
    const normal=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);return [-dz/l,dx/l];};
@@ -1039,7 +1096,7 @@ async function run(renderer){
     const ux=l>.0001?mx/l:b[0],uz=l>.0001?mz/l:b[1];
     const inLength=i?Math.hypot(x-line[i-1][0],z-line[i-1][1]):Infinity;
     const outLength=i+1<line.length?Math.hypot(x-line[i+1][0],z-line[i+1][1]):Infinity;
-    const localW=apron179?.width[i]??w;
+    const localW=apron179?.width[i]??(item===roads[325]?kiesSchleife182.nearest(...line[i]).w:w);
     const scale=Math.min(1.85*localW,localW/Math.max(.54,ux*b[0]+uz*b[1]),Math.max(localW,Math.min(inLength,outLength)*.73));
     return [[x+ux*scale,z+uz*scale],[x-ux*scale,z-uz*scale]];
    });
@@ -1168,6 +1225,12 @@ async function run(renderer){
     if(item===roads[167]&&i===3)after=waldpfad170.n.rib;
     if(item===roads[167]&&i===4){before=waldpfad170.s.rib;after=waldweg171.rib;}
     if(item===roads[166]&&i===1)before=waldweg171.rib;
+    if(item===roads[325]){
+     const K=kiesSchleife182,isC=p=>Math.hypot(p[0]-K.C[0],p[1]-K.C[1])<.009;
+     const branch=p=>K.arms.reduce((a,b)=>Math.hypot(...p.map((x,j)=>x-K.A[a.i][j]))<Math.hypot(...p.map((x,j)=>x-K.A[b.i][j]))?a:b);
+     if(isC(line[i]))after=branch(line[i-1]).rib.slice().reverse();
+     if(isC(line[i-1]))before=branch(line[i]).rib;
+    }
     const [a,b]=before,[c,d]=after;
     if((item===roads[167]&&i===2)||(item===roads[166]&&i<=3))waldwegRibs171.push({a,b,c,d});
     // This reach is drawn once by the photo-aligned Saubachkurve mesh.
@@ -1215,10 +1278,10 @@ async function run(renderer){
     }else if(east178===230||east178===229||east178===154||east178===325){
      const Q=[a,c,d,b];
      const ins=east178===229?cutZ178(Q,east179,-1,0):
-      east178===154?cutZ178(Q,west179,1,0):east178===325?cutZ178(Q,top181,1):[Q];
+      east178===154?cutZ178(Q,west179,1,0):east178===325?[Q]:[Q];
      regions178.get(east178).push(...ins);
      footprint64=east178===154?footprint64.flatMap(P=>cutZ178(P,west179,-1,0)):
-      east178===325?footprint64.flatMap(P=>cutZ178(P,top181,-1)):[];
+      [];
     }else if(item===roads[153]){
      footprint64=footprint64.flatMap(P=>cutZ178(P,east179,1,0));
     }
@@ -1246,6 +1309,7 @@ async function run(renderer){
     }
    }
   }
+  regions178.get(325).push(kiesSchleife182.P);
   for(const tri of trisWest82){
    const g=terrainCover(tri,roadLift35,()=>[0,0]);
    for(const v of g.attributes.position.array)local64.push(v);
@@ -1402,6 +1466,37 @@ async function run(renderer){
  }
  drapedRoads35(roads.filter(r=>!r.bridge));
  osthangStrasse178();
+ function inselVegetation182(){
+  const p=[],rgb=[],plants=[],palette=[0x4b663b,0x597341,0x687d43,0x7d8956,0x44583d].map(c=>new T.Color(c));
+  let seed=182657;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  for(let i=0;i<2400;i++){
+   const south=r()<.30,z=south?-873+r()*20:-911+r()*29,
+    center=south?1025.5+(z+864)*.27:1018.6+(z+897)*.34,x=center+(r()-.5)*(south?23.6:25.8);
+   const v=south?((z+863)/9)**2+((x-center)/10.8)**2:((z+896.6)/14.4)**2+((x-center)/10.6)**2;
+   const hit=kiesSchleife182.nearest(x,z),canopy=.68+.24*Math.cos(x*1.12+Math.sin(z*.89))*Math.sin(z*1.05);
+   if(v>1||hit.d<hit.w+.87||r()>canopy*(1-.55*v))continue;
+   const y=h(x,z),height=.12+r()*.24,clump=r()>.82;
+   plants.push({x,y,z,clearance:hit.d-hit.w});
+   for(let j=0;j<(clump?9:5);j++){
+    const a=6.283*r(),ax=Math.cos(a),az=Math.sin(a),w=.016+r()*.025,
+     X=x+(r()-.5)*.29,Z=z+(r()-.5)*.29,Y=h(X,Z)-.035,
+     k=(.54+r()*.52)*height*(clump?1.57:1),d=k*(.31+r()*.49),
+     A=[X-az*w,Y,Z+ax*w],B=[X+az*w,Y,Z-ax*w],mid=[X+ax*d*.46,Y+k*.57,Z+az*d*.46],
+     C=[mid[0]-az*w*.63,mid[1],mid[2]+ax*w*.63],D=[mid[0]+az*w*.63,mid[1],mid[2]-ax*w*.63],E=[X+ax*d,Y+k,Z+az*d];
+    p.push(...A,...B,...C,...C,...B,...D,...C,...D,...E);
+    const color=palette[(r()*palette.length)|0].clone().multiplyScalar(.80+r()*.24);
+    for(const light of [.53,.54,.87,.87,.54,.87,.87,.87,1.22])rgb.push(...color.clone().multiplyScalar(light).toArray());
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();geo.computeBoundingSphere();
+  const grass=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.99}));
+  grass.name='Osthang · Gras und niedriger Bewuchs in der Wegschleife';
+  grass.userData.insel182={plants};
+  scene.add(grass);
+ }
+ inselVegetation182();
 
  // Two checked crossings share the exact approach edges. Each strip is
  // clipped to the terrain grid before it is lifted, so the shared edge also
@@ -2244,11 +2339,28 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
       float stony181=(1.-smoothstep(1.58,2.39,abs(side181)));
       vec3 tint181=mix(vec3(.135,.169,.087),vec3(.30,.278,.219),stony181*.48);
       diffuseColor.rgb=mix(diffuseColor.rgb,tint181*gr181*shade181,blend181*.78);
+     }
+     if(mw176.x>995. && mw176.x<1064. && mw176.z> -923. && mw176.z< -847.){
+      // Three observed soft ground patches, not added access roads.
+      float q182=length((mw176.xz-vec2(1024.,-878.))*vec2(.047,.212));
+      float side182=length((mw176.xz-vec2(1045.,-881.))*vec2(.109,.088));
+      float west182=length((mw176.xz-vec2(1007.,-868.))*vec2(.146,.093));
+      float wet182=max(1.-smoothstep(.58,1.11,q182),
+       max(1.-smoothstep(.52,1.10,side182),1.-smoothstep(.55,1.12,west182))*.57);
+      if(wet182>.001){
+       vec2 q=mw176.xz*.61+vec2(.23*mw176.z,-.24*mw176.x);
+       float g182=clamp(dot(texture2D(meadowTex176,q).rgb,vec3(.23,.66,.11))*3.30,.64,1.44);
+       float c182=dot(diffuseColor.rgb,vec3(.26,.64,.10));
+       float gr182=mix(.48,1.06,smoothstep(.05,.46,c182));
+       float vign182=1.-smoothstep(42.,105.,distance(cameraPosition,mw176));
+       vec3 earth182=mix(vec3(.228,.209,.166),vec3(.42,.389,.326),smoothstep(.55,.67,wet182));
+       diffuseColor.rgb=mix(diffuseColor.rgb,earth182*g182*gr182,wet182*vign182*.78);
+      }
      }`);
   };
   mat.userData.meadow176={texture:'grass_path_2',singleGround:true,range:[30,93]};
  }
- groundMat.customProgramCacheKey=()=> 'ground-grass-detail-181';
+ groundMat.customProgramCacheKey=()=> 'ground-grass-detail-182';
  installMeadowShade176(groundMat);
  function meadowUfer176(){
   if(!valid)return;
@@ -2302,7 +2414,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     return {url,tex:{value:tex},rect:{value:boxUv},active:{value:0}};
    });
    img.name='Luftbild · eine einzige Geländeschicht';
-   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-181';
+   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-182';
    installMeadowShade176(img,shader=>{
     const decl=patch.map((p,i)=>{
      shader.uniforms['orthoPatch'+i]=p.tex;shader.uniforms['orthoRect'+i]=p.rect;shader.uniforms['orthoActive'+i]=p.active;
@@ -24417,6 +24529,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg182View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=1044.4,z=-866.4,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:64;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+5.25,z);controls.target.set(1024.5,h(1024.5,-888.0)+.72,-888.0);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg181View').onclick=()=>{

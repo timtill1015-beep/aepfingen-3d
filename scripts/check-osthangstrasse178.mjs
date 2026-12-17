@@ -33,7 +33,7 @@ const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 assert.equal(typeof els.get('schiessberg178View').onclick,'function');
 const g=scene.getObjectByName('Dürnach · Osthangstraße und Parallelweg');
 const [asphalt,path,link,west,east,spur181]=g.children;
-const {regions178,lo178,hi178,h,lift,west179,east179,top181}=g.userData.hang178;
+const {regions178,lo178,hi178,h,lift,west179,east179,top181,loop182}=g.userData.hang178;
 assert.equal(g.children.length,6);
 assert.ok(asphalt.name.includes('Fahrbahn')&&path.name.includes('Parallelweg')&&link.name.includes('Verbindungsweg'));
 assert.ok(regions178.get(230).length>0);
@@ -158,7 +158,40 @@ assert.equal(query(east,east179-.037,nz(east179-.037)).length,1);
 assert.equal(query(east,east179+.037,nz(east179+.037)).length,0);
 const z0=top181,q0=atZ(arm,z0+.025).C,q1=atZ(arm,z0-.025).C;
 assert.equal(query(spur181,...q0).length,1);
-assert.equal(query(regular,...q1).length,1);
+assert.equal(query(spur181,...q1).length,1);
+assert.equal(query(regular,...q1).length,0);
+assert.equal(typeof els.get('schiessberg182View').onclick,'function');
+assert.equal(loop182.arms.length,3);
+assert.ok(Math.hypot(...loop182.A[19].map((x,i)=>x-loop182.C[i]))<.001);
+let loopHits=0;
+for(let i=1;i<arm.length;i++){
+ const a=arm[i-1],b=arm[i],dist=Math.hypot(a[0]-b[0],a[1]-b[1]);
+ for(let d=.43;d<dist-.13;d+=.67){
+  const [x,z]=mix(a,b,d/dist);
+  if(z>top181-.3||Math.hypot(x-loop182.C[0],z-loop182.C[1])<5.7)continue;
+  const nx=(a[1]-b[1])/dist,nz=(b[0]-a[0])/dist;
+  for(const off of [-.64,.013,.66]){
+   const X=x+off*nx,Z=z+off*nz,hit=query(spur181,X,Z);
+   assert.equal(hit.length,1,`clear loop geometry at ${i}:${X},${Z}`);
+   assert.ok(Math.abs(hit[0].point.y-h(X,Z)-lift)<.002);
+   assert.equal(query(regular,X,Z).length,0);
+   loopHits++;
+  }
+ }
+}
+for(const {center,u,rib} of loop182.arms)for(const d of [-.03,.03]){
+ for(const t of [.20,.45,.69]){const q=mix(...rib,t).map((x,i)=>x+d*u[i]);assert.equal(query(spur181,...q).length,1,`junction seam at ${q}`);}
+ const q=center.map((x,i)=>x+d*u[i]);assert.equal(query(spur181,...q).length,1);
+}
+assert.equal(query(spur181,...loop182.C).length,1);
+for(const q of [[1016.2,-895.4],[1017.8,-901.7],[1011.4,-889.1],[1021.7,-891.9],[1022.6,-868.4]])assert.equal(query(spur181,...q).length,0);
+const bp=scene.getObjectByName('Osthang · Gras und niedriger Bewuchs in der Wegschleife').userData.insel182.plants;
+for(const {x,z,clearance} of bp){
+ assert.ok(clearance>=.86);
+ assert.equal(query(spur181,x,z).length,0);
+}
+assert.ok(loopHits>590&&bp.length>420,`${loopHits} ${bp.length}`);
+console.log(`${loopHits} loop/approach probes, three round join ribs, ${bp.length} plants, both clear inner islands`);
 const saumb=scene.getObjectByName('Dürnach · Saumbäume am östlichen Wirtschaftsweg');
 assert.equal(saumb.userData.hang177.placed.length,11);
 assert.ok(saumb.userData.hang177.placed.every(t=>t.clearance>=.24));

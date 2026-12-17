@@ -851,3 +851,13 @@ Die Ansicht von August 2023 an der [L266](https://www.google.com/maps/@?api=1&ma
 zeigt dort einen dichten mehrstämmigen Gehölzsaum. Pflanzenformen und
 genaue Höhen sind Annäherungen. Verdeckte Fenster und Türen wurden nicht
 ergänzt.
+
+## 2.17 · Beiger Giebel an der Äpfinger Straße
+
+[Giebel und Straßenfassade, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.152964,9.8657735&heading=102&pitch=2).
+Der verputzte LoD2-Baukörper hat zwei ausgeschnittene Giebelfenster, drei
+schmale Fenster unterm Traufrand und zwei Öffnungen unten an der Straße.
+Rollladen, Laibungen und Fensterbänke sind räumlich ausgeführt. Genaue
+Öffnungsmaße und Materialfarben sind visuell angenähert. Der Straßenbelag
+setzt am östlichen Abschnitt an und wurde am schmalen Giebelabschnitt mit
+dem DOP20 abgeglichen; Kleinsteinpflaster liegt außerhalb der Fahrbahn.

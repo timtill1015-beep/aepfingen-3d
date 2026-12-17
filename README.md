@@ -469,3 +469,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die acht Dachflächen der vier zusammenhängenden Teile iiBCG, c2nAV, c2nAU und c2nST behalten ihre LoD2-Form. LGL-DOP20 zeigt rote Dächer, drei Solarfelder und den hellen Hof an der östlichen Zufahrt. Die Modulteilungen sind geschätzt.
 - Die [Straßenaufnahme von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1528344,9.862654&heading=185&pitch=5) zeigt den geschnittenen Heckenrand und Giebel darüber. Die Hecke hat räumlich modellierte Blätter, und die Zufahrt ist ans Gelände angepasst. Verdeckte Fenster und Türen sind nicht ergänzt.
 - Szenentest: `node scripts/check-hofL266-213.mjs`.
+
+### 2.14 · Gemauerter Bogen in der Böschung
+
+- Der [Straßenblick von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1529279,9.86348&heading=180&pitch=4) zeigt einen Ziegelbogen mit grauen Steinwangen, ein davorstehendes geschlossenes Gitter und Bewuchs. Die sichtbare Öffnung hat einen kurzen modellierten Innenbogen; Funktion und weiterer Verlauf sind nicht verifiziert.
+- Das Gelände um den Eingang ist fein unterteilt und am sichtbaren Boden abgesenkt, damit das grobe Höhenraster nicht in die Öffnung ragt. Bordnaher Asphalt und Randlinie sind an die Höhen angepasst. Kleine Maße sind aus den Bildproportionen geschätzt.
+- Szenentest: `node scripts/check-bogen214.mjs`.

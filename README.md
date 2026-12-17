@@ -414,3 +414,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Am gegenüberliegenden Wohnhaus DEBW_001000c2nBH entstanden vier tief gesetzte Fenster mit rotbraunen Rahmen, Fensterbänken, sichtbare Sparrenköpfe und ein niedriger grauer Carport auf vier Stahlstützen. Der Unterstand bleibt durchsehbar; nicht als geschlossener Block modelliert. [Straßenaufnahme, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1533763,9.863051&heading=195&pitch=5).
 - Pflaster, heller Steingarten, einzelne Polsterpflanzen und die Solarfelder auf dem hinteren Dach wurden mit LGL-DOP20 abgeglichen. Kleine Maße und Panelteilung angenähert; keine frei erfundenen Fenster an verdeckten Fassaden.
 - Szenentest: `node scripts/check-bergcarport204.mjs`.
+
+### 2.05 · Klinkergiebel und dunkle Garage am Äpfinger Berg
+
+- Am Nachbargrundstück DEBW_001000c2nBP / DEBW_001000c2nBO: sandfarbener Klinkergiebel mit sechs eingeschnittenen Öffnungen, rotem Ziegeldach, gläsernem Eingangsvorbau und dunklem Sektionaltor. [Straßenblick auf Haus und Garage, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1533763,9.863051&heading=207&pitch=3).
+- [Die näher aufgenommene Straßenkante](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1532319,9.8626993&heading=207&pitch=3) zeigt eine Naturstein-Stützmauer mit Stabgitter und geschnittener Hecke. Einzelsteine, Draht, Sichtschutzfeld und Pflaster sind modelliert. Zufahrten und Solarfelder mit LGL-DOP20 abgeglichen; Feinmaße und Modulteilung angenähert.
+- Szenentest: `node scripts/check-bergmauer205.mjs`.

@@ -333,6 +333,24 @@ async function run(renderer){
  }
  // Shared cross-sections at every bend; drape both halves onto the same
  // coarse/DGM1 triangles as the street-detail overlays. Bridges are separate.
+ let haupt140Ribs=null;
+ const rankManholeCenter140=[103.57,-310.25];
+ const rankManhole140=Array.from({length:30},(_,i)=>{
+  const t=i*Math.PI*2/30;return [rankManholeCenter140[0]+.322*Math.cos(t),rankManholeCenter140[1]+.322*Math.sin(t)];
+ });
+ function paintRoad140(mat){
+  mat.customProgramCacheKey=()=> 'north-asphalt-repair140';
+  mat.onBeforeCompile=shader=>{
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 tn140;').replace('#include <begin_vertex>','#include <begin_vertex>\ntn140=position.xz;');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 tn140;').replace('#include <map_fragment>',`#include <map_fragment>
+    vec2 d140=tn140-vec2(83.62,-343.05);
+    vec2 q140=vec2(dot(d140,vec2(.615,.788)),dot(d140,vec2(-.788,.615)));
+    float seam140=max(abs(q140.x)-.55,abs(q140.y)-.86)+.011*sin(q140.y*44.0)*sin(q140.x*38.0);
+    float patch140=1.0-smoothstep(-.012,.013,seam140);
+    diffuseColor.rgb*=1.0-.17*patch140;
+   `);
+  };
+ }
  const roadLift35=.035;
  let breiteRims67=null,berblingerRim95=null,berblingerSouth96=null,berblingerRims97=null,berblingerDrain97=null,ulmerRim98=null,ulmerRim99=null,berblingerMouth98=[];
  const breiteWestPavement82=[
@@ -470,6 +488,7 @@ async function run(renderer){
     const scale=Math.min(1.85*w,w/Math.max(.54,ux*b[0]+uz*b[1]),Math.max(w,Math.min(inLength,outLength)*.73));
     return [[x+ux*scale,z+uz*scale],[x-ux*scale,z-uz*scale]];
    });
+   if(item===roads[6])haupt140Ribs=crossSections;
    if(item===roads[80]){
     berblingerMouth98=[0,1].map(i=>[crossSections[i][0],crossSections[i+1][0],crossSections[i+1][1],crossSections[i][1]]);
     berblingerRim95=crossSections.slice(3,9).map(r=>r[0]);berblingerSouth96=crossSections.slice(2,9).map(r=>r[1]);
@@ -536,6 +555,7 @@ async function run(renderer){
      const drainBounds=boundsWest82(berblingerDrain97.poly);
      if(hitWest82(currentBounds82,drainBounds))footprint64=footprint64.flatMap(part=>outside67(part,berblingerDrain97.poly));
     }
+    if(item===roads[6]&&i===12)footprint64=footprint64.flatMap(subject=>outside67(subject,rankManhole140));
     for(const tri of footprint64){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
      if((item===roads[81]&&i>=line.length-5)||(item===roads[6]&&i>=line.length-3)){for(const v of p)haupt107Pos.push(v);}
@@ -561,7 +581,7 @@ async function run(renderer){
   }
   add(regular,'Straßen · an Geländedreiecke angepasst',roadGroup);
   const joint107=new T.Mesh(terrainCover(junction107.hull,roadLift35,(x,z)=>[x*.45,z*.45]),streetMaterial('asphalt_04',2.45,.42,0x989589));
-  joint107.name='Hauptstraße · lückenlose Vierwege-Einmündung';joint107.receiveShadow=true;scene.add(joint107);
+  paintRoad140(joint107.material);joint107.name='Hauptstraße · lückenlose Vierwege-Einmündung';joint107.receiveShadow=true;scene.add(joint107);
   const approachGeom=new T.BufferGeometry(),uv107=[];
   for(let i=0;i<haupt107Pos.length;i+=3)uv107.push(haupt107Pos[i]*.45,haupt107Pos[i+2]*.45);
   approachGeom.setAttribute('position',new T.Float32BufferAttribute(haupt107Pos,3));approachGeom.setAttribute('uv',new T.Float32BufferAttribute(uv107,2));approachGeom.computeVertexNormals();
@@ -573,7 +593,7 @@ async function run(renderer){
    for(let i=0;i<local64.length;i+=3)uv.push(local64[i]/4.2,-local64[i+2]/4.2);
    geo.setAttribute('position',new T.Float32BufferAttribute(local64,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();geo.computeBoundingSphere();
    const localRoad=new T.Mesh(geo,streetMaterial('asphalt_04',4.2,.52,0xc0bdb3));
-   localRoad.name='Einmündung Breite Straße · texturierte Fahrbahn';localRoad.receiveShadow=true;scene.add(localRoad);
+   paintRoad140(localRoad.material);localRoad.name='Einmündung Breite Straße · texturierte Fahrbahn';localRoad.receiveShadow=true;scene.add(localRoad);
   }
 
   if(ulmer98.length){
@@ -19592,6 +19612,165 @@ float bachHairline134(vec2 p,vec2 a,vec2 b){
  }
  giebelhaeuser139();
 
+ function gehweg140(){
+  if(!haupt140Ribs?.length)return;
+  const g=new T.Group();g.name='Hauptstraße Nord · Gehweg und Laterne am Rankengiebel';scene.add(g);
+  const mk=(hex,roughness=.91,metalness=0,opts={})=>new T.MeshStandardMaterial({color:hex,roughness,metalness,...opts});
+  const sett=streetMaterial('setts_61',1.22,.58,0xd3cbb6),asphalt=streetMaterial('asphalt_04',2.24,.47,0xb7b2a7),
+        plinthMat=streetMaterial('rock_wall_02',1.20,.67,0xaaa79c),loam=streetMaterial('grass_path_2',1.74,.61,0x72804e);
+  const wood=mk(0x53432f),metal=mk(0x494e4a,.59,.33),glass=mk(0xd0ccb0,.46,.10),
+   roughIron=mk(0x6a6860,.80,.36,{side:T.DoubleSide}),darkIron=mk(0x4d4a43,.83,.33,{side:T.DoubleSide}),boss=mk(0x777368,.78,.28);
+  const v=(x,y,z)=>new T.Vector3(x,y,z),lerp=T.MathUtils.lerp;
+  function take(side,z){
+   const line=haupt140Ribs.map(p=>p[side]);
+   for(let i=1;i<line.length;i++){
+    const [x0,z0]=line[i-1],[x1,z1]=line[i];if(z<=z0&&z>=z1)return [lerp(x0,x1,(z0-z)/(z0-z1)),z];
+   }
+  }
+  function line(side,z0,z1){
+   return [take(side,z0),...haupt140Ribs.map(p=>p[side]).filter(q=>q[1]<z0&&q[1]>z1),take(side,z1)];
+  }
+  function surface(name,poly,m,offset){
+   const scale=m.userData.meters??1,q=terrainCover(poly,offset,(x,z)=>[x/scale,-z/scale]);
+   const o=new T.Mesh(q,m);o.name=name;o.receiveShadow=true;g.add(o);return o;
+  }
+  function strip(name,A,B,m,lift){return surface(name,[...A,...B.slice().reverse()],m,lift);}
+  const end0=[104.64,-311.28],end1=[95.55,-327.70],front0=[106.15,-312.32],front1=[99.02,-330.38];
+  const south=line(0,-302.50,end0[1]);south[south.length-1]=end0;
+  const north0=line(0,end1[1],-357.18);north0[0]=end1;
+  const zs=[-332.8,-335.3,-338.44,-342.21,-346.1,-350.72,-354.17,-357.18];
+  const north=[...north0.slice(0,-1),...zs.map(z=>take(0,z))].sort((a,b)=>b[1]-a[1]);
+  const eBreak=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+  const innerSouth=south.map(([x,z],i)=>i===south.length-1?eBreak(end0,front0,.31):[x+.55,z+.22]);
+  const innerNorth=north.map(([x,z],i)=>i===0?eBreak(end1,front1,.157):[x+.56+.055*Math.sin(z*.29),z+.23]);
+  const gap=(z,a,b)=>T.MathUtils.smoothstep(z,a,a+.63)*(1-T.MathUtils.smoothstep(z,b-.60,b));
+  const drops=[[-342.00,-339.80],[-352.41,-350.78]];
+  const padGrade=(x,z)=>.037+.044*(1-Math.max(...drops.map(([a,b])=>gap(z,a,b))))*(.85+.15*Math.sin(z*.14)**2);
+  const southFeet=south.map(([x,z],i)=>i===south.length-1?front0:[x+1.57+(i%2)*.12,z+.47]);
+  const northFeet=north.map(([x,z],i)=>{
+   if(i===0)return front1;
+   let width=2.31;
+   if(z>-341.2&&z<-334)width=2.52+.22*Math.sin((z+341.2)*.57);
+   return [x+width,z+.45];
+  });
+  const w=line(1,-303.5,-353.2),wi=w.map(([x,z])=>[x-.64,z-.24]),wo=w.map(([x,z])=>[x-1.54,z-.50]);
+  const dist=(x,z,path)=>{
+   let d=Infinity;
+   for(let i=1;i<path.length;i++){
+    const [a,b]=path[i-1],[c,e]=path[i],u=c-a,v=e-b,
+     t=T.MathUtils.clamp(((x-a)*u+(z-b)*v)/(u*u+v*v),0,1);
+    d=Math.min(d,Math.hypot(x-a-u*t,z-b-v*t));
+   }return d;
+  };
+  const walkGrade=(rim,close,maxGrade)=>(x,z)=>{
+   const cross=T.MathUtils.smoothstep(dist(x,z,rim),.015,.64),end=close?T.MathUtils.smoothstep(dist(x,z,close),.01,.71):1;
+   return lerp(.035,typeof maxGrade==='function'?maxGrade(x,z):maxGrade,Math.min(cross,end));
+  };
+  const patches=[];
+  patches.push(strip('Rankengiebel · Pflasterrinne südlich des Vorplatzes',south,innerSouth,sett,.035));
+  patches.push(strip('Rankengiebel · südlicher Gehweg zum Vorplatz',innerSouth,southFeet,asphalt,walkGrade(innerSouth,[innerSouth.at(-1),front0],padGrade)));
+  patches.push(strip('Hauptstraße Nord · durchgehende nördliche Pflasterrinne',north,innerNorth,sett,.035));
+  patches.push(strip('Hauptstraße Nord · Gehweg mit abgesenkten Übergängen',innerNorth,northFeet,asphalt,walkGrade(innerNorth,[innerNorth[0],front1],padGrade)));
+  patches.push(strip('Hauptstraße Nord · Pflasterband gegenüber',w,wi,sett,.035));
+  patches.push(strip('Hauptstraße Nord · befestigter Fußweg gegenüber',wi,wo,asphalt,walkGrade(wi,null,.063)));
+  function box(name,p,mat,x,y,z,w,H,d){
+   const m=new T.Mesh(new T.BoxGeometry(w,H,d),mat);m.name=name;m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;p.add(m);return m;
+  }
+  function tube(name,p,mat,points,r){
+   const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(c=>v(...c))),Math.max(8,points.length*5),r,8,false),mat);m.name=name;m.castShadow=true;m.receiveShadow=true;p.add(m);
+  }
+  // The garden is set back from the street edge. Fill the missing
+  // forecourt, but follow the back edge of the path rather than overlay it.
+  const gapRim=northFeet.filter(p=>p[1]>=-341.78);
+  const gardenFront=[...gapRim,[90.73,-341.83],[93.12,-338.28],[95.42,-337.24],[98.03,-334.39],[99.02,-330.38]];
+  surface('Nachbarhaus · befestigter Zwischenraum bis zum Gartenbeet',gardenFront,streetMaterial('asphalt_04',2.11,.55,0xbeb9ad),
+   (x,z)=>lerp(walkGrade(innerNorth,[innerNorth[0],front1],padGrade)(x,z),.055,T.MathUtils.smoothstep(dist(x,z,gapRim),.015,.75)));
+  let seed=140621;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  // A few tufts appear between setts in the footage. Geometry is
+  // intentionally limited to the narrow band, not the walking surface.
+  const blades=[],greens=[];
+  for(const [side,z0,z1] of [[0,-311.72,-326.9],[0,-332.3,-356.8],[1,-309.1,-350.9]]){
+   for(let i=0;i<88;i++){
+    const z=lerp(z0,z1,rnd()),[x]=take(side,z),X=x+(side?-1:1)*(.10+rnd()*.27),y=h(X,z)+.038;
+    const c=new T.Color([0x73824b,0x81864e,0x56643e,0x90905e][i%4]);
+    for(let k=0;k<3;k++){
+     const a=rnd()*Math.PI*2,h=.023+.074*rnd()**2,D=.013+rnd()*.037;
+     blades.push(X-.007*Math.cos(a),y,z-.007*Math.sin(a),X+.007*Math.cos(a),y,z+.007*Math.sin(a),X+D*Math.sin(a),y+h,z-D*Math.cos(a));
+     for(const m of [.74,.89,1.10])greens.push(m*c.r,m*c.g,m*c.b);
+    }
+   }
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(blades,3));geo.setAttribute('color',new T.Float32BufferAttribute(greens,3));geo.computeVertexNormals();
+  const grass=new T.Mesh(geo,mk(0xffffff,.99,0,{side:T.DoubleSide,vertexColors:true}));grass.name='Pflaster · vereinzelte Grashalme in den Fugen';g.add(grass);
+  // Low stone garden base and dark pickets just beyond the neighboring house.
+  const fenceZ0=-345.46,fenceZ1=-356.72,N=80;
+  const fenceLine=z=>[take(0,z)[0]+2.40,z+.444];
+  const base=(z)=>h(...fenceLine(z));
+  function segment(a,b,mat,name,wide,high){
+   const d=b.clone().sub(a),c=a.clone().lerp(b,.5),p=box(name,g,mat,c.x,c.y,c.z,d.length()+.018,high,wide);p.quaternion.setFromUnitVectors(v(1,0,0),d.normalize());
+  }
+  for(let i=0;i<33;i++){
+   const A=lerp(fenceZ0,fenceZ1,i/33),B=lerp(fenceZ0,fenceZ1,(i+1)/33),[ax,az]=fenceLine(A),[bx,bz]=fenceLine(B),
+      a=base(A),b=base(B);
+   segment(v(ax,a+.114,az),v(bx,b+.114,bz),plinthMat,'Gartenzaun · Sockel aus Naturstein',.239,.305);
+   segment(v(ax,a+.277,az),v(bx,b+.277,bz),plinthMat,'Gartenzaun · abgeschrägter Sockelabschluss',.246,.061);
+  }
+  const posts=new T.InstancedMesh(new T.BoxGeometry(1,1,1),wood,N),o=new T.Object3D();
+  posts.name='Gartenzaun · einzelne dunkle Holzlatten';posts.castShadow=true;posts.receiveShadow=true;
+  for(let i=0;i<N;i++){
+   const z=lerp(fenceZ0+.03,fenceZ1-.03,i/(N-1)),[x,Z]=fenceLine(z),H=.692+rnd()*.062;
+   o.position.set(x,base(z)+.30+H/2,Z);o.scale.set(.061,H,.047);o.rotation.set(0,.27+rnd()*.066,(rnd()-.55)*.018);o.updateMatrix();posts.setMatrixAt(i,o.matrix);posts.setColorAt(i,new T.Color().setScalar(.77+rnd()*.38));
+  }
+  posts.computeBoundingSphere();g.add(posts);
+  for(let i=0;i<12;i++){
+   const a=lerp(fenceZ0,fenceZ1,i/12),b=lerp(fenceZ0,fenceZ1,(i+1)/12),[x,z]=fenceLine(a),[X,Z]=fenceLine(b);
+   for(const H of [.448,.82])segment(v(x+.041,base(a)+H,z),v(X+.041,base(b)+H,Z),wood,'Gartenzaun · rückseitiger Querriegel',.043,.061);
+  }
+  const soilLine=Array.from({length:15},(_,i)=>fenceLine(lerp(fenceZ0,fenceZ1,i/14))),soilFar=soilLine.map(([x,z],i)=>[x+.91+.16*Math.sin(i*.72),z-.15]);
+  strip('Gartenzaun · schmaler bepflanzter Rand',soilLine,soilFar,loam,.044);
+  const hedge=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),mk(0xffffff,.93),660);
+  hedge.name='Gartenzaun · gestaffelte Hecke aus Blattgruppen'; hedge.receiveShadow=true;hedge.castShadow=true;
+  const hDummy=new T.Object3D();
+  for(let i=0;i<660;i++){
+   const j=i%13,z=lerp(fenceZ0-.22,fenceZ1+.20,j/12)+(rnd()-.52)*.91,[x,z0]=fenceLine(z),
+    H=1.13+.48*Math.sin(j*.78)**2+.31*(j%4===0),f=.25+rnd()*.74,ang=rnd()*Math.PI*2,r=(.18+.45*Math.sin(f*Math.PI))*Math.sqrt(rnd()),
+    X=x+.78+r*Math.cos(ang),Z=z0+r*Math.sin(ang),s=.049+.12*rnd();
+   hDummy.position.set(X,h(X,Z)+H*f,Z);hDummy.scale.set(s*(1.72+rnd()*.76),s*(.64+rnd()*.77),s*(1.32+rnd()));hDummy.rotation.set(rnd()*3,ang,rnd()*3);
+   hDummy.updateMatrix();hedge.setMatrixAt(i,hDummy.matrix);hedge.setColorAt(i,new T.Color([0x4c6430,0x354c25,0x657a40,0x3e562c,0x526c32][i%5]).multiplyScalar(.69+rnd()*.51));
+  }
+  hedge.computeBoundingSphere();g.add(hedge);
+  // Photo-visible curved street light. Its surveyed height is not known.
+  const lampZ=-346.24,[lampX]=take(0,lampZ),lx=lampX+1.93,ly=h(lx,lampZ)+padGrade(lx,lampZ)-.023;
+  const lamp=new T.Group();lamp.name='Hauptstraße Nord · Glockenleuchte am Gartenzaun';lamp.position.set(lx,ly,lampZ);lamp.rotation.y=.35;g.add(lamp);
+  function piece(name,geo,mat,x,y,z){
+   const m=new T.Mesh(geo,mat);m.name=name;m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;lamp.add(m);return m;
+  }
+  piece('Leuchte · dunkler Mast',new T.CylinderGeometry(.040,.059,3.98,14),metal,0,1.99,0);
+  piece('Leuchte · eingesenkte Fußmanschette',new T.CylinderGeometry(.070,.075,.29,14),metal,0,.148,0);
+  tube('Leuchte · Stahlbogen',lamp,metal,[[0,3.93,0],[0,4.35,0],[-.13,4.61,.008],[-.38,4.72,.005],[-.57,4.63,.002],[-.69,4.41,0],[-.70,4.23,0]],.027);
+  const ring=[[0,-.033],[.184,-.033],[.177,.018],[.121,.072],[.078,.140],[.034,.215],[0,.225]];
+  piece('Leuchte · Glockenschirm',new T.LatheGeometry(ring.map(q=>new T.Vector2(...q)),23),metal,-.70,4.04,0);
+  const bulb=piece('Leuchte · matte Glashaube',new T.SphereGeometry(.144,21,10),glass,-.70,4.012,0);bulb.scale.y=.48;
+  // Real circular cut-out in the former asphalt triangles.
+  const pts=rankManhole140;
+  const plate=surface('Hauptstraße Nord · bündige Gussabdeckung',pts,roughIron,.041);
+  const [mx,mz]=rankManholeCenter140,Y=h(mx,mz)+.043;
+  const t=new T.Mesh(new T.RingGeometry(.258,.293,35),darkIron);t.name='Gussabdeckung · eiserner Außenring';t.rotation.x=-Math.PI*.5;t.position.set(mx,Y+.003,mz);g.add(t);
+  for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
+   const wx=mx+i*.037,wz=mz+j*.037;if(Math.hypot(wx-mx,wz-mz)>.226)continue;
+   const o=box('Gussabdeckung · eingeprägte Gussraute',g,boss,wx,h(wx,wz)+.047,wz,.020,.011,.022);o.rotation.y=Math.PI*.25;o.castShadow=false;
+  }
+  g.userData.verge140={south,north,innerSouth,innerNorth,northFeet,w,wi,patches:patches.map(m=>m.name),cover:plate.name,fenceZ0,fenceZ1};
+ }
+ gehweg140();
+
+ $('gehweg140View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=96.38,z=-320.82,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?83:57;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.72,z);controls.target.set(90,y+.82,-338.1);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
  $('rankengiebel139View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=108.21,z=-302.11,y=h(x,z);

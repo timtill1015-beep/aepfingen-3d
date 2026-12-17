@@ -840,3 +840,14 @@ nur am kartierten Anschluss in die Hauptstraße; dahinter bleibt der
 Grünkeil erhalten. Aufweitungen und Gartenweg sind nach dem amtlichen
 DOP20 gesetzt. Ränder unter Baumkronen sind angenähert; keine neuen
 Fassadenöffnungen aus dem Luftbild abgeleitet.
+
+## 2.16 · Walmdach und Nebengebäude hinter dem östlichen Gehölzsaum
+
+Das amtliche DOP20 zeigt ein graues Walmdach mit hellem Dachaufsatz und
+zwei anschließende braungraue Nebengebäudedächer. Die acht Dachflächen
+folgen LoD2, mit getrennten Materialoberflächen, einem modellierten
+Dachaufsatz unbekannter Funktion und einem durchgehenden Dachabschluss.
+Die Ansicht von August 2023 an der [L266](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.152981,9.8644367&heading=182&pitch=7)
+zeigt dort einen dichten mehrstämmigen Gehölzsaum. Pflanzenformen und
+genaue Höhen sind Annäherungen. Verdeckte Fenster und Türen wurden nicht
+ergänzt.

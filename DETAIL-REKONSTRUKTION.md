@@ -912,3 +912,14 @@ Sockelöffnungen, ein liegendes Dachfenster und einen Metallzaun mit
 Rautenband. Die acht Öffnungen sind geometrisch ausgeschnitten. Zaunstäbe,
 Rauten und der Durchgang sind räumlich ausgeführt. Maße der Öffnungen,
 genaue Lage des Zauns und die Kiesabgrenzung sind visuell angenähert.
+
+## 2.23 · Backsteinhof und Straßenanschluss hinter der Kurve
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1526516,9.8667174&heading=50&pitch=7)
+zeigt den roten Backsteingiebel mit sichtbaren Fachwerkhölzern, den
+hell verputzten hinteren Hofteil, graue Tore und einen breiten Kieshof.
+Die fünf Dachflächen behalten die LoD2-Geometrie. Balken, Laibungen und
+Torbretter sind räumlich ausgeführt; die Ziegeloberfläche ist nach dem
+Straßenbild generiert. DOP20 diente als Lagevorlage für Hof, Gehweg und
+den Anschluss der L266 an die Bahnhofstraße. Material, Öffnungsmaße
+und genaue Hofkanten sind rekonstruiert, nicht vermessen.

@@ -395,3 +395,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Bei DEBW_001000c2nB3 zeigen [die Straßenbilder von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1540419,9.8649037&heading=195&pitch=3) ein schmales Rundbogenfenster, einen Holzbalkon am Giebel und zwei Dachfenster zur Straße. Die sichtbaren Öffnungen sind geometrisch ausgeschnitten. Podest und Stufen rekonstruieren den dauerhaften Zugang; Gerüst und Dämmplatten aus der Bauphase sind nicht eingebaut.
 - Amtliche Dachform aus LoD2, Solarfläche und Zufahrten mit LGL-DOP20 abgeglichen. Kleine Maße und Modulteilung angenähert; keine erfundenen Fenster auf der verdeckten Rückseite.
 - Szenentest: `node scripts/check-rundbogen201.mjs`.
+
+### 2.02 · Garage mit Dachterrasse am oberen Eichweg
+
+- Die [Straßenaufnahme von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1536697,9.8639995&heading=270&pitch=4) zeigt zwei weiße Garagentore, eine Dachterrasse mit geschmiedet wirkendem Geländer und eine seitliche Betontreppe. Torlaibungen, Stufen, Dachpodest und die Geländeröffnung sind räumlich gebaut. Autos und das mobile Zelt sind nicht Teil des Gebäudes.
+- Grundlage: amtliche Konturen für DEBW_001000c2nBi und DEBW_001000c2nBj. Die gepflasterte Auffahrt und das Solarfeld des Wohnhauses dahinter wurden mit LGL-DOP20 abgeglichen. Kleine Maße und die Modulteilung sind angenähert; die in den Straßenbildern verdeckte Wohnhausfassade hat keine erfundenen Fenster.
+- Szenentest: `node scripts/check-terrasse202.mjs`.

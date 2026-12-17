@@ -147,3 +147,8 @@ Am kartierten Knoten zum Schießberg ist die Fahrbahn ebenfalls als durchgehende
 ### Vorschau 1.51: Hof am Abzweig Schießberg/Auhaldenstraße
 
 Der Straßenbogen führt mit eigener Asphaltgeometrie bis hinter den Abzweig. Am inneren Rand liegen ein schmaler Pflasterstreifen, ein befestigter Randweg und die helle Hofzufahrt. Ein Wohnhaus und zwei Flachdachbauten behalten die amtlichen LoD2-Grundformen, haben aber jetzt texturierte Dachflächen, Sockel und Dachkanten. Das Satteldach hat getrennte Firstkappen, Traufen und Regenrinnen. Hang und Vorgarten sind modelliert und mit Strauchgruppen besetzt. Grundlage: LGL LoD2, DOP20 und OSM. Aus dem Luftbild sind keine Fassadenöffnungen ableitbar; diese bleiben bewusst offen.
+
+### Vorschau 1.52: Winkelgiebel und zweite Hofzufahrt am Schießberg
+
+Das versetzte Dach des Gebäudes DEBW_001000c21ui und das Nachbargebäude DEBW_001000c21uk behalten ihre amtlichen LoD2-Formen und bekommen strukturierte Dachflächen, getrennte Firstkappen, Traufen und Sockel. Der Randweg setzt mit identischer Endkante am bisherigen Abschnitt an. Zwei modellierte Hofflächen, begrünte Hänge und Sträucher ersetzen den groben Luftbildboden. Der Stichweg am Schießberg ist als eigene Fahrfläche an die Hauptspur angebunden. Grundlage: LGL LoD2 und DOP20 sowie OSM. Materialgrenzen und Begrünung sind Näherungen, Fassadenöffnungen sind aus dem Luftbild nicht belegbar.
+Am Stichweg entstehen beidseitige Splittsäume und begrünte Übergänge vom Fahrbahnrand zum Hofgelände.

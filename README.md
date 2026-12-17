@@ -364,3 +364,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Zwei benachbarte Bauten, DEBW_001000c2nBo und DEBW_001000iiBC3, behalten amtliche LGL-LoD2-Konturen und neun individuelle Dachflächen. Das dunkle Walmdach hat texturierte Flächen, räumliche Traufen und Grate; der helle Nebenbau eine schlanke dunkle Dachblende. Die Sockel schließen bei Bedarf an das DGM an.
 - Hof, Hauszugang, Grünfläche und gebogene 3D-Hecke folgen dem [LGL-DOP20](https://www.lgl-bw.de/). Die genaue Pflasterart und Dachdetails sind angenähert; ohne bestätigten Straßenblick keine neuen Fenster oder Tore. Die Luftaufnahme wird nicht auf Hauswände projiziert.
 - Szenentest: `node scripts/check-grottehof196.mjs`.
+
+### 1.97 · Straßenfassade und offener Carport
+
+- Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1540728,9.8651756&heading=337&pitch=6) bestätigt auf der Südseite zwei graue Garagentore unter einem Balkon, dunkle Glasfelder in der Loggia, Rollläden und einen versetzten Eingang. Öffnungen, Laibungen, Stufen und Brüstung sind echte Geometrie, keine Fototexturen. Abmessungen der kleinen Bauteile aus der Perspektive angenähert.
+- Der helle Nebenbau ist kein geschlossener Block, sondern ein offener Carport. Das amtliche Dach steht auf Stahlpfosten und Holzträgern; Pflaster läuft darunter weiter. Die verdeckte Rückseite des Wohnhauses bleibt unverändert.
+- Szenentest: `node scripts/check-grottefront197.mjs`.

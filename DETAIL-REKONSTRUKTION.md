@@ -1027,3 +1027,11 @@ angeordnet. In der Sichtfeldprüfung am Kirchhof ging die Zahl der zur
 Darstellung eingereichten Objekte von 16.258 auf 2.529 zurück. Das ist
 keine Aussage über die Bildrate auf einem bestimmten Gerät.
 Siehe [Astra-Prüfprotokoll](ASTRA-PRUEFPROTOKOLL.md).
+
+## 2.32 · Nachladen und Sichtfeld am Fluss
+
+Das detaillierte Dürnach-Ufer bleibt vollständig modelliert, wird im
+flüssigen Modus jedoch abschnittsweise gerendert. Auf Touch-Geräten folgen
+weiter entfernte Nah-Luftbilder erst bei Annäherung. Der Sulminger
+Brückenkopf wurde an Einmündung, Gehwegen, Geländer und Dachanschluss
+korrigiert. Siehe [Messungen und Geometrieprüfung](LEISTUNG-232.md).

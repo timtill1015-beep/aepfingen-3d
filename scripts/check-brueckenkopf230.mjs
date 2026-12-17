@@ -62,3 +62,78 @@ for(const [adj,k] of [[ribs[0],1],[ribs[1],0]]){
  }
 }
 console.log({roof:roof.length,windowsAndVents:holes.length,boards:board.length,sidewalkProbes:probes,sharedEdgeProbes:seams});
+
+// 2.32: old tests only sampled the middle of the walk. Probe both sides of
+// the actual asphalt edge, including the final metres in orthophoto mode.
+const {lamp,signPost,sign,join,apron}=g.userData.kopf230;
+const roads232=[...bridge.deck,...scene.getObjectByName('Baltringer Straße · Dächer, Vorplätze und Kurvenanschluss').userData.baltringer228.road];
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),center=r=>mix(...r,.5);
+let kerbs=0,roofRays=0,apronRays=0;
+for(const [adj,k] of [[ribs[0],1],[ribs[1],0]]){
+ const [a,b]=adj,D=center(b).map((v,i)=>v-center(a)[i]),L=Math.hypot(...D);
+ for(let s=.04;s<Math.min(L,k?29:9.55)-.005;s+=.04){
+  assert(hit(roads232,...mix(center(a),center(b),s/L)).length,'road centre unpaved');
+  for(const j of [0,1]){
+   const edge=mix(a[j],b[j],s/L),point=d=>edge.map((v,i)=>v+normals[k][i]*d*(j?-1:1));
+   assert(hit(roads232,...point(-.002)).length,'gap at edge of asphalt');
+   assert(!hit(curb,...point(-.002)).length,'curb covers asphalt');
+   assert(!hit(roads232,...point(.002)).length,'asphalt extends beneath curb');
+   assert(hit(curb,...point(.002)).length,'gap at inner curb: '+[s,k,j,point(.002)]);kerbs++;
+  }
+ }
+}
+for(const mast of [lamp,signPost]){
+ const {x,z}=mast.position,p=hit(walk,x,z)[0];
+ assert(p&&!hit(roads232,x,z).length,'pole standing in roadway');
+ const depth=p.point.y-new T.Box3().setFromObject(mast).min.y;
+ assert(depth>0&&depth<.04,'pole not seated on paving');
+}
+const clearance=new T.Vector3(0,0,1).applyQuaternion(sign.quaternion).dot(sign.position.clone().sub(signPost.position));
+assert(clearance>signPost.geometry.parameters.radiusTop+.02,'post intersects sign face');
+for(const post of bridge.rails){
+ const {x,z}=post.position;
+ assert(Math.abs(hit(bridge.walk,x,z)[0].point.y-new T.Box3().setFromObject(post).min.y)<.0002,'unsupported railing post');
+}
+const south=scene.getObjectByName('Sulmingen · weißer Giebel und Dürnachbrücke');
+for(const {p,n} of bridge.holes){
+ const N=new T.Vector3(n[0],0,n[1]).normalize();ray.set(new T.Vector3(...p).addScaledVector(N,.71),N.clone().negate());
+ assert(!ray.intersectObject(south,true).some(a=>a.distance<.74&&a.object.name.endsWith('Außenwand')),'original wall obstructs lower window');
+}
+const wall=[[1032.43,184.42],[1038.80,173.16],[1039.30,172.29],[1042.64,168.30]];
+for(let j=1;j<wall.length;j++)for(let i=1;i<=100;i++){
+ const w=mix(wall[j-1],wall[j],i/101);
+ for(let d=.015;d<1.10;d+=.015){
+  const pos=w.map((v,k)=>v-d*normals[1][k]);
+  const count=[walk,curb,apron].filter(group=>hit(group,...pos).length).length;
+  assert.equal(count,1,'gap or overlap between facade and paving: '+pos);apronRays++;
+ }
+}
+// Inspect sections between both measured LoD2 gable edges independently of
+// the generated 3D seam; neither an interior gable nor a single wedge works.
+const A=[1038.8,173.16],B=[1045.67,177.35],L=Math.hypot(B[0]-A[0],B[1]-A[1]);
+const U=B.map((v,i)=>(v-A[i])/L),N=new T.Vector3(-U[1],0,U[0]);
+const top=(s,a,b,c,p)=>{const u=(p[0]-A[0])*U[0]+(p[1]-A[1])*U[1];return s<u?a+(b-a)*s/u:b+(c-b)*(s-u)/(L-u);};
+for(let s=.01;s<L;s+=.02){
+ const low=top(s,15.83,20.02,16.63,[1041.96,175.08]),high=top(s,15.85,20.34,15.62,[1042.18,175.22]);
+ for(let j=0;j<5;j++){
+  const p=new T.Vector3(A[0]+s*U[0],low+(high-low)*(j+.5)/5,A[1]+s*U[1]);
+  ray.set(p.addScaledVector(N,-.2),N);
+  assert(ray.intersectObject(join).some(a=>a.distance<.4),'roof connection open');roofRays++;
+ }
+}
+const sill=g.getObjectByName('Fenster · äußere Sohlbank');
+const sillGround=hit(apron,sill.position.x,sill.position.z)[0];
+assert(sillGround&&new T.Box3().setFromObject(sill).min.y>sillGround.point.y+.1,'paving obscures lower sill');
+
+let upperErr=0,rayMiss=0;
+for(let i=1;i<bridge.ribs.length;i++)for(let j=0;j<2;j++)for(let r=1;r<100;r++){
+ const p=mix(bridge.ribs[i-1][j],bridge.ribs[i][j],r/100),q=(d)=>p.map((x,k)=>x+bridge.normal[k]*d*(j?-1:1));
+ const bot=hit(bridge.deck,...q(-.002))[0].point.y;
+ const top=hit(bridge.walk,...q(.002))[0].point.y;
+ upperErr=Math.max(upperErr,Math.abs(top-bot-.115));
+ const [x,z]=q(-.03); ray.set(new T.Vector3(x,bot+.057,z),new T.Vector3(bridge.normal[0]*(j?-1:1),0,bridge.normal[1]*(j?-1:1)));
+ if(!ray.intersectObject(bridge.kerbs).some(x=>x.distance<.05))rayMiss++;
+}
+assert.equal(rayMiss,0,'open bridge kerb');
+assert(upperErr<.009,'deviation from 115 mm kerb exceeds tolerance');
+console.log({kerbs,apronRays,roofRays,postSeats:bridge.rails.length,bridgeKerbs:396});

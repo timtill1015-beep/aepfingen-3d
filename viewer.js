@@ -1452,7 +1452,8 @@ async function run(renderer){
   const regular={pos:[],rgb:[]},near=new Map(),local64=[],local150=[],masks150=[],node150=[],caps150=[],armFaces150=[],caps151=[],armFaces151=[],masks151=[],caps152=[],armFaces152=[],masks152=[],breiteQuads67=[],approach85=[],ulmer98=[],haupt107Pos=[],schiessberg156Road=[],schiessbergWalk159=[],schiessbergSpur159=[],aushubRoad160=[],auhaldenNorth162=[],mozartRoad164=[],mozartTrack167=[],trail170=[],forestTrack170=[];
   // The two OSM records are one physical road. Process them as one
   // centerline so the turn at the intermediate node gets one shared miter.
-  const ordered=[roads[77],...items.filter(item=>item!==roads[77]&&item!==roads[222])];
+  // The Sulmingen side roads are trimmed against the whole Baltringer Straße, not against a rectangular crop.
+  const ordered=[roads[77],roads[208],...items.filter(item=>item!==roads[77]&&item!==roads[222]&&item!==roads[208])];
   const boundsWest82=poly=>[Math.min(...poly.map(p=>p[0])),Math.max(...poly.map(p=>p[0])),Math.min(...poly.map(p=>p[1])),Math.max(...poly.map(p=>p[1]))];
   const hitWest82=(a,b)=>a[1]>b[0]&&a[0]<b[1]&&a[3]>b[2]&&a[2]<b[3];
   const trisWest82=T.ShapeUtils.triangulateShape(breiteWestPavement82.map(v=>new T.Vector2(...v)),[]).map(t=>t.map(i=>breiteWestPavement82[i]));
@@ -1567,7 +1568,7 @@ async function run(renderer){
     const scale=Math.min(1.85*localW,localW/Math.max(.54,ux*b[0]+uz*b[1]),Math.max(localW,Math.min(inLength,outLength)*.73));
     return [[x+ux*scale,z+uz*scale],[x-ux*scale,z-uz*scale]];
    });
-   if(item===roads[92]){ribStart229=crossSections.at(-1).map(p=>p.slice());priorRib230=crossSections.at(-3).map(p=>p.slice());}
+   if(item===roads[92]){ribStart229=crossSections.at(-1).map(p=>p.slice());priorRib230=crossSections.at(-2).map(p=>p.slice());}
    if(item===roads[208]){ribEnd229=crossSections[0].map(p=>p.slice());roadRibs230.push(...crossSections);}
    if(item===roads[147])crossSections[crossSections.length-1]=[[721.47,183.04],[721.47,176.04]];
    if(item===roads[246]){
@@ -1927,13 +1928,13 @@ async function run(renderer){
      }
      footprint64=footprint64.flatMap(Q=>outside67(Q,roadBox227));
     }
-    if(item===roads[208]&&hitWest82(boundsWest82([a,b,c,d]),[1018,1045,163,190])){
-     const Q=[[1018,163],[1045,163],[1045,190],[1018,190]];
-     for(const tri of footprint64){
-      const in229=cutZ178(tri,1018,1,0).flatMap(q=>cutZ178(q,1045,-1,0)).flatMap(q=>cutZ178(q,163,1,1)).flatMap(q=>cutZ178(q,190,-1,1));
-      keepRoad229.push(...in229.filter(q=>q.length>=3));
-     }
-     footprint64=footprint64.flatMap(q=>outside67(q,Q));
+    if(item===roads[67]||item===roads[93]||item===roads[102]){
+     for(const q of keepRoad229)if(hitWest82(currentBounds82,boundsWest82(q)))footprint64=footprint64.flatMap(part=>outside67(part,q));
+    }
+    if(item===roads[208]||item===roads[67]){
+     // Keep the entire stretch in orthophoto mode. Remove it from the generic road pass.
+     keepRoad229.push(...footprint64.filter(q=>q.length>=3));
+     footprint64=[];
     }
     if(item===roads[92]){
      // The 2.27 patch already owns the first section; adopt only what remains.
@@ -3102,10 +3103,11 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  const baltringerTile189={value:null},baltringerOn189={value:0},baltringerRect189={value:new T.Vector4(947,-375,1034,-280)};
  const sonnen187={value:null},sonnenOn187={value:0},sonnenRect187={value:new T.Vector4(948,-502,right,-352)};
  const hoch185={value:null},hochAktiv185={value:0},hochRect185={value:new T.Vector4(654,top,right,-466)};
+ let warmDop232=null;
  const hochButton185=$('detailAerial185');
  hochButton185.disabled=true;
  hochButton185.onclick=()=>{
-  if(!hoch185.value)return;
+  if(!hoch185.value)return;needsRender230=true;
   hochAktiv185.value=1-hochAktiv185.value;
   hochButton185.setAttribute('aria-pressed',String(hochAktiv185.value===1));
   hochButton185.textContent=hochAktiv185.value?'▣ Osthang-Detail an':'▧ Osthang-Detail aus';
@@ -3144,7 +3146,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     if(hang&&!hang190.value)hang190.value=tex;
     if(baltringer&&!baltringerTile189.value)baltringerTile189.value=tex;
     if(sonnen&&!sonnen187.value)sonnen187.value=tex;
-    return {url,tex:sharp?hoch185:sonnen?sonnen187:baltringer?baltringerTile189:hang?hang190:feld?feldPhoto191:steg?stegPhoto193:kreuz?kreuzPhoto194:hangK?hangPhoto195:{value:tex},rect:{value:boxUv},active:sharp?hochAktiv185:sonnen?sonnenOn187:baltringer?baltringerOn189:hang?hangOn190:feld?feldOn191:steg?stegOn193:kreuz?kreuzOn194:hangK?hangOn195:{value:0},sharp,sonnen,baltringer,hang,feld,steg,kreuz,hangK};
+    return {url,xa,xb,za,zb,tex:sharp?hoch185:sonnen?sonnen187:baltringer?baltringerTile189:hang?hang190:feld?feldPhoto191:steg?stegPhoto193:kreuz?kreuzPhoto194:hangK?hangPhoto195:{value:tex},rect:{value:boxUv},active:sharp?hochAktiv185:sonnen?sonnenOn187:baltringer?baltringerOn189:hang?hangOn190:feld?feldOn191:steg?stegOn193:kreuz?kreuzOn194:hangK?hangOn195:{value:0},sharp,sonnen,baltringer,hang,feld,steg,kreuz,hangK};
    });
    img.name='Luftbild · eine einzige Geländeschicht';
    img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-185';
@@ -3164,13 +3166,44 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
      .replace('#include <map_fragment>','#include <map_fragment>\n'+over);
    });
    img.userData.layer124={patchCount:patch.length,kind:'single-ground-surface'};
-   for(const p of patch)loader.load(p.url,image=>{
-    prepare(image);p.tex.value=image;p.active.value=1;
-    if(p.sharp){
-     hochButton185.disabled=false;
-     hochButton185.setAttribute('aria-pressed','true');hochButton185.textContent='▣ Osthang-Detail an';
+   // The base aerial image covers every patch. In fast touch mode only
+   // warm nearby overlays; keep source dimensions and shared shader uniforms.
+   const pending232=new Set(patch),toggleSharp232=hochButton185.onclick;
+   const manual232=(p,text)=>{
+    hochButton185.disabled=false;hochButton185.textContent=text;
+    hochButton185.onclick=()=>load232(p);
+   };
+   const load232=p=>{
+    if(p.requested)return;
+    p.requested=true;pending232.delete(p);
+    if(!pending232.size)warmDop232=null;
+    if(p.sharp){hochButton185.disabled=true;hochButton185.textContent='▧ Osthang-Detail lädt';}
+    loader.load(p.url,image=>{
+     prepare(image);p.tex.value=image;p.active.value=1;needsRender230=true;
+     if(p.sharp){
+      hochButton185.onclick=toggleSharp232;hochButton185.disabled=false;
+      hochButton185.setAttribute('aria-pressed','true');hochButton185.textContent='▣ Osthang-Detail an';
+     }
+    },undefined,()=>{
+     p.requested=false;
+     if(p.sharp)manual232(p,'Osthang-Detail erneut laden');
+     console.warn('Nah-Luftbild nicht geladen: '+p.url);
+    });
+   };
+   const close232=(p,q)=>Math.max(0,p.xa-q.x,q.x-p.xb)**2+Math.max(0,p.zb-q.z,q.z-p.za)**2<=360**2;
+   if(touch&&!detailMode230){
+    const center={x:0,z:0};
+    for(const p of patch){
+     if(close232(p,center))load232(p);
+     else if(p.sharp)manual232(p,'Osthang-Detail laden');
     }
-   },undefined,()=>console.warn('Nah-Luftbild nicht geladen: '+p.url));
+    warmDop232=()=>{
+     if(!aerialEdgeOn168.value)return;
+     for(const p of pending232){
+      if(detailMode230||close232(p,camera.position)||(!flight&&close232(p,controls.target)))load232(p);
+     }
+    };
+   }else for(const p of patch)load232(p);
    let photoOn35=false;
    const apply=enabled=>{
     needsRender230=true;photoOn35=enabled;aerialEdgeOn168.value=enabled?1:0;
@@ -3179,7 +3212,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     photoButton.setAttribute('aria-pressed',String(enabled));photoButton.textContent=enabled?'▣ Luftbild an':'▧ Luftbild aus';
    };
    photoButton.disabled=false;photoButton.onclick=()=>apply(!photoOn35);apply(true);
-  },undefined,()=>{photoButton.textContent='Luftbild nicht geladen';});
+  },undefined,()=>{photoButton.textContent='Luftbild nicht geladen';hochButton185.hidden=true;});
  }else{photoButton.hidden=true;hochButton185.hidden=true;}
 
  const walls=new T.MeshStandardMaterial({color:0xe9d9bc}),roofs=[0x865647,0x995f50,0x7d746a,0xa7735c,0x6d7068].map(color=>new T.MeshStandardMaterial({color}));const meshes=[];const mozartOsmRoof166=new T.MeshStandardMaterial({color:0x56595b,roughness:.94});let estimated=0;
@@ -7866,6 +7899,10 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   root.userData.baltringer228=stats;return added;
  }
  const baltringerIds228=baltringerEnsemble228();
+ function sulmingenSkin232(g,name,positions,material){
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.computeVertexNormals();
+   const m=new T.Mesh(geo,material);m.name=name;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
+  }
  function sulmingenBruecke229(){
   const g=new T.Group();g.name='Sulmingen · weißer Giebel und Dürnachbrücke';scene.add(g);
   const ids=new Set(),stats={holes:[],roofs:[],deck:[],walk:[],rails:[],apron:[],h};
@@ -7947,7 +7984,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   for(const [suffix,frontIdx] of [['iiBCs',3],['iiBCt',5]]){
    const b=city.find(b=>b[0]==='DEBW_001000'+suffix);if(!b)continue;ids.add(b[0]);
    for(const [i,[t,rs]] of b[3].entries()){
-    if(i===frontIdx&&(suffix==='iiBCs'))continue;
+    if(suffix==='iiBCs'&&(i===frontIdx||i===2))continue; // replace both the front gable and lower wall
     const m=face(suffix+(t===2?' · rotes Ziegeldach':' · Außenwand'),rs.map(pt),t===2?terracotta:plaster,t===2);if(t===2&&m)stats.roofs.push(m);
    }
    if(suffix==='iiBCs'){
@@ -7981,20 +8018,51 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    ground('Dürnachbrücke · deckungsgleiche Fahrbahn',deckPolys,asphalt,roadLift35,'deck',leveled);
    ground('Baltringer Straße · Anschluss auf der Gegenseite',keepRoad229,asphalt,roadLift35,'deck');
    const cuts=[...keepRoad227,...keepRoad228,...keepRoad229,...deckPolys];
+   const faces232=[],down232=new T.Vector3(0,-1,0),probe232=new T.Raycaster();
+   // Follow each terrain cut along the actual walk edge rather than drawing a chord
+   // across the bridge. The inner side is flush with the 115 mm raised kerb.
+   function skirt(mesh,a,b,depth){
+    const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),points=[];
+    const p=mesh.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){
+     const x=p.getX(i),z=p.getZ(i),s=((x-a[0])*dx+(z-a[1])*dz)/l;
+     if(Math.abs((x-a[0])*dz-(z-a[1])*dx)<.00015*l&&s>=-.00015&&s<=l+.00015)points.push([s,[x,p.getY(i),z]]);
+    }
+    points.sort((a,b)=>a[0]-b[0]);
+    const lower=([x,y,z])=>[x,y-depth,z];
+    for(let i=1;i<points.length;i++){
+     if(points[i][0]-points[i-1][0]<.00015)continue;
+     const A=points[i-1][1],B=points[i][1];
+     faces232.push(...A,...B,...lower(B),...A,...lower(B),...lower(A));
+    }
+   }
    for(const j of [0,1]){
     const sign=j?-1:1,edge=ribs.map(r=>r[j]),outer=edge.map(P=>P.map((q,i)=>q+n[i]*sign*1.32));
     const P=(f,d)=>{const a=f<.5?mix(edge[0],edge[1],f*2):mix(edge[1],edge[2],f*2-1);return a.map((q,i)=>q+sign*n[i]*d);};
     for(let i=1;i<edge.length;i++){
-     ground('Brücke · erhöhter Gehweg',[ [edge[i-1],edge[i],outer[i],outer[i-1]] ],walk,.035,'walk',(x,z,v)=>leveled(x,z,v)+.115,cuts);
-     const X=edge[i-1],Y=edge[i];face('Brücke · senkrechte Bordsteinkante',[[[X[0],leveled(...X,h(...X)+.035),X[1]],[Y[0],leveled(...Y,h(...Y)+.035),Y[1]],[Y[0],leveled(...Y,h(...Y)+.035)+.115,Y[1]],[X[0],leveled(...X,h(...X)+.035)+.115,X[1]]]],light);
+     const path=ground('Brücke · erhöhter Gehweg',[ [edge[i-1],edge[i],outer[i],outer[i-1]] ],walk,.035,'walk',(x,z,v)=>leveled(x,z,v)+.115,cuts);
+     skirt(path,edge[i-1],edge[i],.115);skirt(path,outer[i-1],outer[i],.32);
     }
-    const rail=(f,dy)=>{const [x,z]=P(f,1.23);return [x,leveled(x,z,h(x,z)+.035)+.115+dy,z];};
-    for(let i=0;i<=6;i++){
-     const f=.032+i*.151;stats.rails.push(rod('Brücke · Stahlpfosten',rail(f,0),rail(f,.98),.061,.061,rim));
-     if(i<6)for(const dy of [.14,.97])rod('Brücke · waagerechter Stahlholm',rail(f,dy),rail(f+.151,dy),.052,.052,rim);
+    // Sample the final triangles at each post, then interpolate from post to post
+    // so pickets touch both horizontal members even above the curved approach.
+    const seats=Array.from({length:7},(_,i)=>{
+     const [x,z]=P(.032+i*.151,1.23);
+     probe232.set(new T.Vector3(x,h(x,z)+6,z),down232);
+     const top=probe232.intersectObjects(stats.walk,false)[0]?.point.y;
+     return [x,top??(leveled(x,z,h(x,z)+.035)+.115),z];
+    });
+    const up=([x,y,z],dy)=>[x,y+dy,z];
+    for(const [i,p] of seats.entries()){
+     stats.rails.push(rod('Brücke · Stahlpfosten',p,up(p,.98),.061,.061,rim));
+     if(i===6)break;
+     const q=seats[i+1],bars=[12,11,12,12,11,12][i];
+     for(const dy of [.14,.97])rod('Brücke · waagerechter Stahlholm',up(p,dy),up(q,dy),.052,.052,rim);
+     for(let k=1;k<=bars;k++){
+      const b=mix(p,q,k/(bars+1));rod('Brücke · senkrechter Gitterstab',up(b,.14),up(b,.97),.023,.024,rim);
+     }
     }
-    for(let i=0;i<70;i++){const f=.041+i*.0128;rod('Brücke · senkrechter Gitterstab',rail(f,.179),rail(f,.94),.023,.024,rim);}
    }
+   stats.kerbs=sulmingenSkin232(g,'Brücke · Bordsteinkanten und Randträger',faces232,light);
    const apron=[[995.07,221.53],[999.47,216.94],[1003.40,216.79],[1005.85,219.16],[1001.57,226.59],[1006.11,230.45],[1002.08,233.69],[993.13,226.6]];
    const apron2=[[1004.17,214.82],[1008.57,212.23],[1015.72,210.03],[1019.57,211.44],[1015.21,216.92],[1019.02,219.71],[1017.5,222.96],[1012.96,217.49],[1005.44,218.89]];
    ground('Weißer Giebel · gepflasterte Auffahrt',triangles(apron),pave,.054,'apron',null,cuts);
@@ -8013,9 +8081,9 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  await previewTurn230();
  function brueckenkopf230(){
   const g=new T.Group();g.name='Sulmingen · Holzgiebel und durchgehende Gehwege';scene.add(g);
-  const added=new Set(),stats={holes:[],roof:[],board:[],walk:[],curb:[],h};
+  const added=new Set(),stats={holes:[],roof:[],board:[],walk:[],curb:[],apron:[],h};
   const paint=(color,roughness=.85,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
-  const plaster=streetMaterial('plastered_wall',2.45,.32,0xf2eee3),roof=streetMaterial('roof_tiles_14',1.8,.34,0xd78e72);
+  const plaster=streetMaterial('plastered_wall',2.45,.32,0xf2eee3),roof=streetMaterial('roof_tiles_14',1.8,.34,0xf0af90);
   const walk=streetMaterial('asphalt_02',1.5,.38,0xc3b9a7),stone=streetMaterial('concrete_pavers',1.5,.34,0xab9f90);
   const backing=paint(0x443630),post=paint(0x595c5c,.64,.29),zinc=paint(0x87908a,.66,.29),frameM=paint(0x7d7771),gray=paint(0x9c9b8e),glass=paint(0x444c4c,.36,.15);
   const V=p=>new T.Vector3(...p),pt=R=>Array.from({length:R.length/3},(_,i)=>R.slice(3*i,3*i+3)),mix=(a,b,t)=>a.map((v,i)=>T.MathUtils.lerp(v,b[i],t));
@@ -8064,7 +8132,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    }
   }
   const mk=(u,y,w,H,arch,vent=false)=>({u,y,w,H,vent,loop:opening(u,y,w,H,arch)});
-  const low=[mk(5.1,11.38,.49,1.0,true)],air=[mk(2.98,14.94,.58,.48,false,true)];
+  const low=[mk(5.1,11.80,.49,1.0,true)],air=[mk(2.98,14.94,.58,.48,false,true)];
   cut(front,'Brückenkopf · heller gemauerter Sockel mit Segmentbogenfenster',[[0,10.64],[front.L,10.64],[front.L,cap],[0,cap]],low,plaster);
   cut(front,'Brückenkopf · Schalung mit ausgeschnittener Lüftung',[[0,cap],[front.L,cap],[front.L,top(front.L)],[0,top(0)]],air,backing);
   cut(end,'Flussgiebel · gemauerter Sockel',[[0,10.64],[end.L,10.64],[end.L,endCap],[0,endCap]],
@@ -8098,11 +8166,31 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     const m=face(suffix+(k===2?' · rotes Ziegeldach':' · Außenwand'),rs.map(pt),k===2?roof:plaster,k===2);if(k===2&&m)stats.roof.push(m);
    }
   }
-  face('Dachanschluss · sichtbarer Giebelkeil über der niedrigeren Traufe',
-   [[[1038.80,15.83,173.16],[1045.67,16.63,177.35],[1045.67,15.62,177.35],[1041.96,19.96,175.08]]],backing);
+  // Two LoD2 buildings share a wall but not a ridge. Stitch only the strip between
+  // roof edges, splitting at both peaks and the point where the higher roof changes.
+  if(added.size===2){
+   const joins=[];
+   const row=suffix=>pt(city.find(b=>b[0]==='DEBW_001000'+suffix)[3][suffix==='c2nDB'?0:4][1][0]).sort((a,b)=>a[0]-b[0]);
+   const db=row('c2nDB'),dd=row('c2nDD');
+   const edgeAt=(a,x)=>{const j=x>a[1][0]?1:0;return mix(a[j],a[j+1],(x-a[j][0])/(a[j+1][0]-a[j][0]));};
+   function join(a,b){
+    const A=edgeAt(db,a),B=edgeAt(db,b),C=edgeAt(dd,b),D=edgeAt(dd,a),d=A[1]-D[1],e=B[1]-C[1];
+    if(d*e<0&&Math.min(Math.abs(d),Math.abs(e))>1e-6){
+     const x=T.MathUtils.lerp(a,b,d/(d-e));join(a,x);join(x,b);return;
+    }
+    joins.push(...A,...B,...C,...A,...C,...D);
+   }
+   const breaks=[db[0][0],db[1][0],dd[1][0],db[2][0]].sort((a,b)=>a-b);
+   for(let i=1;i<breaks.length;i++)join(breaks[i-1],breaks[i]);
+   stats.join=sulmingenSkin232(g,'Dachanschluss · versetzte Firste und Traufen',joins,backing);
+  }
   rod('Straßentraufe · Rinne',front.P(-.03,15.91,.083),front.P(front.L+.025,15.76,.083),.084,zinc);
-  rod('Wasserablauf · Rohr am Brückenkopf',front.P(.18,15.83,.12),front.P(.18,10.98,.12),.048,post);
-  rod('Traufe · Fußschiene für Schneefang',front.P(.41,16.36,-.38),front.P(front.L-.43,16.20,-.38),.044,frameM);
+  const drain=front.P(.18,0,.12);drain[1]=h(drain[0],drain[2])-.03;
+  rod('Wasserablauf · Rohr am Brückenkopf',front.P(.18,15.87,.12),drain,.048,post);
+  // Two red rails above the terracotta eave, supported on the actual roof slope.
+  const red=paint(0x9b472f,.65,.16),railP=(u,height)=>front.P(u,top(u)+.38+height,-.31);
+  for(const height of [.055,.186])rod('Traufe · Schneefang',railP(.31,height),railP(front.L-.31,height),.027,red);
+  for(let i=0;i<8;i++){const u=.4+(front.L-.8)*i/7;rod('Traufe · Schneefanghalter',railP(u,-.055),railP(u,.2),.019,red);}
   box(front,'Grauer Verteilerschrank · Fundament',1.63,10.98,.23,1.07,.27,.54,gray);
   box(front,'Grauer Verteilerschrank · Metallgehäuse',1.63,11.53,.22,1.00,.97,.49,zinc);
   box(front,'Grauer Verteilerschrank · Abdeckblech',1.63,12.042,.22,1.06,.075,.53,frameM);
@@ -8120,50 +8208,92 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     const m=new T.Mesh(G,mat);m.name=name;m.receiveShadow=true;g.add(m);stats[kind].push(m);return m;
    }
    const north=[old[2],roadRibs230[1],roadRibs230[2]],south=[old[0],priorRib230];
-   const center=(r)=>mix(r[0],r[1],.5);
+   const center=r=>mix(r[0],r[1],.5),M=center(north[0]),N=dirs[1],D=[N[1],-N[0]],rim=[];
+   const along=p=>(p[0]-M[0])*D[0]+(p[1]-M[1])*D[1];
+   const offset=p=>(p[0]-M[0])*N[0]+(p[1]-M[1])*N[1]-3.5;
+   const lane=(s,d)=>M.map((v,i)=>v+D[i]*s+N[i]*(3.5+d));
+   const wall=[[1032.43,184.42],[1038.80,173.16],[1039.30,172.29],[1042.64,168.30]];
+   const knots=wall.map(along);
+   const houseAt=s=>{
+    const i=s<knots[1]?0:s<knots[2]?1:2;
+    return mix(wall[i],wall[i+1],T.MathUtils.clamp((s-knots[i])/(knots[i+1]-knots[i]),0,1));
+   };
+   const height=(k,s)=>T.MathUtils.lerp(.115,k?.107:.068,T.MathUtils.smoothstep(Math.abs(s),0,k?12:7));
    for(const [adj,k] of [[north,1],[south,0]]){
     const cross=dirs[k],C=center(adj[0]);let S=0;
+    const H=(x,z)=>height(k,(x-C[0])*cross[1]-(z-C[1])*cross[0]);
+    const edgeWall=(A,B)=>{
+     const p=([x,z],hi)=>[x,h(x,z)+(hi ? .035+H(x,z) : -.025),z];
+     rim.push(...p(A,0),...p(B,0),...p(B,1),...p(A,0),...p(B,1),...p(A,1));
+    };
     for(let l=1;l<adj.length;l++){
      const a=adj[l-1],b=adj[l],P=center(a),Q=center(b),L=Math.hypot(Q[0]-P[0],Q[1]-P[1]);if(L<.01)continue;
-     const dx=(Q[0]-P[0])/L,dz=(Q[1]-P[1])/L,limit=k?29:9.55;
-     const dist=Math.min(L,limit-S);if(dist<=.01)break;
-     const H=(x,z)=>{const s=Math.abs((x-C[0])*cross[1]-(z-C[1])*cross[0]);return T.MathUtils.lerp(.115,k?.107:.068,T.MathUtils.smoothstep(s,0,k?12:7));};
+     const dist=Math.min(L,(k?29:9.55)-S);if(dist<=.01)break;
      const nseg=Math.ceil(dist/.58);
      for(const j of [0,1]){
-      const flag=j?-1:1,far=k?(j?1.69:1.55):(j?1.29:1.17);
+      const flag=j?-1:1,far=k?(j?1.69:1.55):(j?1.29:1.17),house=k&&j===0;
       const rib=(t,d)=>mix(a[j],b[j],t).map((w,i)=>w+flag*T.MathUtils.lerp(bridge.normal[i],cross[i],T.MathUtils.smoothstep(S+t*L,0,3.8))*d);
-      const Qs=[],Ss=[],edges=[];
-      for(let i=0;i<=nseg;i++){
-       const t=i/nseg*dist/L,x=S+t*L,w=T.MathUtils.lerp(1.32,far,T.MathUtils.smoothstep(x,0,k?10:4));
-       edges.push([rib(t,0),rib(t,k?.24:.13),rib(t,w)]);
-       if(i){const [A,B,E]=edges[i-1],[F,X,Y]=edges[i];Qs.push([B,X,Y,E]);Ss.push([A,F,X,B]);}
+      const Qs=[],Ss=[],apron=[],edges=[];
+      const stations=Array.from({length:nseg+1},(_,i)=>i/nseg*dist/L);
+      if(house)for(const s of knots){
+       const t=(s-along(a[j]))/(along(b[j])-along(a[j]));
+       if(t>0&&t<dist/L)stations.push(t);
       }
+      stations.sort((x,y)=>x-y);
+      for(const t of stations){
+       const x=S+t*L,A=rib(t,0),s=along(A);
+       let w=T.MathUtils.lerp(1.32,far,T.MathUtils.smoothstep(x,0,k?10:4));
+       // Narrow continuously where the white return approaches the roadway.
+       if(house)w=Math.min(w,offset(houseAt(s))-.08+.25*Math.max(0,s-knots[3]));
+       const B=rib(t,k?.24:.13),E=rib(t,w),F=house?houseAt(s):null;
+       if(edges.length){
+        const [U,V,W,X,prev]=edges.at(-1);
+        Qs.push([V,B,E,W]);Ss.push([U,A,B,V]);edgeWall(U,A);
+        if(house&&prev>=knots[0]-1e-5&&s<=knots[3]+1e-5){
+         apron.push([W,E,F,X]);
+         if(Math.abs(prev-knots[0])<1e-5)edgeWall(W,X);
+         if(Math.abs(s-knots[3])<1e-5)edgeWall(E,F);
+        }else edgeWall(W,E);
+       }
+       edges.push([A,B,E,F,s]);
+      }
+      const [A,B,E]=edges.at(-1);edgeWall(A,B);edgeWall(B,E);
       addGeo('Brückenkopf · anschließender Gehweg',Qs,walk,'walk',(x,z,v)=>v+H(x,z));
       addGeo('Brückenkopf · Pflasterrinne am Bord',Ss,stone,'curb',(x,z,v)=>v+H(x,z));
-      for(let i=1;i<edges.length;i++){
-       const A=edges[i-1][0],B=edges[i][0],yA=h(...A)+.035,yB=h(...B)+.035;
-       face('Brückenkopf · hochstehender Bordstein',[[[A[0],yA,A[1]],[B[0],yB,B[1]],[B[0],yB+H(...B),B[1]],[A[0],yA+H(...A),A[1]]]],gray);
-      }
+      if(apron.length)addGeo('Brückenkopf · Steinplatten bis zur Hauswand',apron,stone,'apron',(x,z,v)=>v+H(x,z));
      }
      S+=dist;
     }
    }
-   // Curved street light, roadside sign and diamond, all visible in the August panorama.
-   const u=7.8,d=2.16,[x,,z]=front.P(u,0,d),Y=h(x,z)+.07,G=front.P(u,Y,d);
-   rod('Brückenkopf · gebogene Laterne',G,[x,Y+4.98,z],.043,post);
-   let last=[x,Y+4.98,z];for(let i=1;i<=10;i++){const t=i/10,P=front.P(u,Y+4.98+.50*Math.sin(Math.PI*t),d+.77*t);rod('Brückenkopf · gebogener Lampenausleger',last,P,.032,post);last=P;}
-   const lamp=new T.Mesh(new T.ConeGeometry(.21,.17,14),zinc);lamp.position.set(last[0],last[1]-.12,last[2]);g.add(lamp);
-   const pole=front.P(9.2,0,2.52),y=h(pole[0],pole[2])+.07;pole[1]=y;
-   rod('Wegweiser · Stahlpfosten',pole,[pole[0],y+3.06,pole[2]],.036,post);
+   sulmingenSkin232(g,'Brückenkopf · Bordsteine und geschlossene Außenkanten',rim,gray);
+   // Place the fittings from the road edge, not the skewed timber wall. Positions are visual estimates.
+   const footing=(s,d)=>{const [x,z]=lane(s,d);return [x,h(x,z)+.035+height(1,s)-.022,z];};
+   const G=footing(11.25,1.43),[x,Y,z]=G;
+   stats.lamp=rod('Brückenkopf · gebogene Laterne',G,[x,Y+4.98,z],.043,post);
+   rod('Brückenkopf · Mastfuß',G,[x,Y+.21,z],.077,post);
+   let last=[x,Y+4.98,z];
+   for(let i=1;i<=10;i++){
+    const t=i/10,P=[x-1.66*N[0]*t,Y+4.98+.66*Math.sin(Math.PI*t),z-1.66*N[1]*t];
+    rod('Brückenkopf · gebogener Lampenausleger',last,P,.032,post);last=P;
+   }
+   const lamp=new T.Mesh(new T.ConeGeometry(.21,.17,14),zinc);lamp.position.set(last[0],last[1]-.08,last[2]);g.add(lamp);
+   const pole=footing(10.03,1.38),y=pole[1];
+   stats.signPost=rod('Wegweiser · Stahlpfosten',pole,[pole[0],y+3.01,pole[2]],.036,post);
    const can=document.createElement('canvas');can.width=512;can.height=255;const c=can.getContext('2d');
    c.fillStyle='#edbd42';c.fillRect(0,0,512,255);c.lineWidth=7;c.strokeStyle='#28251c';c.strokeRect(8,8,496,239);c.fillStyle='#292619';c.fillRect(11,125,490,5);
    c.font='bold 34px sans-serif';c.fillText('Laupheim',119,57);c.fillText('Baltringen',119,99);c.fillText('Schwendi',32,173);c.fillText('Heggbach',32,218);
    c.font='bold 78px sans-serif';c.fillText('‹',44,88);c.fillText('›',422,208);
    const texture=new T.CanvasTexture(can);texture.colorSpace=T.SRGBColorSpace;
-   const signMat=new T.MeshStandardMaterial({map:texture,roughness:.80,side:T.DoubleSide});
-   const S=new T.Mesh(new T.PlaneGeometry(1.28,.65),signMat);S.name='Gelber Wegweiser · sichtbare Ortsnamen ohne geschätzte Entfernungen';S.position.set(...front.P(9.2,y+2.72,2.56));
-   const N=V([-.615,0,.79]);S.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),N.normalize());g.add(S);
-   const diamond=new T.Mesh(new T.BoxGeometry(.30,.30,.026),paint(0xe4b638));diamond.position.set(...front.P(9.2,y+1.93,2.56));diamond.quaternion.copy(S.quaternion);diamond.rotateZ(Math.PI/4);g.add(diamond);
+   const signMat=new T.MeshStandardMaterial({map:texture,roughness:.80});
+   const normal=V([-D[0],0,-D[1]]),rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),normal);
+   function panel(name,geo,mat,dy,d,diamond=false){
+    const m=new T.Mesh(geo,mat);m.name=name;m.position.copy(V(pole)).addScaledVector(normal,d);m.position.y+=dy;
+    m.quaternion.copy(rotation);if(diamond)m.rotateZ(Math.PI/4);g.add(m);return m;
+   }
+   panel('Wegweiser · Rückblech',new T.BoxGeometry(1.29,.66,.038),zinc,2.72,.054);
+   stats.sign=panel('Gelber Wegweiser · sichtbare Ortsnamen ohne geschätzte Entfernungen',new T.PlaneGeometry(1.28,.65),signMat,2.72,.076);
+   panel('Vorfahrtstraße · weißer Rand',new T.BoxGeometry(.46,.46,.033),paint(0xf5f2e8),1.93,.052,true);
+   panel('Vorfahrtstraße · gelbe Raute',new T.BoxGeometry(.334,.334,.012),paint(0xe4b638),1.93,.075,true);
    stats.ribs=[north,south];stats.normals=dirs;
   }
   g.userData.kopf230=stats;return added;
@@ -32041,16 +32171,52 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
  });
 
  const detailRoots230=scene.children.filter(g=>!core230.has(g)&&!g.isLight&&!g.name.startsWith('Standardbäume')&&(g.isGroup||g.isMesh));
- const batch231=createStreetBatches231(T,scene,detailRoots230);
+ const batch231=createStreetBatches231(T,scene,detailRoots230,hydro);
  // Balanced only: immutable, fully opaque, unmodified standard surfaces.
  // Keep the original scene (raycasting, detail, QA); swap only during render.
- function createStreetBatches231(T,scene,roots){
+ function createStreetBatches231(T,scene,roots,hydro){
   const treeRoots=scene.children.filter(g=>g.isInstancedMesh&&g.name.startsWith('Standardbäume'));
   const trees=new T.Group();trees.name='Standardbäume · Raumkacheln';
   const world=new T.Matrix4(),frustum=new T.Frustum(),sphere=new T.Sphere(),lo=new T.Vector3(),hi=new T.Vector3();
   const excluded=[],active=[],groups=[];
   const scratch=new T.Vector3(),normal=new T.Matrix3(),worldCenter=new T.Vector3();
   let ready=false;
+  // Preserve all bank vertices and custom attributes. Only the small triangle
+  // index ranges are new; leaving the water layer off still hides all tiles.
+  const banks=[];
+  if(hydro)hydro.traverse(o=>{
+   if(o.isMesh&&!o.geometry.index&&o.geometry.attributes.bankCoord173)banks.push({o,tiles:null});
+  });
+  function sectionBank(source){
+   const geo=source.geometry,p=geo.attributes.position,a=p.array,s=geo.attributes.bankCoord173.array,parts=new Map();
+   const key=i=>Math.floor((s[i*2]+s[i*2+2]+s[i*2+4])/192);
+   for(let i=0;i<p.count;i+=3){const k=key(i);parts.set(k,(parts.get(k)||0)+3);}
+   for(const [k,n] of parts)parts.set(k,{index:new Uint32Array(n),box:new T.Box3(),cursor:0});
+   for(let i=0;i<p.count;i+=3){
+    const part=parts.get(key(i));
+    for(let j=i;j<i+3;j++){part.index[part.cursor++]=j;part.box.expandByPoint(scratch.fromArray(a,j*3));}
+   }
+   const tiles=new T.Group();tiles.name='Dürnach · Uferabschnitte';tiles.visible=false;
+   for(const part of parts.values()){
+    const g=new T.BufferGeometry();
+    for(const [k,attr] of Object.entries(geo.attributes))g.setAttribute(k,attr);
+    g.setIndex(new T.BufferAttribute(part.index,1));g.boundingBox=part.box;
+    g.boundingSphere=part.box.getBoundingSphere(new T.Sphere());
+    const m=new T.Mesh(g,source.material);m.matrixAutoUpdate=false;m.matrix.copy(source.matrix);tiles.add(m);
+   }
+   source.parent.add(tiles);tiles.updateMatrixWorld(true);
+   return tiles;
+  }
+  function showBanks(){
+   if(!hydro?.visible)return;
+   for(const item of banks){
+    if(!item.o.visible)continue;
+    item.o.visible=false;excluded.push(item.o);
+    if(!frustum.intersectsObject(item.o))continue;
+    if(!item.tiles)item.tiles=sectionBank(item.o);
+    item.tiles.visible=true;
+   }
+  }
   function splitTrees(){
    for(const original of treeRoots){
     const tiles=new Map(),a=original.instanceMatrix.array,color=original.instanceColor?.array;
@@ -32139,7 +32305,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    if(!ready)init();
    camera.updateMatrixWorld(true);
    frustum.setFromProjectionMatrix(world.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-   trees.visible=true;
+   showBanks();trees.visible=true;
    for(const t of treeRoots){t.visible=false;excluded.push(t);}
    for(const group of groups){
     if(!group.root.visible)continue;
@@ -32156,9 +32322,10 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   function restore(){
    for(const unit of active){unit.batch.visible=false;for(const m of unit.list)m.visible=true;}
    for(const m of excluded)m.visible=true;
+   for(const item of banks)if(item.tiles)item.tiles.visible=false;
    trees.visible=false;excluded.length=active.length=0;
   }
-  return {prepare,restore,groups,trees};
+  return {prepare,restore,groups,trees,banks};
  }
  let aerialPrevious230=null,parked230=new Map(),lastDraw230=-10000,lastHud230=-10000;
  const savedP230=new T.Vector3(Infinity,Infinity,Infinity),savedQ230=new T.Quaternion(),savedProjection230=[0,0],perf230=$('graphics230');
@@ -32227,6 +32394,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    if(!needsRender230&&!moved&&now-lastDraw230<period)return;
    savedP230.copy(camera.position);savedQ230.copy(camera.quaternion);savedProjection230[0]=camera.aspect;savedProjection230[1]=camera.fov;
    needsRender230=false;lastDraw230=now;
+   if(!aerial&&warmDop232)warmDop232();
   }
   sun.shadow.intensity=1-T.MathUtils.smoothstep(agl124,48,160);
   const xEye=camera.position.x,zEye=camera.position.z;

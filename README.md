@@ -432,3 +432,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1532319,9.8626993&heading=321&pitch=6) belegt den weißen, asymmetrischen Südostgiebel mit zwei übereinanderliegenden Balkonen und den seitlich versetzten Glasvorbau von DEBW_001000c2nBN.
 - Vier eingeschnittene Öffnungen mit tiefen Laibungen, sichtbare Rollläden, dünne Stabgeländer, Dachblende und Sparrenköpfe sind modelliert. Der Glasvorbau ersetzt die vormals geschlossene Wandfläche und trägt sein eigenes Geländer. Feinmaße geschätzt; kein Wohnmobil übernommen.
 - Szenentest: `node scripts/check-glas207.mjs`.
+
+### 2.08 · Garagentore und Hangtreppen am Äpfinger Berg
+
+- [Straßenblick auf die westliche Gartengarage, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1531511,9.8624132&heading=348&pitch=2): zwei dicht gelattete Holztore, zweifach gerundete Betonblende und rötlicher Natursteinweg zur seitlichen Treppe. Der [Blick von Osten](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1532319,9.8626993&heading=321&pitch=6) zeigt die weiße Terrassengarage, Metallstäbe über der Einfahrt und die zweite Hangtreppe.
+- Drei Öffnungen sind eingeschnitten. Die Stufen sitzen auf dem Gelände und enden in Podesten. Das Felsbeet ist aus Einzelsteinen und Pflanzpolstern modelliert. Maße geschätzt; Fahrzeuge und lose Dinge aus der Aufnahme nicht nachgebaut.
+- Szenentest: `node scripts/check-hof208.mjs`.

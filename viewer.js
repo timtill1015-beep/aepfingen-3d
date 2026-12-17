@@ -997,6 +997,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   hauptLine115=line114;
   const starter114=[...new Set([18,32,48,...stations114.filter(v=>v>0&&v<48)])].sort((a,b)=>a-b);
   for(const [i,c] of F.corners.entries()){
+   if(c.a===248&&c.b===285)continue; // This corner is rebuilt with the north approach.
    const line=c.inner.slice();
    if(c.a===81)line.unshift(...starter114.slice().reverse().map(s=>line114(0,s)));
    if(c.b===81)line.push(...starter114.map(s=>line114(1,s)));
@@ -19760,10 +19761,171 @@ float bachHairline134(vec2 p,vec2 a,vec2 b){
    const wx=mx+i*.037,wz=mz+j*.037;if(Math.hypot(wx-mx,wz-mz)>.226)continue;
    const o=box('Gussabdeckung · eingeprägte Gussraute',g,boss,wx,h(wx,wz)+.047,wz,.020,.011,.022);o.rotation.y=Math.PI*.25;o.castShadow=false;
   }
-  g.userData.verge140={south,north,innerSouth,innerNorth,northFeet,w,wi,patches:patches.map(m=>m.name),cover:plate.name,fenceZ0,fenceZ1};
+  g.userData.verge140={south,north,innerSouth,innerNorth,northFeet,w,wi,wo,patches:patches.map(m=>m.name),cover:plate.name,fenceZ0,fenceZ1};
  }
  gehweg140();
 
+ function nordknoten141(){
+  const E=junction107.east,P=junction107.P,corner=junction107.corners.find(c=>c.a===248&&c.b===285),leftCorner=junction107.corners.find(c=>c.a===285&&c.b===223);
+  const old=scene.getObjectByName('Hauptstraße Nord · Gehweg und Laterne am Rankengiebel')?.userData.verge140;
+  if(!old||!corner||!leftCorner)return;
+  const g=new T.Group();g.name='Ulmer Straße · Einmündung von der Nordhauptstraße';scene.add(g);
+  const R0=E.rib[0],R1=E.rib[1],M0=[(R0[0]+R1[0])*.5,(R0[1]+R1[1])*.5],ll=Math.hypot(M0[0]-P[0],M0[1]-P[1]),U=[(M0[0]-P[0])/ll,(M0[1]-P[1])/ll],N=[-U[1],U[0]];
+  const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=T.MathUtils.lerp,lerpP=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t)),
+   basis=(s,d)=>[P[0]+s*U[0]+d*N[0],P[1]+s*U[1]+d*N[1]];
+  const settled=streetMaterial('setts_61',1.22,.55,0xd3cbb6),walk=streetMaterial('asphalt_04',2.24,.47,0xb7b2a7),
+        grit=streetMaterial('gravel_58',1.78,.53,0xbbB5a8),green=streetMaterial('grass_path_2',1.59,.48,0x899361);
+  const d0=[[5.1,-2.36],[5.39,-.08]],letters=[[-.17,'S'],[-.70,'T'],[-1.23,'O'],[-1.76,'P']];
+  const axis=[P,...roads[6].points.slice(-4).map(xy).reverse()].map(([x,z])=>[(x-P[0])*U[0]+(z-P[1])*U[1],(x-P[0])*N[0]+(z-P[1])*N[1]]);
+  const side=s=>{for(let i=1;i<axis.length;i++){const [x0,y0]=axis[i-1],[x1,y1]=axis[i];if(s<=x1)return lerp(y0,y1,(s-x0)/(x1-x0));}return 0;};
+  const dashes=[[10.28,1.02],[12.96,1.39],[16.01,1.54],[19.1,1.57],[22.19,1.55]].map(([s,l])=>[s,l,side(s),side(s+l)]);
+  const glyphs={
+   S:[[0,1,1,1],[0,1,0,.53],[0,.53,1,.53],[1,.53,1,0],[1,0,0,0]],
+   T:[[0,1,1,1],[.5,1,.5,0]],
+   O:[[0,0,1,0],[1,0,1,1],[1,1,0,1],[0,1,0,0]],
+   P:[[0,0,0,1],[0,1,1,1],[1,1,1,.55],[1,.55,0,.55]]
+  };
+  const surfaces=['Hauptstraße · lückenlose Vierwege-Einmündung','Hauptstraße · Asphalt bis zu den Wohnhäusern'];
+  const done=new Set();
+  for(const name of surfaces){
+   const mat=scene.getObjectByName(name)?.material;if(!mat||done.has(mat))continue;done.add(mat);
+   const earlier=mat.onBeforeCompile,key=mat.customProgramCacheKey.bind(mat);
+   mat.onBeforeCompile=shader=>{
+    earlier(shader);
+    const vec=(a,b)=>'vec2('+a.toFixed(5)+','+b.toFixed(5)+')';
+    const boxes=[
+      [d0[0][0]+.145,(d0[0][1]+d0[1][1])*.5,.145,(d0[1][1]-d0[0][1])*.5],
+    ].map(([s,d,a,b])=>'d141=min(d141,b141(p141,'+vec(s,d)+','+vec(a,b)+'));').join('\n');
+    const leads=dashes.map(([s,l,a,b])=>'d141=min(d141,l141(p141,'+vec(s,a)+','+vec(s+l,b)+')-.048);').join('\n');
+    const words=letters.flatMap(([n,ch])=>glyphs[ch].map(([a,b,c,d])=>{
+     const x=8.12+(1-b)*1.48,y=n-a*.410,X=8.12+(1-d)*1.48,Y=n-c*.410;
+     return 'd141=min(d141,l141(p141,'+vec(x,y)+','+vec(X,Y)+')-.055);';
+    })).join('\n');
+    shader.fragmentShader=shader.fragmentShader
+     .replace('#include <common>',`#include <common>
+float b141(vec2 p,vec2 c,vec2 w){vec2 b=abs(p-c)-w;return length(max(b,0.0))+min(max(b.x,b.y),0.0);}
+float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
+`)
+     .replace('diffuseColor.rgb*=1.0-.17*patch140;',`diffuseColor.rgb*=1.0-.17*patch140;
+ vec2 raw141=tn140-${vec(...P)};
+ vec2 p141=vec2(dot(raw141,${vec(...U)}),dot(raw141,${vec(...N)}));
+ if(p141.x>4.65 && p141.x<24.1 && abs(p141.y)<6.6){
+  float d141=9.0;
+  ${boxes}
+  ${leads}
+  ${words}
+  float noise141=.5+.5*sin(tn140.x*111.7)*sin(tn140.y*101.9+tn140.x*72.3);
+  float mask141=1.-smoothstep(-.012,.013,d141+(noise141-.5)*.021);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.77,.70)*(.89+.11*noise141),mask141*.94);
+ }
+`);
+   };
+   mat.customProgramCacheKey=()=>key()+'-nord-stop-141';
+  }
+  function surf(name,A,B,material,grade,holes=[]){
+   const measure=material.userData.meters??1;
+   const geo=terrainCover([...A,...B.slice().reverse()],grade,(x,z)=>[x/measure,-z/measure],holes);
+   const o=new T.Mesh(geo,material);o.name=name;o.receiveShadow=true;g.add(o);return o;
+  }
+  function pathIndex(side,z){
+   const a=haupt140Ribs.map(p=>p[side]);for(let i=1;i<a.length;i++){
+    const [x0,z0]=a[i-1],[x1,z1]=a[i];if(z<=z0&&z>=z1)return [lerp(x0,x1,(z0-z)/(z0-z1)),z];
+   }
+  }
+  const offsets=(line,i,width,positive)=>{
+   const a=line[Math.max(0,i-1)],b=line[Math.min(i+1,line.length-1)],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz);
+   return [line[i][0]+positive*(-dz)/d*width,line[i][1]+positive*dx/d*width];
+  };
+  function roadEdge(side,start,end){
+   return [start,...haupt140Ribs.map(p=>p[side]).filter(q=>q[1]<start[1]&&q[1]>end[1]),end];
+  }
+  const rightEdge=roadEdge(0,old.north.at(-1),E.rib[1]);
+  const cornerRoad=corner.inner.slice().reverse();
+  const completeRight=[...rightEdge,...cornerRoad.slice(1)];
+  const innerR=completeRight.map((a,i)=>i===0?old.innerNorth.at(-1):offsets(completeRight,i,.58+.044*Math.sin(i*.39),1));
+  const outerR=completeRight.map((a,i)=>i===0?old.northFeet.at(-1):offsets(completeRight,i,1.80+.19*Math.sin(i*.27),1));
+  const cornerWide=outerR.map((p,i)=>i<rightEdge.length?null:offsets(completeRight,i,3.98+.23*Math.sin(i*.36),1)).filter(Boolean);
+  function dist(x,z,line){
+   let best=Infinity;
+   for(let i=1;i<line.length;i++){
+    const [a,b]=line[i-1],[c,d]=line[i],u=c-a,v=d-b,t=T.MathUtils.clamp(((x-a)*u+(z-b)*v)/(u*u+v*v),0,1);
+    best=Math.min(best,Math.hypot(x-a-u*t,z-b-v*t));
+   }return best;
+  }
+  const pathGrade=(line,max)=>(x,z)=>.035+(max-.035)*T.MathUtils.smoothstep(dist(x,z,line),.017,.61);
+  const pick=completeRight.slice(1,-1).map((a,i)=>[i+1,Math.hypot((a[0]+innerR[i+1][0])*.5-58.10,(a[1]+innerR[i+1][1])*.5+376.95)]).sort((a,b)=>a[1]-b[1])[0][0];
+  const drain=lerpP(completeRight[pick],innerR[pick],.51),va=completeRight[pick-1],vb=completeRight[pick+1],
+   hx=vb[0]-va[0],hz=vb[1]-va[1],R=Math.hypot(hx,hz),D=[hx/R,hz/R],M=[-D[1],D[0]];
+  const dr=(u,v)=>[drain[0]+D[0]*u+M[0]*v,drain[1]+D[1]*u+M[1]*v];
+  const grate=[dr(-.235,-.151),dr(.235,-.151),dr(.235,.151),dr(-.235,.151)];
+  const layers=[];
+  layers.push(surf('Ulmer Einmündung · durchlaufender Granitsaum rechts',completeRight,innerR,settled,.035,[grate]));
+  const grateMat=new T.MeshStandardMaterial({color:0x5b5e58,roughness:.80,metalness:.27,side:T.DoubleSide});
+  surf('Ulmer Einmündung · Gussrahmen im Rinnenausschnitt',grate.slice(0,2),grate.slice(2).reverse(),grateMat,.033);
+  function grateBox(name,mat,x,z,u,w,d){
+   const o=new T.Mesh(new T.BoxGeometry(w,u,d),mat);
+   o.name=name;o.rotation.y=-Math.atan2(D[1],D[0]);o.position.set(x,h(x,z)+.038,z);o.receiveShadow=true;g.add(o);return o;
+  }
+  const slotsSteel=new T.MeshStandardMaterial({color:0x262b29,roughness:.94});
+  for(let i=0;i<8;i++){
+   const p=dr(-.17+i*.049,0);grateBox('Einlauf · dunkler Gussrostschlitz',slotsSteel,p[0],p[1],.012,.024,.227);
+  }
+  for(const s of [-1,1]){
+   const p=dr(0,s*.135);grateBox('Einlauf · schmaler Randholm',grateMat,p[0],p[1],.017,.466,.025);
+  }
+  layers.push(surf('Ulmer Einmündung · bündiger Gehweg um die rechte Ecke',innerR,outerR,walk,pathGrade(innerR,.081)));
+  const cornerB=outerR.slice(-cornerWide.length);
+  layers.push(surf('Ulmer Einmündung · heller Kiesvorplatz am Knick',cornerB,cornerWide,grit,(x,z)=>.081-.024*T.MathUtils.smoothstep(dist(x,z,cornerB),0,1.32)));
+  const completeLeft=roadEdge(1,old.w.at(-1),E.rib[0]);
+  const F=leftCorner.inner,b=F[1],a=F[0],s=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const oldLeft=[a[0]+.86*(b[1]-a[1])/s,a[1]-.86*(b[0]-a[0])/s];
+  const innerL=completeLeft.map((p,i)=>i===0?old.wi.at(-1):i===completeLeft.length-1?lerpP(p,oldLeft,.59):offsets(completeLeft,i,.54,-1));
+  const outerL=completeLeft.map((p,i)=>i===0?old.wo.at(-1):i===completeLeft.length-1?oldLeft:offsets(completeLeft,i,1.64,-1));
+  layers.push(surf('Ulmer Einmündung · Pflasterung am linken Zufahrtsrand',completeLeft,innerL,settled,.035));
+  layers.push(surf('Ulmer Einmündung · linker Gehweganschluss',innerL,outerL,walk,pathGrade(innerL,.067)));
+  const lip=outerR.slice(Math.max(0,rightEdge.length-4));
+  const vergeR=lip.map((_,i)=>offsets(completeRight,i+completeRight.length-lip.length,2.52,1));
+  // A short green pocket is visible only alongside the approaching arm.
+  // Stop it before the contrasting gravel forecourt begins.
+  const k=Math.min(3,lip.length-1);
+  surf('Ulmer Einmündung · kurzer grüner Straßenwinkel',lip.slice(0,k+1),vergeR.slice(0,k+1),green,.055);
+  const metal=new T.MeshStandardMaterial({color:0xa2a6a2,roughness:.72,metalness:.40});
+  const ruby=new T.MeshStandardMaterial({color:0xb32028,roughness:.79,side:T.DoubleSide});
+  const white=new T.MeshStandardMaterial({color:0xf0f0e5,roughness:.84,side:T.DoubleSide});
+  const backing=new T.MeshStandardMaterial({color:0x788281,roughness:.81,metalness:.21});
+  function part(name,geo,m,p,x,y,z){
+   const o=new T.Mesh(geo,m);o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;
+  }
+  const stop=[58.14,-378.43],stopY=h(...stop)>.1?h(...stop):0;
+  const sign=new T.Group();sign.name='Ulmer Einmündung · Stoppschild Nordzufahrt';sign.position.set(stop[0],stopY+.019,stop[1]);sign.rotation.y=Math.atan2(U[0],U[1]);g.add(sign);
+  part('Schild · verzinkter Rundpfosten',new T.CylinderGeometry(.036,.040,2.38,12),metal,sign,0,1.183,0);
+  part('Schild · schmales Bodenrohr',new T.CylinderGeometry(.047,.054,.21,12),backing,sign,0,.102,0);
+  const poly=R=>Array.from({length:8},(_,i)=>new T.Vector2(R*Math.cos(Math.PI*(.125+i*.25)),R*Math.sin(Math.PI*(.125+i*.25))));
+  const outline=new T.Shape(poly(.374)),border=new T.Shape(poly(.357));border.holes.push(new T.Path(poly(.323).reverse()));
+  part('Schild · Rückwand mit gefalztem Oktogonalrand',new T.ExtrudeGeometry(outline,{depth:.024,bevelEnabled:true,bevelSize:.007,bevelThickness:.006,bevelSegments:1}),backing,sign,0,2.288,.018);
+  part('Schild · weißer Reflexrand',new T.ShapeGeometry(border),white,sign,0,2.288,.064);
+  part('Schild · eingelegte rote Vorderseite',new T.ShapeGeometry(new T.Shape(poly(.326))),ruby,sign,0,2.288,.060);
+  for(const [i,ch] of [...'STOP'].entries())for(const [a,b,c,d] of glyphs[ch]){
+   const X=-.257+i*.134+a*.102,Y=2.197+b*.187,x=-.257+i*.134+c*.102,y=2.197+d*.187;
+   const o=part('Schild · weiße Schrift '+ch,new T.BoxGeometry(Math.hypot(x-X,y-Y)+.010,.016,.005),white,sign,(x+X)/2,(y+Y)/2,.056);o.rotation.z=Math.atan2(y-Y,x-X);
+  }
+  for(const y of [2.193,2.373]){
+   const band=part('Schild · rückseitige Mastklemme',new T.TorusGeometry(.041,.009,5,16),metal,sign,0,y,-.004);band.rotation.x=Math.PI*.5;
+   part('Schild · Klemmschraube',new T.CylinderGeometry(.014,.014,.026,6),backing,sign,.041,y,-.009).rotation.z=Math.PI*.5;
+  }
+  const previous=scene.getObjectByName('Hauptstraße · Einmündung mit Gehwegen und Vorplätzen')?.userData.h107;
+  previous?.sidewalks.push('Ulmer Einmündung · bündiger Gehweg um die rechte Ecke');
+  g.userData.knoten141={P,U,N,d0,letters,dashes,stop,drain,grate,completeRight,innerR,outerR,completeLeft,innerL,outerL,layerNames:layers.map(m=>m.name)};
+ }
+ nordknoten141();
+
+ $('nordknoten141View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=66.3,z=-366.7,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?83:59;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.79,z);controls.target.set(50.7,y+.65,-378.2);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
  $('gehweg140View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=96.38,z=-320.82,y=h(x,z);

@@ -156,3 +156,7 @@ Am Stichweg entstehen beidseitige Splittsäume und begrünte Übergänge vom Fah
 ### 1.53 – Am Schießberg: dunkler Giebel und Stichweg
 
 Ergänzt das dunkle Giebelhaus c21ur mit 19 Wand- und zwei Dachflächen aus dem LGL-LoD2-Modell. Sockel folgen dem Gelände, Firstkappen, Rinnen und Fallrohre sind Geometrie. DOP20 dient als Referenz für Hofbelag und Grünaufteilung; Fenster, Eingang und exakte Fassadendetails sind hier nicht durch Nahaufnahmen bestätigt. Der Schießberg-Stichweg endet in einem modellierten Vorplatz, und der Wiesenstreifen auf der Gegenseite schließt bündig ans vorhandene Grün an. `node scripts/check-schiessberg153.mjs` prüft Anschluss, Materialüberlagerungen und Modellflächen.
+
+### 1.54 – Am Schießberg: hinterer Hof
+
+Verlängert den befestigten Hof vom vorhandenen Stichwegabschluss rund 23 m bis zum Doppelbau c21uj/c21um und ergänzt den kleineren Bau c21un. Gelände folgt DGM; Grundrisse, Flachdach-Höhen und Versatz des Doppelbaus folgen LGL LoD2, Bodenaufteilung folgt DOP20. Rinnen, Fallrohre und flache Dachblenden sind getrennte 3D-Teile. Die genaue Tor- und Türteilung ist aus dem Luftbild nicht belegbar und bleibt offen. Der Hof ist kein zusätzlicher OSM-Straßenabschnitt. `node scripts/check-schiessberg154.mjs` prüft den gemeinsam genutzten Anschlussrand, Modellflächen und mögliche Überlagerungen.

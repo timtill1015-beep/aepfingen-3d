@@ -2793,11 +2793,152 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  }
 
  nordhof180();
+ function sonnenhof188(){
+  const root=new T.Group();root.name='Sonnenrain · Hofzufahrt und Solardach';scene.add(root);
+  const target={'c2ny4':[0xa98070,0xded7c6],'c2ny5':[0xa8806c,0xe3dbc9],'c2ny6':[0x936b60,0xddd4c2],'c2ny7':[0x9a7165,0xcac1ae]};
+  const restored=new Set(),roofMasks=[],roofSurfaces=[],panels=[],W=new T.Vector3(.916,0,-.401),
+   R=new T.Vector3(.401,0,.916);
+  function piece(name,rings,mat,parent,roof=false){
+   const b={positions:[],colors:[],owners:[]};
+   if(!addSurface(rings,b,new T.Color(0xffffff),0))return;
+   const uv=[],g=new T.BufferGeometry();
+   for(let i=0;i<b.positions.length;i+=3){
+    const [x,y,z]=b.positions.slice(i,i+3);
+    uv.push((roof?x*W.x+z*W.z: x*.81-z*.58)/2.05,(roof?x*R.x+z*R.z+y*.58:y)/2.05);
+   }
+   g.setAttribute('position',new T.Float32BufferAttribute(b.positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   g.computeVertexNormals();const m=new T.Mesh(g,mat);m.name=name;m.castShadow=true;m.receiveShadow=roof;m.userData.label=parent.userData.label;parent.add(m);meshes.push(m);return m;
+  }
+  for(const [id,,name,faces] of city){
+   const finish=target[id.slice(-5)];if(!finish)continue;
+   const building=new T.Group();building.name='Sonnenrain · LoD2 '+id.slice(-5);root.add(building);
+   building.userData.label=(name||'Gebäude am Sonnenrain')+' · LGL LoD2';
+   const roof=streetMaterial('roof_tiles_14',2.05,.32,finish[0]),wall=streetMaterial('plastered_wall',2.05,.29,finish[1]),
+    plinth=streetMaterial('plastered_wall',2.05,.38,0x969184);
+   for(const [j,[kind,rs]] of faces.entries()){
+    if(kind===2){
+     const m=piece('LoD2 · Dachfläche '+j,rs,roof,building,true);
+     if(!m)continue;
+     roofFaces++;roofSurfaces.push({id,j,m});
+     const pos=m.geometry.attributes.position;
+     for(let i=0;i<pos.count;i+=3)roofMasks.push([0,1,2].map(k=>[pos.getX(i+k),pos.getZ(i+k)]));
+    }else{
+     // Two measured shells share this party wall. Keep the taller
+     // building's faces only; the rear wall must not fight its neighbor.
+     if((id.endsWith('c2ny4')&&j===3)||(id.endsWith('c2ny5')&&j===20))continue;
+     piece('LoD2 · Wandfläche '+j,rs,wall,building);
+     // Only extend actual bottom edges to terrain. Eaves and openings in
+     // the source shell remain unaltered.
+     const r=rs[0],lowest=Math.min(...r.filter((_,k)=>k%3===1)),ceil=Math.max(...r.filter((_,k)=>k%3===1));
+     if(ceil-lowest>1.3)for(let k=0;k<r.length;k+=3){
+      const a=r.slice(k,k+3),next=(k+3)%r.length,b=r.slice(next,next+3);
+      if(Math.abs(a[1]-lowest)>.025||Math.abs(b[1]-lowest)>.025)continue;
+      const lo=v=>[v[0],Math.min(v[1],h(v[0],v[2])-.13),v[2]],aa=lo(a),bb=lo(b);
+      if(Math.min(aa[1]-a[1],bb[1]-b[1])<-.009)piece('Bodenschlüssiger Sockel',[[...a,...b,...bb,...aa]],plinth,building);
+     }
+    }
+   }
+   restored.add(id);
+   if(id.endsWith('c2ny6')){
+    // West plane of the main gable. The footprint of the array is seen
+    // in the DOP; the individual module layout is a visual approximation.
+    const A=new T.Vector3(1036.13,25.85,-385.14),U=new T.Vector3(4.15,2.92,-1.80),
+     V=new T.Vector3(3.60,0,8.35),N=V.clone().cross(U).normalize();
+    const st=(u,v,y)=>A.clone().addScaledVector(U,u).addScaledVector(V,v).addScaledVector(N,y);
+    const long=V.clone().normalize(),up=U.clone().normalize(),basis=new T.Matrix4().makeBasis(up,N,long);
+    const frame=new T.MeshStandardMaterial({color:0xb6bac0,roughness:.43,metalness:.41});
+    const glass=[0x263947,0x284451,0x2d4556,0x263c51].map(color=>new T.MeshStandardMaterial({color,roughness:.33,metalness:.25}));
+    const geom=new T.BoxGeometry(1,1,1),B=(name,u,v,d,w,l,t,mat)=>{
+     const m=new T.Mesh(geom,mat);m.name=name;m.position.copy(st(u,v,d));m.quaternion.setFromRotationMatrix(basis);
+     m.scale.set(w,t,l);m.receiveShadow=true;building.add(m);return m;
+    };
+    for(const v of [.12,.42,.71,1.00])B('PV · Tragschiene',.36,v,.058,3.01,.058,.035,frame);
+    for(let i=0;i<3;i++)for(let j=0;j<8;j++){
+     const u=.125+i*.177,v=.048+j*.129,center=st(u,v,.087);
+     B('PV · Metallrahmen',u,v,.086,.893,1.146,.035,frame);
+     B('PV · blaues Modul',u,v,.109,.845,1.098,.013,glass[(i*5+j*3)%glass.length]);
+     panels.push({u,v,center:center.toArray()});
+    }
+   }
+  }
+  // The throat deliberately reaches into the road polygon. Cutting by
+  // the actual pavement leaves a common edge rather than a stack of planes.
+  const court=[[1029.8,-406.3],[1040.9,-409.4],[1043.9,-404.2],[1040.4,-399.1],[1043.6,-391.2],
+   [1049.5,-379.5],[1051.0,-376.9],[1045.1,-374.5],[1038.9,-372.3],[1034.0,-372.2],
+   [1029.8,-374.1],[1027.9,-378.1],[1026.5,-383.4],[1024.5,-389.3],[1023.7,-394.6],[1027.1,-398.1]];
+  const masks=[...roofMasks,...regions178.get(13).filter(p=>p.some(([x,z])=>x>996&&x<1056&&z>-420&&z<-352))];
+  const mat=streetMaterial('gravel_58',1.45,.24,0xb8b4a9);
+  mat.customProgramCacheKey=()=> 'sonnenhof188-schotter';
+  mat.onBeforeCompile=sh=>{
+   sh.uniforms.sonnen188=sonnen187;sh.uniforms.sonnenRect188=sonnenRect187;sh.uniforms.sonnenOn188=sonnenOn187;
+   sh.uniforms.photo188=aerialEdgeOn168;
+   sh.vertexShader='varying vec2 p188;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\np188=position.xz;');
+   const evalPts=court.map((p,i)=>{
+    const v=p=>'vec2('+p.map(x=>x.toFixed(3)).join(',')+')';
+    return 'rim=min(rim,edge188(p188,'+v(p)+','+v(court[(i+1)%court.length])+'));';
+   }).join('\n');
+   sh.fragmentShader='varying vec2 p188;uniform sampler2D sonnen188;uniform vec4 sonnenRect188;uniform float sonnenOn188;uniform float photo188;\n'+
+    'float edge188(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     float v188=(p188.x-1034.)*.916-(p188.y+383.)*.401;
+     float s188=(p188.x-1034.)*.401+(p188.y+383.)*.916;
+     float pad188=smoothstep(.35,2.4,v188)*smoothstep(-6.8,-3.6,s188);
+     float patch188=.94+.06*cos(p188.x*.61+p188.y*.66)*sin(p188.x*.78-p188.y*.42);
+     diffuseColor.rgb*=mix(vec3(.91,.935,.96),vec3(1.13,1.11,1.05),pad188)*patch188;
+    `).replace('#include <tonemapping_fragment>',`
+     #include <tonemapping_fragment>
+     if(photo188>.5&&sonnenOn188>.5){
+      vec2 uv188=(p188-sonnenRect188.xy)/(sonnenRect188.zw-sonnenRect188.xy);uv188.y=1.-uv188.y;
+      vec3 a188=texture2D(sonnen188,uv188).rgb;
+      float rim=20.;${evalPts}
+      float wash188=.22+.78*(1.-smoothstep(.12,1.1,rim));
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,a188,wash188);
+     }
+    `);
+  };
+  const courtMesh=new T.Mesh(terrainCover(court,roadLift35,(x,z)=>[x*.68,-z*.68],[],masks),mat);
+  courtMesh.name='Sonnenrain · durchgehende mineralische Hoffläche';courtMesh.receiveShadow=true;root.add(courtMesh);
+  // The clipped strip of dark planting is distinguishable in DOP20.
+  // Canopy height and shear profile are visual estimates, not measurements.
+  const inside=(x,z,P)=>P.reduce((v,a,i)=>{
+   const b=P[(i+1)%P.length];return (a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]?!v:v;
+  },false);
+  const hedges=[],leafMesh=new T.IcosahedronGeometry(1,1),
+   leafMat=new T.MeshStandardMaterial({roughness:.99,color:0xffffff}),obj=new T.Object3D();
+  let seed=188517;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const lines=[[[1022.93,-398.31],[1027.04,-399.26],[1030.02,-401.00]],[[1022.08,-395.2],[1023.14,-392.34],[1024.24,-389.76]]];
+  const foliage=[];
+  for(const [a,b,c] of lines)for(const [A,B] of [[a,b],[b,c]]){
+   const L=Math.hypot(B[0]-A[0],B[1]-A[1]),n=Math.ceil(L/.22);
+   for(let j=0;j<n;j++){
+    const t=(j+.5)/n,x=T.MathUtils.lerp(A[0],B[0],t),z=T.MathUtils.lerp(A[1],B[1],t);
+    if(inside(x,z,court)||masks.some(P=>inside(x,z,P)))continue;
+    const y=h(x,z),H=.44+r()*.42;
+    hedges.push({x,z,y,H});
+    for(let k=0;k<8;k++){
+     obj.position.set(x+(r()-.5)*.51,y+H*(.4+r()*.63),z+(r()-.5)*.47);
+     obj.rotation.set(r()*4,r()*4,r()*4);
+     obj.scale.set(.12+r()*.18,.12+r()*.23,.11+r()*.24);obj.updateMatrix();
+     const color=new T.Color().setHSL(.23+r()*.039,.24+r()*.15,.22+r()*.069);
+     foliage.push([obj.matrix.clone(),color]);
+    }
+   }
+  }
+  if(foliage.length){
+   const leaf=new T.InstancedMesh(leafMesh,leafMat,foliage.length);
+   for(const [i,[matrix,tint]] of foliage.entries()){leaf.setMatrixAt(i,matrix);leaf.setColorAt(i,tint);}
+   leaf.name='Sonnenrain · schmale Hofhecke';leaf.castShadow=true;leaf.receiveShadow=true;root.add(leaf);
+  }
+  root.userData.hof188={court,courtMesh,restored,roofMasks,roofSurfaces,panels,hedges,h,lift:roadLift35};
+  return restored;
+ }
+ const sonnenBuildings188=sonnenhof188();
  // These two LoD2 solids represent the same bridge decks, not adjacent
  // buildings. Leaving their roof faces visible blocks the rebuilt carriageway.
  const lodBridge43={'DEBW_B010000BSbt':'Bachstraße','DEBW_B010000BQBf':'Hintere Straße','DEBW_B010000BQzu':'Ulmer Straße'};
  for(const [id,height,name,parts] of city){
   if(modeledBridges43.has(lodBridge43[id])||id==='DEBW_B010000BQMu'||id==='DEBW_B010000BQqp'||id==='DEBW_001000c21pp'||id==='DEBW_001000c21pg'||id==='DEBW_001000rZDcX')continue;
+  if(sonnenBuildings188.has(id))continue;
   if((id==='DEBW_001000c2nyi'||id==='DEBW_001000c2nFM')&&parts.length===8){roofFaces+=2;continue;}
   let hash=0;for(let i=0;i<id.length;i++)hash=(Math.imul(31,hash)+id.charCodeAt(i))>>>0;
   let sx=0,sz=0,sc=0;
@@ -2912,6 +3053,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,true))repl102.add(n);
   for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,181))repl102.add(n);
   for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,187))repl102.add(n);
+  for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,188))repl102.add(n);
   // nDOM sample 520 falls inside the mapped house, not an independent tree.
   const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i)||(i===520&&Math.hypot(...xy([lon,lat]).map((v,j)=>v-[571.61,-539.57][j]))<.10)||(i===653&&Math.abs(lon-9.8534)<.002))return false;const [x,z]=xy([lon,lat]);if(x<left||x>right||z<top||z>bottom)return false;return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
@@ -5368,11 +5510,11 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
 // Measured point locations/heights, visually interpreted crown geometry.
 // One bark, one foliage and one undergrowth batch; generic instances removed.
 function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184=null){
- const group=new T.Group();group.name=nord180===187?'Sonnenrain · drei verzweigte Baumkronen':nord180===181?'Dürnach · Saumbäume am östlichen Wirtschaftsweg':nord180?'Dürnach · Nordhofbäume':'Dürnach · gestufte Kronen am Osthang';
+ const group=new T.Group();group.name=nord180===188?'Sonnenrain · drei verzweigte Hofbäume':nord180===187?'Sonnenrain · drei verzweigte Baumkronen':nord180===181?'Dürnach · Saumbäume am östlichen Wirtschaftsweg':nord180?'Dürnach · Nordhofbäume':'Dürnach · gestufte Kronen am Osthang';
  const crowns180=new Set([59,68,77,85,96,100,105,107,112,113,115,117,127,133,142,147,151,158]);
  const crowns181=new Set([99,108,118,120,121,126,128,130,132,140,179,180]);
- const crowns187=new Set([731,732,747]);
- const terrainPaths=[14,95,153,154,228,229,230,231,...(nord180===181?[325]:nord180===187?[13]:[])].flatMap(id=>{
+ const crowns187=new Set([731,732,747]),crowns188=new Set([789,803,807]);
+ const terrainPaths=[14,95,153,154,228,229,230,231,...(nord180===181?[325]:nord180>=187?[13]:[])].flatMap(id=>{
   const r=roads[id],q=r.points.map(xy);return q.slice(1).map((b,j)=>[q[j],b,r.width*.5]);
  });
  function nearRoute(x,z){
@@ -5403,7 +5545,7 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184
  for(const [id,t] of trees.entries()){
   if(excluded.has(id))continue;
   const [x,z]=xy(t),H=t[2];
-  if(H<5||(nord180===187?!crowns187.has(id):nord180===181?!crowns181.has(id):nord180?!crowns180.has(id):x<862||x>1037||z<-806||z>-491))continue;
+  if(H<5||(nord180===188?!crowns188.has(id):nord180===187?!crowns187.has(id):nord180===181?!crowns181.has(id):nord180?!crowns180.has(id):x<862||x>1037||z<-806||z>-491))continue;
   let sx=x,sz=z;
   const skirt=Math.min(.60,H*.019);
   for(let j=0;j<5;j++){
@@ -5421,7 +5563,7 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184
   if(!chunks.has(key))chunks.set(key,{wood:batch(),canopy:batch()});
   const dst=chunks.get(key);
   let seed=id*15121+771837;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  const style=nord180===187?0:id%11<3?2:id%11<7?0:1,az=r()*Math.PI*2,
+  const style=nord180>=187?0:id%11<3?2:id%11<7?0:1,az=r()*Math.PI*2,
    rad=H*(style===2?.126:style===0?.207:.169)*(.87+.25*r()),
    from=.30+.15*r(),lean=rad*(.09+.18*r()),ratio=.78+.38*r(),
    shade=new T.Color((style===2?[0x355039,0x3b5840,0x3f5840]:[0x4d6240,0x556c43,0x45613f])[Math.floor(r()*3)]),
@@ -17212,7 +17354,7 @@ northRoad45({T,scene,h,terrainCover});
   const tiles=streetMaterial('roof_tiles_14',1.36,.63,0xb97761);
   const white=std(0xe4e1d7), gray=std(0x9ca5a3,.78,.26), metal=std(0x595c5b,.67,.40), rubber=std(0x383a35,.83), dark=std(0x30322d), ceramic=std(0xdddcd2,.43);
   const mesh=(name,geo,mat,parent=g)=>{
-   const m=new T.Mesh(geo,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+   const m=new T.Mesh(geo,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;m.userData.label=parent.userData.label;parent.add(m);meshes.push(m);return m;
   };
   const B=(name,parent,mat,x,y,z,w,H,d)=>{
    const m=mesh(name,new T.BoxGeometry(w,H,d),mat,parent);m.position.set(x,y,z);return m;
@@ -24805,6 +24947,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('sonnenhof188View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=1029,z=-411.5,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:57;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+5.25,z);controls.target.set(1033.5,h(1033.5,-385.1)+2.4,-385.1);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('sonnenrain187View').onclick=()=>{

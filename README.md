@@ -301,3 +301,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die Oberfläche des Sonnenrains ist als texturierter Asphalt auf denselben Geländedreiecken aufgebaut. Die Feldwegfläche endet exakt an deren Kante; das alte Straßenband wird hier nicht zusätzlich gezeichnet. Der Anschluss ist direkt über „Sonnenrain · Anschluss an den Ackerrandweg“ anfliegbar.
 - Prüfen mit `node scripts/check-osthangstrasse178.mjs`: durchgehende Übergänge, kein zweiter Oberflächentreffer, konstante Höhe über dem Geländedreieck und freie Grasränder.
 - Ergänzt: ca. 1,8 ha schärferes DOP20-Luftbild (20 cm) um den Anschluss, auf dem vorhandenen Gelände mit weich auslaufenden Rändern. Drei örtliche nDOM-Kronen ersetzen die groben Baumkörper; Höhe und Lage stammen aus den Geodaten, die Verzweigung ist modelliert.
+
+### 1.88 · Hofzufahrt und Solardach am Sonnenrain
+
+- Die Hofeinfahrt ist eine durchgängige 3D-Fläche vom Sonnenrain bis zwischen die vier LoD2-Baukörper. Asphalt und Hof haben eine gemeinsame Kante, keine zweite Schicht. Die Hofumrisse, der helle Streifen neben dem Dach und die niedrige Hecke orientieren sich am DOP20. Die Materialart und Heckenhöhe sind angenähert.
+- Vier LoD2-Teile mit zehn amtlichen Dachflächen, getrennten Dach- und Wandmaterialien sowie am Gelände verankerten Sockeln. Eine doppelte Trennwand entfällt. Das Solarfeld ist geometrisch auf die westliche Dachfläche gesetzt; Anordnung und Anzahl der Einzelmodule sind eine Annäherung. Keine unbelegten Türen und Fenster.
+- Drei weitere nDOM-Bäume mit verzweigter Krone. Szenentest: `node scripts/check-sonnenhof188.mjs`.

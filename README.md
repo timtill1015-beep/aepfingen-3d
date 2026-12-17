@@ -294,3 +294,10 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 ### 1.86 · Natürlichere 3D-Kronen am Ackerrand
 
 79 Bäume am Osthang, am Nordhof und am Wirtschaftsweg haben unregelmäßig gerundete Kronen mit unterschiedlich großen Laubgruppen. Die alten flachen Stufen sind durch überlappende Volumen mit räumlichen Blattflächen und wieder weicheren Lichtübergängen ersetzt. Einige Silhouetten sind breiter oder einseitig ausladender, orientiert am DOP20. Die nDOM-Kronenpunkte, Höhen, Stammfüße und tragenden Äste wurden nicht verschoben; der Test vergleicht die vollständigen alten Stamm- und Astpuffer. Die Baumarten und feinen Kronenformen sind modelliert, nicht vermessen. Menü: **Dürnach · Baumkronen am Ackerrand**.
+
+### 1.87 · Ackerrandweg am Sonnenrain
+
+- Rund 83 m ergänzen die zuvor nur vereinfachte Südzufahrt am Osthang. Die beiden Fahrspuren enden in einer breiteren Einfahrt am gemeinsamen OSM-Knoten mit dem Sonnenrain. Die Randbreiten und Oberfläche sind aus dem amtlichen DOP20 angenähert, nicht vor Ort vermessen; keine erfundenen Bordsteine oder Fahrbahnmarkierungen.
+- Die Oberfläche des Sonnenrains ist als texturierter Asphalt auf denselben Geländedreiecken aufgebaut. Die Feldwegfläche endet exakt an deren Kante; das alte Straßenband wird hier nicht zusätzlich gezeichnet. Der Anschluss ist direkt über „Sonnenrain · Anschluss an den Ackerrandweg“ anfliegbar.
+- Prüfen mit `node scripts/check-osthangstrasse178.mjs`: durchgehende Übergänge, kein zweiter Oberflächentreffer, konstante Höhe über dem Geländedreieck und freie Grasränder.
+- Ergänzt: ca. 1,8 ha schärferes DOP20-Luftbild (20 cm) um den Anschluss, auf dem vorhandenen Gelände mit weich auslaufenden Rändern. Drei örtliche nDOM-Kronen ersetzen die groben Baumkörper; Höhe und Lage stammen aus den Geodaten, die Verzweigung ist modelliert.

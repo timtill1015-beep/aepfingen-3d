@@ -34,7 +34,7 @@ assert.equal(typeof els.get('schiessberg178View').onclick,'function');
 const g=scene.getObjectByName('Dürnach · Osthangstraße und Parallelweg');
 const [asphalt,path,link,west,east,spur181,field183]=g.children;
 const {regions178,lo178,hi178,h,lift,west179,east179,top181,loop182,cap183,path183}=g.userData.hang178;
-assert.equal(g.children.length,7);
+assert.equal(g.children.length,8);
 assert.ok(asphalt.name.includes('Fahrbahn')&&path.name.includes('Parallelweg')&&link.name.includes('Verbindungsweg'));
 assert.ok(regions178.get(230).length>0);
 const regular=scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
@@ -228,8 +228,8 @@ assert.ok(fieldProbes>1300&&maxY<.002);
 const F=world(14),qa=atZ(F,cap183-.034).C,qb=atZ(F,cap183+.034).C;
 assert.equal(query(field183,...qa).length,1);
 assert.equal(query(regular,...qa).length,0);
-assert.equal(query(field183,...qb).length,0);
-assert.equal(query(regular,...qb).length,1);
+assert.equal(query(field183,...qb).length,1);
+assert.equal(query(regular,...qb).length,0);
 assert.equal(query(field183,...path183.at(path183.b-.035)).length,1);
 assert.equal(query(field183,...path183.at(path183.b+.035)).length,0);
 for(let x=941.31;x<1065;x+=1.17){
@@ -245,3 +245,50 @@ for(let i=0;i<grass183.length;i+=4){
  assert.equal(query(field183,x,z).length,0);
 }
 console.log(`${(path183.b-path183.a).toFixed(1)} m, ${fieldProbes} route/height probes, ${grass183.length} clear verge plants, exact boundary joins`);
+const sun187=g.children[7], {width187}=g.userData.hang178;
+assert.equal(typeof els.get('sonnenrain187View').onclick,'function');
+assert.deepEqual(world(13)[8],path183.A[0]);
+assert.ok(sun187.name.includes('Sonnenrain'));
+assert.ok(Math.abs(width187(path183.a)-1)<1e-8);
+let route187=0,junction187=0;
+function single187(x,z){
+ const hits=query(g,x,z,true);
+ assert.equal(hits.length,1,`surface count at ${x} ${z}`);
+ assert.equal(query(regular,x,z).length,0,`old overlap at ${x} ${z}`);
+ assert.ok(Math.abs(hits[0].point.y-h(x,z)-lift)<.002);
+ return hits[0].object;
+}
+for(let s=.163;s<path183.a+.431;s+=.283){
+ for(const f of [-.84,-.43,.017,.41,.83]){
+  const X=path183.at(s,f*width187(s)),mesh=single187(...X);
+  if(s<3.41&&mesh===sun187)junction187++;
+  else if(s>5)assert.ok(mesh===field183);
+  route187++;
+ }
+}
+assert.ok(junction187>23);
+for(let s=20;s<path183.a-2;s+=1.17){
+ for(const f of [-1.12,1.14])assert.equal(query(g,...path183.at(s,f*width187(s)),true).length,0);
+}
+const S=world(13);
+let sunHits=0;
+for(let i=1;i<S.length;i++){
+ const a=S[i-1],b=S[i],L=Math.hypot(a[0]-b[0],a[1]-b[1]);
+ for(let d=.149;d<L-.11;d+=.623){
+  const [x,z]=mix(a,b,d/L);
+  for(const off of [-1.32,.031,1.36]){
+   const X=x+(a[1]-b[1])*off/L,Z=z+(b[0]-a[0])*off/L;
+   if(X>=east179-.02||Z>-350.024)continue;
+   assert.ok(single187(X,Z)===sun187);
+   sunHits++;
+  }
+ }
+}
+console.log(`${path183.a.toFixed(1)} m apron/track, ${route187} approach probes including ${junction187} on asphalt, ${sunHits} Sonnenrain probes, open shoulders, no doubled road.`);
+
+const sunTrees=scene.getObjectByName('Sonnenrain · drei verzweigte Baumkronen');
+assert.equal(sunTrees.userData.hang177.placed.length,3);
+for(const {stem:[sx,sz]} of sunTrees.userData.hang177.placed){
+ assert.ok(Number.isFinite(sx)&&Number.isFinite(sz));
+ assert.equal(query(g,sx,sz,true).length,0);
+}

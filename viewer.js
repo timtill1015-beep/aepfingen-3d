@@ -127,11 +127,12 @@ async function run(renderer){
  // Extend the original 1.72 reach through the mapped bends. Small
  // quadratic easements round the survey/polyline kinks without inventing
  // a different channel. The first and last ribs are on the input axes.
- const duernach172=waterways.find(w=>w.name==='Dürnach'),raw173=duernach172.points.slice(341,350).map(xy),
+ const duernach172=waterways.find(w=>w.name==='Dürnach'),raw173=duernach172.points.slice(341,355).map(xy),
   lerp173=(a,b,t)=>a.map((v,i)=>T.MathUtils.lerp(v,b[i],t)),
   length173=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),
   A172=lerp173(raw173[0],raw173[1],12/length173(raw173[0],raw173[1])),
-  Z173=lerp173(raw173.at(-2),raw173.at(-1),9/length173(raw173.at(-2),raw173.at(-1)));
+  Z173=lerp173(raw173.at(-2),raw173.at(-1),
+   T.MathUtils.clamp((top+1.05-raw173.at(-2)[1])/(raw173.at(-1)[1]-raw173.at(-2)[1]),0,1));
  const line173=[A172],nodes173=[];
  for(let i=1;i<raw173.length-1;i++){
   const p=raw173[i],a=raw173[i-1],b=raw173[i+1],
@@ -174,12 +175,22 @@ async function run(renderer){
  const box172=line173.flatMap(p=>[[p[0]-5.1,p[1]-5.1],[p[0]+5.1,p[1]+5.1]]),
   i172=Math.floor((Math.min(...box172.map(p=>p[0]))-left)/gx),
   I172=Math.ceil((Math.max(...box172.map(p=>p[0]))-left)/gx),
-  j172=Math.floor((Math.min(...box172.map(p=>p[1]))-top)/gz),
-  J172=Math.ceil((Math.max(...box172.map(p=>p[1]))-top)/gz),
+  j172=Math.max(0,Math.floor((Math.min(...box172.map(p=>p[1]))-top)/gz)),
+  J172=Math.min(terrain.rows-1,Math.ceil((Math.max(...box172.map(p=>p[1]))-top)/gz)),
   f172=16,X172=left+i172*gx,Z172=top+j172*gz,
   sizeX172=(I172-i172)*f172,sizeZ172=(J172-j172)*f172,
   heights173=new Float64Array((sizeX172+1)*(sizeZ172+1)).fill(NaN);
- const cell172=(i,j)=>valid&&i>=i172&&i<I172&&j>=j172&&j<J172;
+ // Refine a corridor of selected coarse cells, not every cell in the
+ // enclosing rectangle. The opposite bank and the track stay on their DGM.
+ const refined174=new Set();
+ if(valid)for(let j=j172;j<J172;j++)for(let i=i172;i<I172;i++){
+  const x=left+(i+.5)*gx,z=top+(j+.5)*gz,[s]=project172(x,z),p=at172(T.MathUtils.clamp(s,0,len172));
+  const D0=raw173[8],D1=raw173[12],u=D1[0]-D0[0],v=D1[1]-D0[1],
+   t=T.MathUtils.clamp(((x-D0[0])*u+(z-D0[1])*v)/(u*u+v*v),0,1);
+  if(Math.hypot(x-p[0],z-p[1])<=5.12+Math.hypot(gx,gz)*.50||Math.hypot(x-D0[0]-t*u,z-D0[1]-t*v)<=2.62+Math.hypot(gx,gz)*.50)
+   refined174.add(j*terrain.cols+i);
+ }
+ const cell172=(i,j)=>valid&&i>=i172&&i<I172&&j>=j172&&j<J172&&refined174.has(j*terrain.cols+i);
  const soften172=s=>T.MathUtils.smoothstep(Math.min(s,len172-s),0,11.50),
   half172=s=>.95+soften172(s)*(.103*Math.sin(s*.297)+.059*Math.cos(s*.91)),
   waveY172=s=>{
@@ -187,17 +198,64 @@ async function run(renderer){
    const nearEnd=T.MathUtils.smoothstep(Math.min(s,len172-s),0,10.5);
    return T.MathUtils.lerp(coarseTri(...at172(s))+.15,y,nearEnd);
   };
+ // The map also has a narrow, unnamed parallel ditch linking the two
+ // bends. Its endpoints are cut at the main stream's water edges.
+ const mappedDitch174=waterways.find(w=>w.kind==='ditch'&&w.points.length===2&&length173(xy(w.points[0]),raw173[8])<.9);
+ const ditch174=(()=>{
+  if(!mappedDitch174)return null;
+  const [a,b]=mappedDitch174.points.map(xy),L=length173(a,b),u=a.map((v,i)=>(b[i]-v)/L),n=[-u[1],u[0]],w=.375,
+   at=(s,d=0)=>a.map((v,i)=>v+u[i]*s+n[i]*d),
+   project=(x,z)=>{const a0=x-a[0],a1=z-a[1];return [a0*u[0]+a1*u[1],a0*n[0]+a1*n[1]];};
+  function edge(d,fromStart){
+   let lo=fromStart?0:L*.74,hi=fromStart?L*.26:L;
+   for(let i=0;i<34;i++){
+    const m=(lo+hi)*.5,[s,d0]=project172(...at(m,d)),
+     water=Math.abs(d0)<=half172(s)+.006;
+    if(water===fromStart)lo=m;else hi=m;
+   }
+   return (lo+hi)*.5;
+  }
+  const ends=[-w,0,w].map(d=>{
+   const l=edge(d,true),r=edge(d,false);
+   return {d,l,r,yl:waveY172(project172(...at(l,d))[0]),yr:waveY172(project172(...at(r,d))[0])};
+  });
+  const point=(t,j=1)=>{const e=ends[j];return {p:at(T.MathUtils.lerp(e.l,e.r,t),e.d),y:T.MathUtils.lerp(e.yl,e.yr,t)};};
+  const height=s=>T.MathUtils.lerp(ends[1].yl,ends[1].yr,T.MathUtils.clamp((s-ends[1].l)/(ends[1].r-ends[1].l),0,1));
+  return {a,b,L,w,at,project,ends,point,height};
+ })();
+ const guardTrack174=roads[315].points.map(xy),guard174=(x,z)=>{
+  let min=Infinity;
+  for(let j=1;j<guardTrack174.length;j++){
+   const a=guardTrack174[j-1],b=guardTrack174[j],u=b[0]-a[0],v=b[1]-a[1],
+    t=T.MathUtils.clamp(((x-a[0])*u+(z-a[1])*v)/(u*u+v*v),0,1);
+   min=Math.min(min,Math.hypot(x-a[0]-u*t,z-a[1]-v*t));
+  }
+  return T.MathUtils.smoothstep(min,2.1,3.55);
+ };
  function calc173(i,j){
   const x=X172+gx*i/f172,z=Z172+gz*j/f172,old=coarseTri(x,z);
   if(!i||!j||i===sizeX172||j===sizeZ172)return old;
+  const ci=i172+Math.floor(i/f172),cj=j172+Math.floor(j/f172);
+  if(i%f172===0&&!cell172(ci-1,cj)||j%f172===0&&!cell172(ci,cj-1)||i%f172===0&&j%f172===0&&!cell172(ci-1,cj-1)||!cell172(ci,cj))return old;
   const [s,d]=project172(x,z),g=Math.abs(d);
-  if(s<0||s>len172||g>=4.5)return old;
+  let native=old,cutDitch174=0;
+  if(ditch174){
+   const [q,e]=ditch174.project(x,z),ds=ditch174.ends[1],D=Math.abs(e);
+   if(q>ds.l-1.6&&q<ds.r+1.6&&D<1.78){
+    const y=ditch174.height(q),inner=T.MathUtils.lerp(y-.31,y+.24,T.MathUtils.smoothstep(D,.34,1.02)),
+     weight=(1-T.MathUtils.smoothstep(D,.71,1.76))*T.MathUtils.smoothstep(Math.min(q-ds.l,ds.r-q),-1.55,1.50)*(D>.60?guard174(x,z):1);
+    native=T.MathUtils.lerp(old,inner,weight);
+    cutDitch174=weight*(1-T.MathUtils.smoothstep(D,.49,.94));
+   }
+  }
+  if(s<0||s>len172||g>=4.5)return native;
   const y=waveY172(s),w=half172(s),low=y-.37+.034*Math.sin(s*1.41+d*3.47);
   // A low wet shelf gives way to a bank, then returns to native DGM.
   const ledge=y+.049,upper=y+.54+.11*Math.sin(s*.49+d*.82);
   const a=T.MathUtils.lerp(low,ledge,T.MathUtils.smoothstep(g,w*.53,w+.28));
   const b=T.MathUtils.lerp(a,upper,T.MathUtils.smoothstep(g,w+.18,w+1.35));
-  return T.MathUtils.lerp(old,b,soften172(s)*(1-T.MathUtils.smoothstep(g,2.1,4.49)));
+  const bank=T.MathUtils.lerp(native,b,soften172(s)*(1-T.MathUtils.smoothstep(g,2.1,4.49))*(s>219&&g>2?guard174(x,z):1));
+  return Math.min(bank,T.MathUtils.lerp(bank,native,cutDitch174));
  }
  function vertex172(i,j){
   const k=j*(sizeX172+1)+i;
@@ -210,7 +268,7 @@ async function run(renderer){
   return triH(u-i,v-j,vertex172(i,j),vertex172(i,j+1),vertex172(i+1,j+1),vertex172(i+1,j));
  }
  const terrainHeight=(x,z)=>{
-  if(valid&&x>=X172&&x<=X172+sizeX172*gx/f172&&z>=Z172&&z<=Z172+sizeZ172*gz/f172)return terrain172(x,z);
+  if(cell172(Math.floor((x-left)/gx),Math.floor((z-top)/gz)))return terrain172(x,z);
   if(valid&&brook138.length===2&&x>=bx138&&x<=Bx138&&z>=bz138&&z<=Bz138)return terrain138(x,z);
   if(valid&&wline105.length===4&&x>=xw105&&x<=xe105&&z>=zw105&&z<=ze105)return riverH105(x,z);
   if(valid&&x>=gx0&&x<=gx1&&z>=gz0&&z<=gz1)return garageHeight52(x,z);
@@ -337,7 +395,8 @@ async function run(renderer){
    const x=bx138+i*gx/bf138,z=bz138+j*gz/bf138;
    return {x,z,y:vertex138(i,j),n:normal35(x,z)};
  }});
- if(valid)makeTerrainTiles35({width:sizeX172,depth:sizeZ172,step:64,type:'Dürnach-Waldsaum',
+ if(valid)makeTerrainTiles35({width:sizeX172,depth:sizeZ172,step:32,type:'Dürnach-Waldsaum',
+  inactive:(i,j)=>!cell172(i172+Math.floor(i/f172),j172+Math.floor(j/f172)),
   point:(i,j)=>{const x=X172+i*gx/f172,z=Z172+j*gz/f172;return{x,z,y:vertex172(i,j),n:normal35(x,z)};}});
  // Clip overlays against the same coarse and fine terrain triangles.
  function terrainCover(points,offset,uvFun,holes=[],cuts=[]){
@@ -402,10 +461,11 @@ async function run(renderer){
  function surface(items, group, type, opacity=1) {
   const pos=[],rgb=[];
   for(const item of items){
+   if(valid&&type==='water'&&item===mappedDitch174)continue;
    const line=(item.points??[]).map(xy),ww=type==='rail'?2.9:item.width??2, w=ww*.5;
    if(line.length<2)continue;
    if(valid&&type==='water'&&item===duernach172){
-    line.splice(342,7,at172(0),at172(len172));
+    line.splice(342,12,at172(0),at172(len172));
    }
    const color=type==='water'?waterColor:type==='rail'?railColor:/track|path|footway/.test(item.kind)?gravel:asphalt;
    const joinedWater=type==='water'&&item.name==='Saubach';
@@ -422,7 +482,7 @@ async function run(renderer){
    const begin=h(...line[0]),end=h(...line.at(-1)), isBridge=item.bridge;
    for(let i=1;i<line.length;i++){
     const [x0,z0]=line[i-1],[x1,z1]=line[i],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.01)continue;
-    if(valid&&type==='water'&&item===duernach172&&i===343){before+=len;continue;}
+    if(valid&&type==='water'&&item===duernach172&&(i===343||i===344)){before+=len;continue;}
     if(joinedWater&&item===wm105&&((wline105.length===4&&i>=26&&i<=28)||(i>=36&&i<=38))){before+=len;continue;}
     const nx=-dz/len*w,nz=dx/len*w;const chunks=Math.ceil(len/(joinedWater?1.15:type==='water'?3:5));
     const offset=type==='water'?.15:type==='rail'?.24:.17;
@@ -463,7 +523,8 @@ async function run(renderer){
       diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*vec3(.39,.61,.51)+vec3(.006,.013,.012)*rip148)*(.93+.19*rip148),n148*.77);
       float east172=smoothstep(710.,730.,w137.x)*smoothstep(-758.,-707.,w137.y)*(1.-smoothstep(-581.,-553.,w137.y));
       float east173=smoothstep(696.,700.,w137.x)*(1.-smoothstep(704.5,711.,w137.x))*smoothstep(-835.,-818.,w137.y)*(1.-smoothstep(-801.,-790.,w137.y));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.063,.093,.076),max(east172,east173)*.92);
+      float east174=smoothstep(677.,681.,w137.x)*(1.-smoothstep(688.,691.,w137.x))*(1.-smoothstep(-919.,-909.,w137.y));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.063,.093,.076),max(max(east172,east173),east174)*.92);
       float rings145=sin(w137.y*43.1+sin(w137.x*19.7+w137.y*.73)*1.8);
       float spark145=pow(max(0., rings145),10.)*.011;
       diffuseColor.rgb+=vec3(.56,.90,.83)*spark145*n145;
@@ -1282,6 +1343,27 @@ async function run(renderer){
     p.push(...(j?b:a)[k].toArray());uv.push(stations[i-1+j],k);
    }
   }
+  // Continue the wetted shape exactly to the map boundary with a clipped
+  // final quad. No diagonal long triangles over the void.
+  const tail=[{s:len172,t:0},{s:len172+3,t:0},{s:len172+3,t:1},{s:len172,t:1}].map(({s,t})=>{
+   const [x,z]=at172(s,(t*2-1)*.95);return {x,z,y:waveY172(s),s,t};
+  });
+  const rim=[];
+  for(const [i,a] of tail.entries()){
+   const b=tail[(i+1)%tail.length],aa=a.z>=top,bb=b.z>=top;
+   if(aa)rim.push(a);
+   if(aa!==bb){
+    const t=(top-a.z)/(b.z-a.z);
+    rim.push({x:T.MathUtils.lerp(a.x,b.x,t),z:top,y:T.MathUtils.lerp(a.y,b.y,t),s:T.MathUtils.lerp(a.s,b.s,t),t:T.MathUtils.lerp(a.t,b.t,t)});
+   }
+  }
+  for(let i=1;i+1<rim.length;i++)for(const r of [rim[0],rim[i],rim[i+1]]){p.push(r.x,r.y,r.z);uv.push(r.s,r.t);}
+  if(ditch174){
+   const D=ditch174,N=Math.ceil(D.L/.49);
+   for(let i=1;i<=N;i++)for(const [a,j] of [[0,0],[1,0],[0,2],[0,2],[1,0],[1,2]]){
+    const t=(i-1+a)/N,v=D.point(t,j);p.push(v.p[0],v.y,v.p[1]);uv.push(t*D.L,j*.5);
+   }
+  }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
   const waterMat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,opacity:.91,depthWrite:false,
@@ -1364,7 +1446,7 @@ async function run(renderer){
   gg.setAttribute('color',new T.Float32BufferAttribute(col,3));gg.computeVertexNormals();
   const brush=new T.Mesh(gg,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.93}));
   brush.name='Dürnach Waldsaum · Seggen und Uferrandgras';g.add(brush);
-  g.userData.duernach172={length:len172,stations,half172,at172,project172,waveY172,h,rush,strips,line173,nodes173};
+  g.userData.duernach172={length:len172,stations,half172,at172,project172,waveY172,h,rush,strips,line173,nodes173,refinedCells:refined174.size,boxCells:(I172-i172)*(J172-j172),top,ditch174,guard174};
  }
  surface(waterways,hydro,'water',.87);localDuernach172();surface(tracks,railGroup,'rail');
 // Street View August 2023 / DOP20, reconstructed visual dimensions, not surveyed.
@@ -2149,7 +2231,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'anschluss148'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'allee150'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'auhalden151'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'schiessberg153'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'knick157'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'garten160'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'platz162'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'westpark163'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'mozart164'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'feld167'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'duernach173'))repl102.add(n);
   for(const n of waldsaum169(T,scene,trees,h,xy,roads))repl102.add(n);
   // nDOM sample 520 falls inside the mapped house, not an independent tree.
-  const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i)||(i===520&&Math.hypot(...xy([lon,lat]).map((v,j)=>v-[571.61,-539.57][j]))<.10)||(i===653&&Math.abs(lon-9.8534)<.002))return false;const [x,z]=xy([lon,lat]);return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
+  const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i)||(i===520&&Math.hypot(...xy([lon,lat]).map((v,j)=>v-[571.61,-539.57][j]))<.10)||(i===653&&Math.abs(lon-9.8534)<.002))return false;const [x,z]=xy([lon,lat]);if(x<left||x>right||z<top||z>bottom)return false;return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
   const canopy=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.94}),simplifiedTrees.length*2);
   const ta=new T.Object3D(),colors=[0x3d602d,0x52773a,0x5d7c3d,0x466731,0x35582e,0x618444].map(c=>new T.Color(c));
@@ -4718,7 +4800,8 @@ function waldsaum169(T,scene,trees,h,xy,roads){
 
 function adlerBaeume102(T,scene,trees,h,xy,zone){
  const isNorth=zone==='nordsaubach',isLink=zone==='anschluss148',isAvenue=zone==='allee150',isAuhalden=zone==='auhalden151',isSchiess=zone==='schiessberg153',isKnick=zone==='knick157',isGarten=zone==='garten160',isPlatz=zone==='platz162',isPark=zone==='westpark163',isMozart=zone==='mozart164',isField=zone==='feld167',isDuer=zone==='duernach173',isBrook=isDuer||isField||isMozart||isPark||isPlatz||isGarten||isKnick||isSchiess||isNorth||isLink||isAvenue||isAuhalden||zone==='saubach';
- const profiles=isDuer?{157:[3.1,3.8,.29,.43,0x557044],192:[5.05,4.55,.29,.50,0x4b623d],
+ const profiles=isDuer?{20:[2.56,2.38,.29,.26,0x59744b],28:[2.10,2.37,.32,.28,0x587743],
+  92:[3.22,3.04,.28,.31,0x476241],111:[3.18,2.86,.31,.41,0x556a41],149:[2.85,2.51,.35,.32,0x527045],157:[3.1,3.8,.29,.43,0x557044],192:[5.05,4.55,.29,.50,0x4b623d],
   200:[4.75,4.48,.33,.32,0x4b613d],210:[4.88,5.17,.36,.78,0x405939],
   248:[4.48,4.30,.31,.52,0x567042],267:[4.37,4.51,.34,.45,0x46603c]}:isField?{396:[4.11,4.0,.37,.45,0x44663d],408:[4.38,4.18,.34,.68,0x415b37],411:[4.52,4.7,.32,.72,0x44613b],417:[4.58,4.2,.36,.83,0x485d3b],435:[4.3,4.65,.32,.70,0x4f633f],439:[4.85,4.43,.30,.68,0x405e36],440:[5.41,4.68,.37,.78,0x3e5736]}:isMozart?{448:[3.73,3.98,.32,.49,0x527545]}:isPark?{468:[4.33,4.19,.28,.59,0x527543],480:[5.58,5.25,.25,.83,0x4e6d3b],481:[3.92,4.25,.25,.69,0x5a7246],485:[5.13,4.96,.28,.62,0x4d693d]}:isPlatz?{479:[3.9,3.8,.26,.56,0x415e36],465:[4.35,4.19,.28,.46,0x546d3d],458:[3.62,3.83,.24,.31,0x536945]}:isGarten?{571:[3.03,3.65,.34,.44,0x4c6a37],577:[3.75,3.25,.25,.58,0x547542],548:[2.42,2.25,.28,.32,0x5b7144]}:isKnick?{619:[3.03,3.35,.34,.44,0x4f6338]}:isSchiess?{720:[2.55,2.38,.34,.52,0x546c3e]}:isAuhalden?{639:[3.18,3.54,.34,.48,0x53713e],654:[2.98,2.52,.38,.42,0x597847],665:[3.26,3.42,.34,.39,0x56723e]}:isAvenue?{683:[4.11,4.52,.40,.65,0x59723c],699:[4.65,4.08,.32,.61,0x55713b],728:[3.92,4.01,.36,.91,0x4f693a],733:[4.47,3.55,.38,.53,0x64784b]}:isLink?{804:[3.57,3.11,.29,.49,0x547139],829:[2.38,1.91,.24,.31,0x5d7940]}:isNorth?{1030:[2.02,1.66,.25,.18,0x456331],1046:[2.69,2.38,.29,.45,0x496b39],1087:[2.50,2.66,.21,.53,0x54743b]}:isBrook?{730:[3.55,3.98,.33,.72,0x526c39],756:[4.33,3.99,.41,.42,0x4c6434],775:[4.28,3.62,.35,.68,0x5d7540]}:{
   772:[1.55,1.31,.45,.10,0x546a38],865:[1.78,1.56,.20,.28,0x566d35],
@@ -4731,7 +4814,7 @@ function adlerBaeume102(T,scene,trees,h,xy,zone){
  const branchPos=[],branchColor=[],leafPos=[],leafColor=[],replaced=new Set(),details=[];
  for(const raw of Object.keys(profiles)){
   const id=+raw,[lon,lat,H]=trees[id]??[],[rx,rz,clear,bend,tint]=profiles[id], [x,z]=Number.isFinite(lon)?xy([lon,lat]):[0,0];
-  if(!Number.isFinite(H)||(isDuer?(x<686||x>724||z<-812||z>-710):isField?(x<645||x>677||z<-627||z>-592):isMozart?(x<468||x>475||z<-596||z>-590):isPark?(x<396||x>433||z<-580||z>-565):isPlatz?(x<435||x>481||z<-586||z>-570):isGarten?(x<401||x>420||z<-525||z>-500):isKnick?(x<335||x>340||z<-478||z>-475):isSchiess?(x<267||x>273||z<-422||z>-418):isAuhalden?(x<191||x>211||z<-470||z>-450):isAvenue?(x<114||x>159||z<-446||z>-406):isLink?(x<95||x>110||z<-375||z>-346):isNorth?(x<131||x>145||z<-255||z>-218):isBrook?(x<61||x>106||z<-422||z>-382):(x<-8||x>55||z>-280||z<-390)))continue;
+  if(!Number.isFinite(H)||(isDuer?(x<663||x>724||z<-924||z>-710):isField?(x<645||x>677||z<-627||z>-592):isMozart?(x<468||x>475||z<-596||z>-590):isPark?(x<396||x>433||z<-580||z>-565):isPlatz?(x<435||x>481||z<-586||z>-570):isGarten?(x<401||x>420||z<-525||z>-500):isKnick?(x<335||x>340||z<-478||z>-475):isSchiess?(x<267||x>273||z<-422||z>-418):isAuhalden?(x<191||x>211||z<-470||z>-450):isAvenue?(x<114||x>159||z<-446||z>-406):isLink?(x<95||x>110||z<-375||z>-346):isNorth?(x<131||x>145||z<-255||z>-218):isBrook?(x<61||x>106||z<-422||z>-382):(x<-8||x>55||z>-280||z<-390)))continue;
   // nDOM sample 417 is a crown point; the implied upright trunk
   // would cross the mapped 1.25m path. Keep the crown coordinates and
   // put the estimated trunk on the wooded side of the tread.
@@ -23816,6 +23899,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg174View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const [x,z]=at172(324.8,2.52),y=h(x,z),[tx,tz]=at172(348.1,0);
+  camera.fov=innerWidth<innerHeight?79:64;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.55,z);controls.target.set(tx,waveY172(348.1)+.18,tz);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg173View').onclick=()=>{

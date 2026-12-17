@@ -242,3 +242,7 @@ Auf rund 133 m ersetzt ein gegliedertes Bachbett das bisherige flache Farbband. 
 Das detaillierte Bachbett reicht über die alte Endkante hinaus in den nächsten nördlichen Bogen. Die kartierten Stützpunkte bleiben die Grundlage; kurze Rundungen von wenigen Metern mildern harte Polygonknicke. Bachbett, Uferfarbe und animiertes Wasser laufen als ein zusammenhängender Abschnitt weiter. Das nasse Sediment und Ufergras wurden durch den Bogen mitgeführt. Keine Querung oder bauliches Hindernis modelliert. Menü: **Dürnach · Biegung am Wiesenrand**.
 
 Sechs Uferkronen mit nDOM-Position und modellierten Ästen ersetzen einfache Platzhalter. Wo eine senkrechte Stammachse im Wasser gelandet wäre, sitzt nur der geschätzte Stammfuß am Ufer; die Kronenposition bleibt erhalten.
+
+### 1.74 · Dürnach bis zum nördlichen Geländerand
+
+Das animierte Bachbett läuft jetzt vom östlichen Waldsaum bis an die nördliche DGM-Grenze. Das Wasser endet exakt an der Kartenkante, nicht an einer scheinbaren Barriere. Der separat kartierte schmale Graben am Wiesenbogen ist als eigener, mit der Dürnach verbundener Wasserlauf erhalten und ersetzt das frühere gerade blaue Band. Grabenprofil und Gewässerbreite sind angenähert; es wird kein Überflutungsbereich behauptet. Nur die Geländezellen nahe den beiden Läufen werden fein unterteilt; zur nahen Forststraße fällt die Uferform auf das ursprüngliche DGM zurück. Fünf weitere Uferkronen nutzen die vorhandenen nDOM-Punkte. Menü: **Dürnach · Nördlicher Modellrand**.

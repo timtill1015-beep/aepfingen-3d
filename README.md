@@ -152,3 +152,7 @@ Der Straßenbogen führt mit eigener Asphaltgeometrie bis hinter den Abzweig. Am
 
 Das versetzte Dach des Gebäudes DEBW_001000c21ui und das Nachbargebäude DEBW_001000c21uk behalten ihre amtlichen LoD2-Formen und bekommen strukturierte Dachflächen, getrennte Firstkappen, Traufen und Sockel. Der Randweg setzt mit identischer Endkante am bisherigen Abschnitt an. Zwei modellierte Hofflächen, begrünte Hänge und Sträucher ersetzen den groben Luftbildboden. Der Stichweg am Schießberg ist als eigene Fahrfläche an die Hauptspur angebunden. Grundlage: LGL LoD2 und DOP20 sowie OSM. Materialgrenzen und Begrünung sind Näherungen, Fassadenöffnungen sind aus dem Luftbild nicht belegbar.
 Am Stichweg entstehen beidseitige Splittsäume und begrünte Übergänge vom Fahrbahnrand zum Hofgelände.
+
+### 1.53 – Am Schießberg: dunkler Giebel und Stichweg
+
+Ergänzt das dunkle Giebelhaus c21ur mit 19 Wand- und zwei Dachflächen aus dem LGL-LoD2-Modell. Sockel folgen dem Gelände, Firstkappen, Rinnen und Fallrohre sind Geometrie. DOP20 dient als Referenz für Hofbelag und Grünaufteilung; Fenster, Eingang und exakte Fassadendetails sind hier nicht durch Nahaufnahmen bestätigt. Der Schießberg-Stichweg endet in einem modellierten Vorplatz, und der Wiesenstreifen auf der Gegenseite schließt bündig ans vorhandene Grün an. `node scripts/check-schiessberg153.mjs` prüft Anschluss, Materialüberlagerungen und Modellflächen.

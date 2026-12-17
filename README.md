@@ -176,3 +176,7 @@ DOP20 zeigt nördlich des Straßenknicks eine befestigte Zufahrt zur versetzten 
 ### 1.58 – Am Schießberg: Straßenbogen und dunkler Giebel
 
 Die drei Straßenarme am gemeinsamen OSM-Knoten der Abschnitte 83 und 84 nutzen jetzt exakt dieselben Anschlusskanten wie die neu modellierte abgerundete Einmündungsfläche. Keine doppelten Asphaltflächen. Grünkeil und zwei kleinere Hofzufahrten orientieren sich am DOP20-Luftbild; kein durchgehender Gehweg angenommen. Der dunkle c21uI sowie sein niedriger Nachbar c21uJ folgen der amtlichen LoD2-Geometrie. `node scripts/check-schiessberg158.mjs` prüft alle drei Fahrbahnanschlüsse und die angrenzenden Beläge.
+
+### 1.59 – Am Schießberg: getrennte Ortsrandwege
+
+Am östlichen Ende der 5-m-Straße (OSM 84 im Datenexport) trifft ein 1,25 m breiter Weg (136) auf eine getrennte 3 m breite Zufahrt (211). Alle drei Flächen nutzen exakt passende Anschlusskanten am gemeinsamen Knoten; der schmale Weg ist als heller Mineralbelag interpretiert, nicht als zusätzliche Fahrbahn. Die angrenzenden Höfe und Pflanzstreifen folgen DOP20, die dunklen Dachhäuser c21uP/uG und Nebenbauten c21uQ/uH LGL LoD2. Fenster- und Toreinteilungen sind im Luftbild nicht belegbar. `node scripts/check-schiessberg159.mjs` prüft Breiten, Anschlussränder und überlagerungsfreie Bodenflächen.

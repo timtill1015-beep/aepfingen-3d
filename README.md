@@ -143,3 +143,7 @@ Die sichtbaren Böschungen neben den beiden Brücken sind mit Stein- und Grasfl�
 
 Vom östlichen Steganschluss bis zum Ende der kartierten Fußwegspur läuft der Weg auf seinen bestehenden OSM-Kanten, jetzt als eigener, fein strukturierter Belag. An der Fahrbahn liegen ein Kiesrand und ein grüner Trennstreifen, an der Feldseite Splitt, Erde und ein breiterer Wiesenrand. Vier vorhandene nDOM-Baumstandorte haben individuell verzweigte Kronen erhalten. Die Fahrbahn und der Anschluss an den blauen Steg bleiben getrennt. Grundlage: OSM und LGL DOP20/nDOM1. Genaue Materialien, Bepflanzung und Breiten sind Modellannahmen; die OSM-Spur wurde nicht zu einem unbestätigten neuen Übergang verlängert.
 Am kartierten Knoten zum Schießberg ist die Fahrbahn ebenfalls als durchgehende Modellfläche sichtbar. Die kurze Restfläche zwischen den drei Straßenarmen wurde ergänzt; der Fußweg bleibt separat bis an den Einmündungsrand.
+
+### Vorschau 1.51: Hof am Abzweig Schießberg/Auhaldenstraße
+
+Der Straßenbogen führt mit eigener Asphaltgeometrie bis hinter den Abzweig. Am inneren Rand liegen ein schmaler Pflasterstreifen, ein befestigter Randweg und die helle Hofzufahrt. Ein Wohnhaus und zwei Flachdachbauten behalten die amtlichen LoD2-Grundformen, haben aber jetzt texturierte Dachflächen, Sockel und Dachkanten. Das Satteldach hat getrennte Firstkappen, Traufen und Regenrinnen. Hang und Vorgarten sind modelliert und mit Strauchgruppen besetzt. Grundlage: LGL LoD2, DOP20 und OSM. Aus dem Luftbild sind keine Fassadenöffnungen ableitbar; diese bleiben bewusst offen.

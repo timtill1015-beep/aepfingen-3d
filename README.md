@@ -246,3 +246,7 @@ Sechs Uferkronen mit nDOM-Position und modellierten Ästen ersetzen einfache Pla
 ### 1.74 · Dürnach bis zum nördlichen Geländerand
 
 Das animierte Bachbett läuft jetzt vom östlichen Waldsaum bis an die nördliche DGM-Grenze. Das Wasser endet exakt an der Kartenkante, nicht an einer scheinbaren Barriere. Der separat kartierte schmale Graben am Wiesenbogen ist als eigener, mit der Dürnach verbundener Wasserlauf erhalten und ersetzt das frühere gerade blaue Band. Grabenprofil und Gewässerbreite sind angenähert; es wird kein Überflutungsbereich behauptet. Nur die Geländezellen nahe den beiden Läufen werden fein unterteilt; zur nahen Forststraße fällt die Uferform auf das ursprüngliche DGM zurück. Fünf weitere Uferkronen nutzen die vorhandenen nDOM-Punkte. Menü: **Dürnach · Nördlicher Modellrand**.
+
+### 1.75 · Dürnach flussaufwärts am Feldrand
+
+128 m 3D-Bachbett und Wasser flussaufwärts ergänzt; mit dem nördlichen Abschnitt jetzt rund 500 m. Die Dürnach folgt hier dem kartierten Lauf zwischen Wiese und Feld. Die geneigte Wasseroberfläche ist aus dem DGM angenähert und am bisherigen Abschnitt angeschlossen. Neun unterschiedlich modellierte Baumkronen ersetzen entlang des neuen Abschnitts einfache Bäume; ihre Kronenpunkte stammen aus dem nDOM. Der östliche Wirtschaftsweg liegt außerhalb des Uferumbaus. Keine Brücke oder befestigte Ufermauer ergänzt (hier nicht belegt). Menü: **Dürnach · Ufer am Feldrand**.

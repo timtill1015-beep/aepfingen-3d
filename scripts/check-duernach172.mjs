@@ -30,18 +30,18 @@ await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 assert.equal(typeof frame,'function',els.get('status')?.textContent);
 frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
-const channel=scene.getObjectByName('Dürnach · Waldsaum mit Wasserkante'),{at172,h,length,half172,stations,waveY172,rush,line173,nodes173,project172,refinedCells,boxCells,top,ditch174,guard174}=channel.userData.duernach172;
+const channel=scene.getObjectByName('Dürnach · Waldsaum mit Wasserkante'),{at172,h,length,half172,stations,waveY172,rush,line173,nodes173,project172,refinedCells,boxCells,top,ditch174,guard174,station175}=channel.userData.duernach172;
 const water=channel.getObjectByName('Dürnach Waldsaum · bewegte Wasseroberfläche'),
  terrain=scene.getObjectByName('Gelände · nahtlose Kacheln');
 assert.equal(typeof els.get('schiessberg172View').onclick,'function');
-assert.ok(length>365&&length<376);
+assert.ok(length>490&&length<506);
 assert.ok(refinedCells>70&&refinedCells<boxCells*.47);
 assert.ok(ditch174&&ditch174.w===.375);
 assert.ok(Math.abs(at172(length)[1]-top-1.05)<.01);
 assert.ok(water.material.vertexShader.includes('#include <logdepthbuf_vertex>'));
 assert.ok(water.material.fragmentShader.includes('#include <logdepthbuf_fragment>'));
 assert.ok(stations.length>340);
-assert.ok(line173.length>80&&nodes173.length===12);
+assert.ok(line173.length>80&&nodes173.length===14);
 assert.equal(typeof els.get('schiessberg173View').onclick,'function');
 assert.ok(rush.length>410);
 assert.ok(terrain.children.some(m=>m.userData.grid==='Dürnach-Waldsaum'));
@@ -76,11 +76,11 @@ for(const s of [13,40,67,103]){
  assert.equal(sample(water,x,z).length,0);
 }
 // The two roughly 70° mapped bends are visibly modeled, not a straight extension.
-const [xA,zA]=at172(187),[xB,zB]=at172(201),[xC,zC]=at172(221);
+const [xA,zA]=at172(station175+187),[xB,zB]=at172(station175+201),[xC,zC]=at172(station175+221);
 const L1=Math.hypot(xB-xA,zB-zA),L2=Math.hypot(xC-xB,zC-zB);
 assert.ok(((xB-xA)*(xC-xB)+(zB-zA)*(zC-zB))/(L1*L2)<.84);
 const crowns=scene.getObjectByName('Dürnach · Uferkronen im Bogen').userData.trees102;
-assert.equal(crowns.length,11);
+assert.equal(crowns.length,20);
 for(const t of crowns){
  const [p,d]=project172(t.x,t.z),[m,k]=project172(...t.stem);
  if(p>0&&p<length&&Math.abs(d)<1.81)assert.ok(Math.abs(k)>=1.77,`stem blocks the modeled channel (${t.id},${m})`);
@@ -103,6 +103,15 @@ const pos=water.geometry.getAttribute('position');
 assert.ok(Math.min(...Array.from({length:pos.count},(_,i)=>pos.getZ(i)))>=top-.00015);
 assert.ok(Math.min(...Array.from({length:pos.count},(_,i)=>pos.getZ(i)))<top+.00016);
 const [lo,la]=data.origin,[pLo,pLa]=data.roads[315].points[2],cx=(pLo-lo)*111195*Math.cos(la*Math.PI/180),cz=(la-pLa)*111195;assert.equal(guard174(cx,cz),0);
+assert.equal(typeof els.get('schiessberg175View').onclick,'function');
+assert.ok(station175>126&&station175<131);
+assert.ok(Math.abs(waveY172(station175)-4.59)<1e-10);
+const eastTrack=data.roads[155].points.slice(3,6).map(([pLo,pLa])=>[(pLo-lo)*111195*Math.cos(la*Math.PI/180),(la-pLa)*111195]);
+for(let i=1;i<eastTrack.length;i++)for(let j=0;j<=12;j++){
+ const t=j/12,p=eastTrack[i-1].map((v,k)=>(1-t)*v+t*eastTrack[i][k]);
+ assert.equal(guard174(...p),0);
+ assert.equal(sample(water,...p).length,0);
+}
 const oldClock=water.material.uniforms.clock172.value;
 frame((oldClock+0.93)*1000);
 assert.ok(Math.abs(water.material.uniforms.clock172.value-oldClock-.93)<1e-8);

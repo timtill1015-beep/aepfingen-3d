@@ -457,3 +457,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Das dunkle, dreiteilige Grundstückstor ist im [Straßenblick von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1530921,9.862291&heading=270&pitch=3) sichtbar. Die Lage quer zur privaten Hofzufahrt basiert auf LGL-DOP20, Feinmaße geschätzt. Die öffentliche Straße bleibt frei.
 - [Blick von der L266](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1526658,9.8616624&heading=354&pitch=6): niedrige Natursteinkante, Heckensaum und Grünböschung hinter dem Gehweg.
 - Szenentest: `node scripts/check-suedhof211.mjs`.
+
+### 2.12 · Südliche Einmündung vom Äpfinger Berg zur L266
+
+- Die kleine gepflanzte Verkehrsinsel liegt im ankommenden Äpfinger Berg, nicht auf der L266. Ihre Lage und der sich weitende Asphalttrichter sind mit dem LGL-Luftbild abgeglichen. Der [Straßenblick von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1530921,9.862291&heading=180&pitch=3) zeigt Bord, Pflanzung, Leuchte, Rechts-vorbei und Vorfahrt gewähren.
+- Zwei Asphaltflanken schließen ohne Überlappungen an den Kartenbestand an. Der westliche Gehwegbogen und der grüne Zwickel bleiben getrennt. An der L266 sind nur Randstriche ergänzt, kein unbelegter Fußgängerüberweg.
+- Szenentest: `node scripts/check-suedknoten212.mjs`.

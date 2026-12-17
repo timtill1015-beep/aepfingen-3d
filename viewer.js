@@ -1152,7 +1152,9 @@ async function run(renderer){
  const grotte195=(()=>{const A=roads[186].points.slice(-3).map(xy),C=A[1];
   return kreuzFork195(C,[[161,xy(roads[161].points[1]),2.64,.77],[186,A[0],3.7,1.33],[187,A[2],2.20,1.34]]);
  })();
- const hangPolys195=new Map([161,162,186].map(id=>[id,[]])),masks195=[],cornerMasks198=[],laneMasks199=[],southernMasks200=[],laneMasks202=[],bergMasks203=[],bergMasks204=[],bergMasks205=[],bergMasks206=[],bergMasks210=[],bergMasks211=[];
+ const hangPolys195=new Map([161,162,186].map(id=>[id,[]])),masks195=[],cornerMasks198=[],laneMasks199=[],southernMasks200=[],laneMasks202=[],bergMasks203=[],bergMasks204=[],bergMasks205=[],bergMasks206=[],bergMasks210=[],bergMasks211=[],bergMasks212=[];
+ const keepRoad212=[],roadBox212=[[477,180.7],[514,180.7],[514,209.6],[477,209.6]];
+
 
 
 
@@ -1708,6 +1710,14 @@ async function run(renderer){
     if([a,c,d,b].some(([x,z])=>x>490&&x<539&&z>131&&z<168))bergMasks206.push([a,c,d,b]);
     if([a,c,d,b].some(([x,z])=>x>439&&x<503&&z>149&&z<172))bergMasks210.push([a,c,d,b]);
     if([a,c,d,b].some(([x,z])=>x>428&&x<483&&z>163&&z<213))bergMasks211.push([a,c,d,b]);
+    if([a,c,d,b].some(([x,z])=>x>475&&x<511&&z>182&&z<211))bergMasks212.push([a,c,d,b]);
+    if([roads[147],roads[72],roads[187],roads[197],roads[25],roads[23]].includes(item)&&hitWest82(boundsWest82([a,b,c,d]),[477,514,180.7,209.6])){
+     for(const tri of footprint64){
+      const in212=cutZ178(tri,477,1,0).flatMap(Q=>cutZ178(Q,514,-1,0)).flatMap(Q=>cutZ178(Q,180.7,1,1)).flatMap(Q=>cutZ178(Q,209.6,-1,1));
+      for(const Q of in212)if(Q.length>=3)keepRoad212.push({Q,walk:item===roads[197]||item===roads[25]});
+     }
+     footprint64=footprint64.flatMap(Q=>outside67(Q,roadBox212));
+    }
     for(const tri of footprint64){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
      if((item===roads[81]&&i>=line.length-5)||(item===roads[6]&&i>=line.length-3)){for(const v of p)haupt107Pos.push(v);}
@@ -5802,6 +5812,77 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   g.userData.hof211=stats;return id;
  }
  const suedhofId211=suedhof211();
+ function suedknoten212(){
+  const g=new T.Group();g.name='Äpfinger Berg · Einmündung L266 mit Verkehrsinsel';scene.add(g);
+  const asphalt=streetMaterial('asphalt_04',2.45,.42,0x9e9a92),
+   walk=streetMaterial('concrete_pavers',1.72,.31,0xc0bdb4),
+   grass=streetMaterial('grass_path_2',2.08,.38,0x849558),
+   stone=streetMaterial('rock_wall_02',1.72,.33,0xc1bcb0);
+  const M=(color,r=.79,m=0)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,side:T.DoubleSide});
+  const blue=M(0x2353ae,.66,.05),white=M(0xe6e1d4),arrow=M(0xffffff,.64,.04),grey=M(0xa2a39b,.61,.30),paint=M(0xf0ede1,.94),steel=M(0x7d8988,.58,.35);
+  const stat={asphalt:[],walks:[],kerbs:[],island:null,signs:[],paint:[],h};
+  const tr=Q=>T.ShapeUtils.triangulateShape(Q.map(t=>new T.Vector2(...t)),[]).map(t=>t.map(i=>Q[i]));
+  const P=[[495.30,188.78],[495.97,189.14],[496.56,190.45],[496.84,192.65],[496.83,195.33],[496.44,196.72],[495.80,197.03],[495.18,196.75],[494.78,195.83],[494.61,193.83],[494.59,191.51],[494.84,189.70]],
+   inset=P.map(([x,z])=>[495.7+(x-495.7)*.84,192.9+(z-192.9)*.95]);
+  const hard=[
+   ['Westliche Fahrspur und Flanke der Einmündung',[[491.38,184.72],[493.12,187.54],[494.33,190.02],[494.64,197.94],[496.33,201.65],[495.54,204.03],[490.7,205.56],[485.35,205.89],[486.08,202.83],[489.13,198.99],[490.55,193.81]],asphalt],
+   ['Östliche Fahrspur und Trichter zur L266',[[495.76,184.57],[498.09,185.85],[498.36,189.54],[499.18,194.65],[501.73,197.58],[504.79,199.03],[506.47,200.8],[504.4,202.40],[499.4,203.02],[495.67,203.44],[495.88,197.12],[496.35,190.11]],asphalt],
+   ['Gehwegbogen am westlichen Rand',[[481.85,203.85],[483.70,202.62],[485.45,200.44],[487.1,196.55],[488.29,191.4],[488.63,188.73],[490.69,187.93],[494.82,187.99],[495.12,188.74],[491.25,189.29],[489.78,190.01],[489.34,193.72],[488.14,197.55],[486.1,202.6],[483.42,204.57]],walk],
+   ['Grünes Zwickelstück zwischen Weg und Fahrbahn',[[485.19,203.0],[486.47,200.77],[488.22,197.31],[489.56,192.27],[491.09,190.45],[492.28,193.67],[492.63,198.61],[493.05,201.68],[488.8,203.46]],grass]
+  ];
+  const roadBefore=[];
+  for(const {Q,walk:onFoot} of keepRoad212.sort((a,b)=>a.walk-b.walk)){
+   const G=terrainCover(Q,.035,(x,z)=>[x*.63,z*.63],[],[...tr(P),...roadBefore]);if(G.attributes.position.count===0){G.dispose();continue;}
+   const m=new T.Mesh(G,onFoot?walk:asphalt);m.name=onFoot?'Einmündung · lückenloser bestehender Gehweg':'Einmündung · durchgehende Fahrbahn bis zur L266';m.receiveShadow=true;g.add(m);
+   stat.road??=[];stat.road.push(m);roadBefore.push(Q);
+  }
+  for(const [i,[name,Q,mat]] of hard.entries()){
+   const G=terrainCover(Q,.035,(x,z)=>[x*.63,z*.63],[],[...bergMasks212,...tr(P),...hard.slice(0,i).flatMap(([,r])=>tr(r))]);
+   const m=new T.Mesh(G,mat);m.name=name;m.receiveShadow=true;g.add(m);(i<2?stat.asphalt:stat.walks).push(m);
+  }
+  const cap=terrainCover(inset,.168,(x,z)=>[x*.86,z*.86]);
+  const bed=new T.Mesh(cap,grass);bed.name='Verkehrsinsel · erhöhtes Pflanzbeet';bed.receiveShadow=true;g.add(bed);stat.island={m:bed,P,inset};
+  function edgeMesh(name,pol,material){
+   const ps=[],uv=[];
+   for(let i=0;i<pol.length;i++){
+    const [xa,za]=pol[i],[xb,zb]=pol[(i+1)%pol.length],[xi,zi]=inset[i],[xj,zj]=inset[(i+1)%pol.length];
+    const A=[xa,h(xa,za)+.025,za],B=[xb,h(xb,zb)+.025,zb],C=[xb,h(xb,zb)+.172,zb],D=[xa,h(xa,za)+.172,za],E=[xi,h(xi,zi)+.169,zi],F=[xj,h(xj,zj)+.169,zj];
+    const L=Math.hypot(xb-xa,zb-za),tri=(a,b,c,uu)=>{ps.push(...a,...b,...c);uv.push(...uu);};
+    tri(A,B,C,[0,0,L,0,L,.18]);tri(A,C,D,[0,0,L,.18,0,.18]);
+    tri(D,C,F,[0,0,L,0,L,.22]);tri(D,F,E,[0,0,L,.22,0,.22]);stat.kerbs.push({a:A,b:B,c:C,d:D});
+   }
+   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(ps,3));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.computeVertexNormals();
+   const m=new T.Mesh(G,material);m.name=name;m.receiveShadow=true;m.castShadow=true;g.add(m);
+  }
+  edgeMesh('Verkehrsinsel · abgestufter Betonbord',P,stone);
+  const post=(x,z,L,mat=steel)=>{const y=h(x,z),m=new T.Mesh(new T.CylinderGeometry(.032,.050,L,10),mat);m.position.set(x,y+L*.50,z);m.castShadow=true;g.add(m);return {m,y};};
+  const {m:sp,y:yS}=post(495.32,189.23,1.08);sp.name='Verkehrsinsel · kurzer Mast für Rechts-vorbei';
+  const sign=new T.Group();sign.name='Verkehrsinsel · Rechts-vorbei-Schild';sign.position.set(495.32,yS+1.01,189.19);sign.rotation.y=Math.PI-.05;
+  const r=new T.Mesh(new T.CylinderGeometry(.265,.265,.022,40),white);r.rotation.x=Math.PI*.5;sign.add(r);
+  const panel=new T.Mesh(new T.CircleGeometry(.249,40),blue);panel.position.z=.013;sign.add(panel);
+  const S=new T.Shape();S.moveTo(-.12,.138);S.lineTo(.021,-.003);S.lineTo(.067,.041);S.lineTo(.133,-.139);S.lineTo(-.045,-.081);S.lineTo(.000,-.035);S.lineTo(-.15,.110);S.closePath();
+  const a=new T.Mesh(new T.ShapeGeometry(S),arrow);a.position.z=.017;sign.add(a);g.add(sign);stat.signs.push(sign);
+  const {m:lp,y:yL}=post(495.68,192.32,6.12);lp.name='Verkehrsinsel · Mastleuchte';
+  const arm=new T.Mesh(new T.CylinderGeometry(.029,.033,.49,9),steel);arm.rotation.z=Math.PI*.5;arm.position.set(495.883,yL+6.07,192.34);g.add(arm);
+  const head=new T.Mesh(new T.SphereGeometry(.17,16,10),grey);head.position.set(496.13,yL+6.09,192.34);head.scale.set(1.63,.43,1);head.name='Verkehrsinsel · flacher Leuchtenkopf';g.add(head);
+  const {m:yieldPost,y:yy}=post(490.38,194.12,2.1,grey);yieldPost.name='Einmündung · Mast vom Vorfahrt-gewähren-Schild';
+  const Y=new T.Group();Y.name='Einmündung · Vorfahrt gewähren';Y.position.set(490.38,yy+1.87,194.07);Y.rotation.y=Math.PI;
+  const tris=(s,z,MAT)=>{const sh=new T.Shape();sh.moveTo(-s*.5,s*.31);sh.lineTo(s*.5,s*.31);sh.lineTo(0,-s*.55);sh.closePath();const m=new T.Mesh(new T.ShapeGeometry(sh),MAT);m.position.z=z;Y.add(m);};
+  tris(.70,.015,M(0xa4443b,.7));tris(.53,.019,white);g.add(Y);stat.signs.push(Y);
+  const c0=[0x476239,0x5b7042,0x66784a,0x79854c].map(x=>new T.Color(x)),t=new T.Object3D(),shrubs=new T.InstancedMesh(new T.IcosahedronGeometry(.22,2),new T.MeshStandardMaterial({roughness:.99}),36);
+  for(let i=0;i<36;i++){const j=i/35,z=190.10+5.52*j,x=495.56+.51*Math.sin(i*2.15)*Math.sin(j*Math.PI),y=h(x,z)+.29;
+   t.position.set(x,y,z);t.scale.set(1.12+.40*Math.sin(i*1.63),.87+.33*Math.cos(i*.9),1.43);t.rotation.set(Math.sin(i),i*.617,0);t.updateMatrix();shrubs.setMatrixAt(i,t.matrix);shrubs.setColorAt(i,c0[i%4]);}
+  shrubs.name='Verkehrsinsel · niedrige Pflanzgruppen';shrubs.castShadow=true;g.add(shrubs);
+  // Dashes visible along the north edge of the L266, not a pedestrian crossing.
+  for(let i=0;i<7;i++){
+   const x0=486.45+i*2.95,x1=x0+1.27,z0=201.90-.242*(x0-496.52),z1=201.90-.242*(x1-496.52);
+   const Q=[[x0,z0],[x1,z1],[x1,z1+.116],[x0,z0+.116]];
+   const m=new T.Mesh(terrainCover(Q,.052,()=>[0,0]),paint);m.name='L266 · kurze weiße Randmarkierung';g.add(m);stat.paint.push(m);
+  }
+  g.userData.knoten212=stat;
+ }
+ suedknoten212();
+
 
 
 
@@ -28097,6 +28178,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=711.5,z=58.6,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(719.72,26.80,49.60);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('suedknoten212View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=495.40,z=181.30,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.96,z);controls.target.set(495.72,29.93,194.80);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('suedhof211View').onclick=()=>{

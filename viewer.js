@@ -5356,7 +5356,7 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184
   return best;
  }
  const V=(x,y,z)=>new T.Vector3(x,y,z);
- const batch=()=>({p:[],rgb:[]});
+ const batch=()=>({p:[],rgb:[],norm:[]});
  const chunks=new Map(),placed=[],ids=new Set();
  const emit=(dst,a,b,c,k)=>{
   for(const p of [a,b,c]){dst.p.push(p.x,p.y,p.z);dst.rgb.push(k.r,k.g,k.b);}
@@ -5409,26 +5409,68 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184
   // porosity and hue. Use folded foliage surfaces, not repeated spheres.
   const extent=[];
   function crownLobe(P,X,Y,Z,angle,tone,m){
-   const upper=[],lower=[],ceiling=y+H*1.003,
-    top=P.clone().add(V(X*.13,Y*.73,-Z*.07)),bottom=P.clone().add(V(-X*.08,-Y*.60,Z*.06));
-   top.y=Math.min(ceiling,top.y);
-   for(let j=0;j<7;j++){
-    const a=angle+j*Math.PI*2/7,R=.68+.41*r();
-    upper.push(P.clone().add(V(Math.cos(a)*X*R*.83,Y*(.17+r()*.29),Math.sin(a)*Z*R*.83)));
-    lower.push(P.clone().add(V(Math.cos(a+.12)*X*R,Y*(-.22+r()*.29),Math.sin(a+.12)*Z*R)));
+   // The branch RNG advances exactly as in the previous model. All
+   // finer crown variation uses its own seed: stem and branch vertices
+   // remain byte-for-byte identical for every tree.
+   let local=(seed^0xe796632f)>>>0;
+   for(let j=0;j<168;j++)r();
+   const q=()=>((local=(Math.imul(local,1664525)+1013904223)>>>0)/4294967296);
+   const form=id===161?[1.24,1.10,.14]:id===172?[1.09,.92,.13]:
+    id===175?[1.11,1.05,-.08]:id===176?[1.21,.95,.03]:[1.,1.,0.];
+   const C=P.clone();
+   C.x=x+(P.x-x)*form[0];C.z=z+(P.z-z)*form[1]+rad*form[2];
+   const sx186=X*form[0]*(.89+.14*q()),sz186=Z*form[1]*(.87+.22*q()),
+    h186=Y*(style===2?1.38:1.55)*(.92+.20*q()),roof=y+H*1.003,
+    mix186=q(),lean186=(q()-.5)*sx186*.59;
+   const n186=p=>{
+    const d=p.clone().sub(C);
+    return V(d.x/Math.max(.15,sx186),d.y/Math.max(.16,h186)*.76+.18,d.z/Math.max(.15,sz186)).normalize();
+   };
+   const tip=(x,y,z)=>V(x,Math.min(roof,y),z);
+   const up=tip(C.x+lean186*.74,C.y+h186*(.56+.13*q()),C.z+sz186*(q()-.5)*.24),
+    down=tip(C.x-lean186*.41,C.y-h186*(.61+.15*q()),C.z+sz186*(q()-.5)*.16);
+   const R=[],K=9;
+   // Three irregular near-horizontal rings avoid the old straight edges
+   // of a single wide shelf. The middle ring changes direction and size.
+   for(let i=0;i<3;i++){
+    const ring=[];
+    for(let j=0;j<K;j++){
+     const a=angle+j*Math.PI*2/K+i*.203+(q()-.5)*.24;
+     const r=[.64,.98,.69][i]*(.74+.34*q()+.15*Math.sin(j*2.7+mix186*7.9));
+     const Y=[-.36,-.021,.33][i]*h186+(q()-.5)*h186*.30;
+     ring.push(tip(C.x+Math.cos(a)*r*sx186+lean186*(i-1)*.47,C.y+Y,C.z+Math.sin(a)*r*sz186));
+    }
+    R.push(ring);
    }
-   for(let j=0;j<7;j++){
-    const B=upper[j],C=upper[(j+1)%7],D=lower[j],E=lower[(j+1)%7];
-    const c=tone.clone().multiplyScalar(.69+r()*.31+.12*(m>.38));
-    emit(dst.canopy,top,B,C,c.clone().multiplyScalar(1.13));
-    emit(dst.canopy,B,D,E,c);emit(dst.canopy,B,E,C,c.clone().multiplyScalar(.94));
-    emit(dst.canopy,bottom,E,D,c.clone().multiplyScalar(.78));
-    for(let k=0;k<4;k++){
-     const x=r(),s=r(),Q=B.clone().lerp(C,x).lerp(D,(s-.42)*.83).lerp(P,-.09);
-     const u=r()*6.283,L=H*(.011+.018*r()),A=V(Math.cos(u)*L,0,Math.sin(u)*L),B1=V(-A.z*.68,L*.14,A.x*.68);
-     const sn=Q.clone().add(V(0,L*.31,0)),l=Q.clone().sub(A),n=Q.clone().add(A),j=Q.clone().add(B1),q=Q.clone().sub(B1);
-     const c1=tone.clone().multiplyScalar(.68+r()*.56);
-     emit(dst.canopy,l,j,sn,c1);emit(dst.canopy,j,n,sn,c1);emit(dst.canopy,n,q,sn,c1);emit(dst.canopy,q,l,sn,c1);
+   function emit186(a,b,c,tone,soft=1){
+    const na=n186(a),nb=n186(b),nc=n186(c);
+    // Keep front faces outward when assigning curved lighting normals.
+    const facet=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+    if(facet.dot(na.clone().add(nb).add(nc))<0){[b,c]=[c,b];[nb.x,nc.x]=[nc.x,nb.x];[nb.y,nc.y]=[nc.y,nb.y];[nb.z,nc.z]=[nc.z,nb.z];facet.negate();}
+    const i=dst.canopy.p.length;
+    emit(dst.canopy,a,b,c,tone);
+    for(const n of [na,nb,nc]){
+     n.lerp(facet,1-soft).normalize();dst.canopy.norm.push(n.x,n.y,n.z);
+    }
+    if(dst.canopy.p.length-i!==9)throw new Error('Canopy face is not triangular');
+   }
+   for(let j=0;j<K;j++){
+    const k=(j+1)%K,a=R[0][j],b=R[0][k],c=R[1][j],d=R[1][k],e=R[2][j],f=R[2][k];
+    const clr=tone.clone().multiplyScalar(.77+.27*q()),lower=clr.clone().multiplyScalar(.86+.13*q()),
+     upper=clr.clone().multiplyScalar(1.05+.19*q());
+    emit186(down,a,b,lower,.86);emit186(a,c,d,lower,.83);emit186(a,d,b,clr,.87);
+    emit186(c,e,f,clr,.88);emit186(c,f,d,upper,.79);emit186(e,up,f,upper,.86);
+    for(let k=0;k<3;k++){
+     const layer=(j+k)%3,ring=R[layer],M=ring[j].clone().lerp(ring[(j+1)%K],q()*.89).lerp(C,-(.10+.20*q())),
+      N=n186(M),A=V(.07,1,.12).cross(N).normalize(),B=N.clone().cross(A).normalize(),
+      t=q()*6.283,L=H*(.016+.015*q())*(style===2?.86:1.08),u=A.clone().multiplyScalar(Math.cos(t)).addScaledVector(B,Math.sin(t)).multiplyScalar(L),
+      v=A.clone().multiplyScalar(-Math.sin(t)).addScaledVector(B,Math.cos(t)).multiplyScalar(L*(.61+.22*q())),
+      off=M.clone().addScaledVector(N,L*.23);
+     const clamp=P=>tip(P.x,P.y,P.z),p=clamp(M.clone().addScaledVector(u,-.76)),n=clamp(M.clone().addScaledVector(u,1.1)),
+      s=clamp(M.clone().addScaledVector(v,.73)),r=clamp(M.clone().addScaledVector(v,-.66)),hinge=clamp(off);
+     const organic=tone.clone().multiplyScalar((.76+q()*.50)*(layer===0?.85:1.03));
+     emit186(p,s,hinge,organic,.88);emit186(s,n,hinge,organic,.83);
+     emit186(n,r,hinge,organic,.88);emit186(r,p,hinge,organic,.81);
     }
    }
   }
@@ -5467,17 +5509,32 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184
   shader.fragmentShader='varying vec3 hangW177;\n'+shader.fragmentShader.replace('#include <color_fragment>',
    '#include <color_fragment>\nfloat b177=sin(39.*hangW177.x+27.*hangW177.z+1.6*sin(hangW177.y*2.3));\ndiffuseColor.rgb*=mix(1.,.89+.18*b177,1.-smoothstep(20.,80.,distance(cameraPosition,hangW177)));');
  };
- const fMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.94,side:T.DoubleSide});
+ const fMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide});
+ fMat.customProgramCacheKey=()=> 'ackerrand-crown186';
+ fMat.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 crownPos186;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\ncrownPos186=position;');
+  shader.fragmentShader='varying vec3 crownPos186;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec3 c186=crownPos186;
+   float t186=c186.x*30.6+c186.y*28.3+c186.z*51.7;
+   float crack186=.91+.105*sin(t186)*cos(c186.z*22.2+c186.y*43.2);
+   float range186=1.-smoothstep(22.,87.,distance(cameraPosition,c186));
+   float keep186=1.-smoothstep(.75,2.4,fwidth(t186));
+   diffuseColor.rgb*=mix(1.,crack186,range186*keep186);
+  `);
+ };
  // Spatial batches are culled individually; do not shadow-render offscreen
  // crowns for this mid-distance vista.
  for(const [key,chunk] of chunks)for(const mode of ['wood','canopy']){
   const b=chunk[mode],geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3));
   geo.setAttribute('color',new T.Float32BufferAttribute(b.rgb,3));
-  geo.computeVertexNormals();geo.computeBoundingSphere();
+  if(mode==='canopy')geo.setAttribute('normal',new T.Float32BufferAttribute(b.norm,3));else geo.computeVertexNormals();
+  geo.computeBoundingSphere();
   const mesh=new T.Mesh(geo,mode==='wood'?wMat:fMat);mesh.name=mode+' '+key;mesh.receiveShadow=true;group.add(mesh);
  }
- group.userData.hang177={placed,terrainPaths,clearance:(x,z)=>nearRoute(x,z).edge,chunks:chunks.size};
+ group.userData.hang177={placed,terrainPaths,clearance:(x,z)=>nearRoute(x,z).edge,chunks:chunks.size,crownModel:186};
  scene.add(group);return ids;
 }
 
@@ -24718,6 +24775,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg186View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=984.7,z=-597.9,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:61;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+4.65,z);controls.target.set(957.9,h(957.9,-636.9)+1.08,-636.9);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg185View').onclick=()=>{

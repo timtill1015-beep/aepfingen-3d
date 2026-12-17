@@ -408,3 +408,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die vorgelagerte weiße Garage hat zwei eingeschnittene Tore, einen auskragenden Terrassenrand, Metallgeländer, seitliche Füllfelder und eine ans Gelände angepasste Zufahrt. Gartenspielzeug und geparkte Fahrzeuge nicht nachgebaut; verdeckte Bereiche bleiben abstrahiert.
 - Szenentest: `node scripts/check-bergterrasse203.mjs`.
 - Der höhere Gartenbereich bleibt als Geländeböschung modelliert. Ein hellblauer Bereich im Luftbild ist nicht eindeutig identifiziert und wird nicht als festes Bauteil behauptet.
+
+### 2.04 · Weißer Giebel und offener Carport am Äpfinger Berg
+
+- Am gegenüberliegenden Wohnhaus DEBW_001000c2nBH entstanden vier tief gesetzte Fenster mit rotbraunen Rahmen, Fensterbänken, sichtbare Sparrenköpfe und ein niedriger grauer Carport auf vier Stahlstützen. Der Unterstand bleibt durchsehbar; nicht als geschlossener Block modelliert. [Straßenaufnahme, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1533763,9.863051&heading=195&pitch=5).
+- Pflaster, heller Steingarten, einzelne Polsterpflanzen und die Solarfelder auf dem hinteren Dach wurden mit LGL-DOP20 abgeglichen. Kleine Maße und Panelteilung angenähert; keine frei erfundenen Fenster an verdeckten Fassaden.
+- Szenentest: `node scripts/check-bergcarport204.mjs`.

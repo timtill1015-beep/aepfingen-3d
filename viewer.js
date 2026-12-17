@@ -4,6 +4,7 @@ const streetImages={"setts_61-Diffuse":"./data/street/setts_61-Diffuse.webp","se
 const roofSamples={"DEBW_001000c21ql":0xb27860,"DEBW_001000c21qo":0x82736a,"DEBW_001000c21so":0x78554a,"DEBW_001000c21si":0x845d49,"DEBW_001000c21st":0x976651,"DEBW_001000c21sy":0x554f4b,"DEBW_001000c21nQ":11372149,"DEBW_001000c21nS":10192518,"DEBW_001000c21nR":10059126,"DEBW_001000c21nT":11573396,"DEBW_001000c21nN":9005926,"DEBW_001000c21nY":10258300,"DEBW_001000c21nU":7300461,"DEBW_001000c21o1":10384492,"DEBW_001000c21o2":10322561,"DEBW_001000c21o4":11766657,"DEBW_001000c21o7":5918807,"DEBW_001000c21ob":9076866,"DEBW_001000c21oa":9142657,"DEBW_001000c21nZ":8289147,"DEBW_001000c21nX":9341064,"DEBW_001000c21o0":9731452,"DEBW_001000c21o8":6576986,"DEBW_001000c21qb":10460835,"DEBW_001000c21qC":7823200,"DEBW_001000c21qA":10519649,"DEBW_001000c21qQ":10117705,"DEBW_001000c21qT":10967892,"DEBW_001000c21rj":11109464,"DEBW_001000c21qs":11250348,"DEBW_001000c21qr":9998227,"DEBW_001000c21qy":11372156,"DEBW_001000i6yAN":9868694,"DEBW_001000i6yAL":11768974,"DEBW_001000ic3ka":9989991,"DEBW_001000ic3kw":12687510,"DEBW_001000ic3l0":10391183,"DEBW_001000rZDd3":9537157,"DEBW_001000rZDd2":13289925,"DEBW_001000rZDdj":12829374};
 const photoDetail='./data/street/lgl-dop20-kirchumfeld.webp';
 const photoNorth='./data/street/lgl-dop20-hintere-strasse.webp';
+const photoOsthang185='./data/street/lgl-dop20-osthang.webp';
 const photoSouth='./data/street/lgl-dop20-hauptstrasse-sued.webp';
 const $=id=>document.getElementById(id);
 const touch=matchMedia('(pointer:coarse)').matches;const churchPhoto='./data/st-blasius-sued.jpg';
@@ -984,22 +985,24 @@ async function run(renderer){
     const flow=[];for(let i=0;i<verts.length;i+=3)flow.push(...path183.nearest(verts[i],verts[i+2]));
     geo.setAttribute('tread183',new T.Float32BufferAttribute(flow,2));
    }
-   const mat=streetMaterial(texture,1.8,normal,color);mat.customProgramCacheKey=()=> 'osthang183-'+id;
+   const mat=streetMaterial(texture,1.8,normal,color);mat.customProgramCacheKey=()=> 'osthang185-'+id;
    mat.onBeforeCompile=shader=>{
     shader.uniforms.ortho178=aerialEdgeMap168;shader.uniforms.photo178=aerialEdgeOn168;
+    shader.uniforms.hoch185=hoch185;shader.uniforms.hochRect185=hochRect185;shader.uniforms.hochAktiv185=hochAktiv185;
     const seam179=id===14?cap183+'-vRoad178.y':id===154?'vRoad178.x-'+west179:(id===229||id===325)?'100.':
       'min(vRoad178.y-('+lo178+'),'+hi178+'.-vRoad178.y)';
     shader.vertexShader='varying vec2 vRoad178;\n'+shader.vertexShader.replace('#include <begin_vertex>',
      '#include <begin_vertex>\nvRoad178=position.xz;');
     if(id===14)shader.vertexShader='attribute vec2 tread183;varying vec2 vTread183;\n'+shader.vertexShader.replace('#include <begin_vertex>',
      '#include <begin_vertex>\nvTread183=tread183;');
-    shader.fragmentShader=(id===14?'varying vec2 vTread183;\n':'')+'varying vec2 vRoad178;uniform sampler2D ortho178;uniform float photo178;\n'+([95,325].includes(id)?
+    shader.fragmentShader=(id===14?'varying vec2 vTread183;\n':'')+'varying vec2 vRoad178;uniform sampler2D ortho178;uniform float photo178;uniform sampler2D hoch185;uniform vec4 hochRect185;uniform float hochAktiv185;\n'+
+      'vec3 foto185(vec2 p,vec2 coarse){vec3 a=texture2D(ortho178,coarse).rgb;if(photo178>.5&&hochAktiv185>.5){vec2 q=(p-hochRect185.xy)/(hochRect185.zw-hochRect185.xy);q.y=1.-q.y;if(all(greaterThanEqual(q,vec2(0.)))&&all(lessThanEqual(q,vec2(1.))))a=mix(a,texture2D(hoch185,q).rgb,smoothstep(0.,.023,q.x)*smoothstep(0.,.019,q.y));}return a;}\n'+([95,325].includes(id)?
      'void probe178(vec2 P,vec2 a,vec2 b,float start,inout vec2 best){vec2 D=b-a;float L=length(D);float s=clamp(dot(P-a,D)/(L*L),0.,1.);float d=length(P-a-D*s);if(d<best.x)best=vec2(d,start+L*s);}\nvec3 under182(sampler2D t,vec2 uv){return texture2D(t,uv).rgb;}\n':'')+
      shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
       vec2 P=vRoad178;
       vec2 oldUv178=(P-${pStart})/${pScale};oldUv178.y=1.-oldUv178.y;
-      float oldShade178=dot(texture2D(ortho178,oldUv178).rgb,vec3(.29,.57,.14));
+      float oldShade178=dot(foto185(P,oldUv178),vec3(.29,.57,.14));
       float mottle178=.93+.062*sin(P.x*.59+P.y*.79)*cos(P.x*.925-P.y*.347);
       diffuseColor.rgb*=mottle178;
       if(photo178>.5){
@@ -1034,7 +1037,7 @@ async function run(renderer){
        float dust182=.94+.09*sin(P.x*.59-P.y*.63)*cos(P.y*.91);
        float grass182=smoothstep(.32,.91,.53+.31*cos(P.x*.804-P.y*1.41));
        diffuseColor.rgb*=mix(vec3(dust182),vec3(.80,.83,.66),rim182*grass182*.45);
-       if(photo178>.5)diffuseColor.rgb=mix(diffuseColor.rgb,under182(ortho178,oldUv178),.23*rim182);
+       if(photo178>.5)diffuseColor.rgb=mix(diffuseColor.rgb,foto185(P,oldUv178),.23*rim182);
       `:''}
      `).replace('#include <tonemapping_fragment>',`
       #include <tonemapping_fragment>
@@ -1042,7 +1045,7 @@ async function run(renderer){
        float edge178=smoothstep(.12,${[154,229,325].includes(id)?6.4:12.5},${seam179});
        if(edge178<.99999){
         vec2 uv178=(vRoad178-${pStart})/${pScale};uv178.y=1.-uv178.y;
-        gl_FragColor.rgb=mix(texture2D(ortho178,uv178).rgb,gl_FragColor.rgb,edge178);
+        gl_FragColor.rgb=mix(foto185(vRoad178,uv178),gl_FragColor.rgb,edge178);
        }
       }`);
    };
@@ -2478,13 +2481,23 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  meadowUfer176();
  // Composite aerial imagery on the actual terrain material, never on a second sheet of triangles.
  const aerialEdgeMap168={value:null},aerialEdgeOn168={value:0};
+ const hoch185={value:null},hochAktiv185={value:0},hochRect185={value:new T.Vector4(654,top,right,-466)};
+ const hochButton185=$('detailAerial185');
+ hochButton185.disabled=true;
+ hochButton185.onclick=()=>{
+  if(!hoch185.value)return;
+  hochAktiv185.value=1-hochAktiv185.value;
+  hochButton185.setAttribute('aria-pressed',String(hochAktiv185.value===1));
+  hochButton185.textContent=hochAktiv185.value?'▣ Osthang-Detail an':'▧ Osthang-Detail aus';
+ };
  const photoButton=$('photo');
  if(orthophoto){
   const photoBoxes=[
    [photoDetail,[9.85495,48.15473,9.85727,48.15565]],
    [photoSouth,[9.8555,48.1539,9.8572,48.15474]],
    [photoNorth,[9.85625,48.15529,9.85800,48.15625]],
-   ['./data/street/lgl-dop20-ackerkante.webp',[9.867621650833392,48.161670676739064,9.868187835771874,48.16200342551374]]
+   ['./data/street/lgl-dop20-ackerkante.webp',[9.867621650833392,48.161670676739064,9.868187835771874,48.16200342551374]],
+   [photoOsthang185,[9.864386308327784,48.158810835918885,9.869945525291827,48.16296222222222]]
   ];
   const loader=new T.TextureLoader(), prepare=tex=>{
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -2495,26 +2508,34 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    const patch=photoBoxes.map(([url,box])=>{
     const [xa,zb]=xy([box[0],box[3]]),[xb,za]=xy([box[2],box[1]]);
     const boxUv=new T.Vector4((xa-left)/(right-left),1-(za-top)/(bottom-top),(xb-left)/(right-left),1-(zb-top)/(bottom-top));
-    return {url,tex:{value:tex},rect:{value:boxUv},active:{value:0}};
+    const sharp=url===photoOsthang185;
+    return {url,tex:sharp?hoch185:{value:tex},rect:{value:boxUv},active:sharp?hochAktiv185:{value:0},sharp};
    });
    img.name='Luftbild · eine einzige Geländeschicht';
-   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-184';
+   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-185';
    installMeadowShade176(img,shader=>{
     const decl=patch.map((p,i)=>{
      shader.uniforms['orthoPatch'+i]=p.tex;shader.uniforms['orthoRect'+i]=p.rect;shader.uniforms['orthoActive'+i]=p.active;
      return 'uniform sampler2D orthoPatch'+i+'; uniform vec4 orthoRect'+i+'; uniform float orthoActive'+i+';';
     }).join('\n');
-    const over=patch.map((_,i)=>`if(orthoActive${i}>.5 && all(greaterThanEqual(vMapUv,orthoRect${i}.xy)) && all(lessThanEqual(vMapUv,orthoRect${i}.zw))){
+    const over=patch.map(({sharp},i)=>`if(orthoActive${i}>.5 && all(greaterThanEqual(vMapUv,orthoRect${i}.xy)) && all(lessThanEqual(vMapUv,orthoRect${i}.zw))){
       vec2 uvPatch=(vMapUv-orthoRect${i}.xy)/(orthoRect${i}.zw-orthoRect${i}.xy);
       vec4 cPatch=texture2D(orthoPatch${i},uvPatch);
-      diffuseColor.rgb=mix(diffuseColor.rgb,cPatch.rgb,cPatch.a);
+      float blend185=${sharp?'smoothstep(0.0,0.023,uvPatch.x)*smoothstep(0.0,0.019,uvPatch.y)':'1.0'};
+      diffuseColor.rgb=mix(diffuseColor.rgb,cPatch.rgb,cPatch.a*blend185);
      }`).join('\n');
     shader.fragmentShader=shader.fragmentShader
      .replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+decl)
      .replace('#include <map_fragment>','#include <map_fragment>\n'+over);
    });
    img.userData.layer124={patchCount:patch.length,kind:'single-ground-surface'};
-   for(const p of patch)loader.load(p.url,image=>{prepare(image);p.tex.value=image;p.active.value=1;},undefined,()=>console.warn('Nah-Luftbild nicht geladen: '+p.url));
+   for(const p of patch)loader.load(p.url,image=>{
+    prepare(image);p.tex.value=image;p.active.value=1;
+    if(p.sharp){
+     hochButton185.disabled=false;
+     hochButton185.setAttribute('aria-pressed','true');hochButton185.textContent='▣ Osthang-Detail an';
+    }
+   },undefined,()=>console.warn('Nah-Luftbild nicht geladen: '+p.url));
    let photoOn35=false;
    const apply=enabled=>{
     photoOn35=enabled;aerialEdgeOn168.value=enabled?1:0;
@@ -2524,7 +2545,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    };
    photoButton.disabled=false;photoButton.onclick=()=>apply(!photoOn35);apply(true);
   },undefined,()=>{photoButton.textContent='Luftbild nicht geladen';});
- }else{photoButton.hidden=true;}
+ }else{photoButton.hidden=true;hochButton185.hidden=true;}
 
  const walls=new T.MeshStandardMaterial({color:0xe9d9bc}),roofs=[0x865647,0x995f50,0x7d746a,0xa7735c,0x6d7068].map(color=>new T.MeshStandardMaterial({color}));const meshes=[];const mozartOsmRoof166=new T.MeshStandardMaterial({color:0x56595b,roughness:.94});let estimated=0;
  const feld184=(()=>{
@@ -24697,6 +24718,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg185View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=893.0,z=-681.0,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:64;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+53.0,z);controls.target.set(943.1,h(943.1,-766.0)+1.62,-766.0);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg184View').onclick=()=>{

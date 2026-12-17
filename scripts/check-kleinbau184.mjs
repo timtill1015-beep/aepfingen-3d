@@ -65,7 +65,7 @@ const grass=scene.getObjectByName('Osthang · niedriger Bewuchs am Kleinbau').us
 assert.ok(grass.plants.length>200);
 assert.ok(grass.plants.every(p=>edge(p.x,p.z).edge>=.63));
 const terr=scene.getObjectByName('Gelände · nahtlose Kacheln');
-assert.equal(terr.children[0].material.userData.layer124.patchCount,4);
+assert.equal(terr.children[0].material.userData.layer124.patchCount,5);
 const groundHits=P.map(([x,z])=>{
  ray.set(new T.Vector3(x,60,z),down);
  const ground=ray.intersectObject(terr,true);assert.equal(ground.length,1);return ground[0].point.y;

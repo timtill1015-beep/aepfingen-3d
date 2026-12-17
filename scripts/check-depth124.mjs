@@ -44,7 +44,7 @@ assert.equal(img.transparent,false);
 scene.traverse(o=>assert.ok(!/lgl-dop20.*(?:kirch|south|north)/i.test(o.material?.map?.userData?.uri??''),'Detail imagery must not be a second mesh'));
 const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_pars_fragment>\n#include <map_fragment>'};
 img.onBeforeCompile(shader);
-assert.equal(img.userData.layer124.patchCount,4);
+assert.equal(img.userData.layer124.patchCount,5);
 for(let i=0;i<img.userData.layer124.patchCount;i++){
  const {x,y,z,w}=shader.uniforms['orthoRect'+i].value;
  assert.ok(x<z&&y<w&&x>=0&&y>=0&&z<=1&&w<=1);
@@ -64,4 +64,4 @@ assert.equal(road.visible,false);
 assert.ok(tiles.every(m=>m.material===img));
 const depth=d=>Math.log2(1+d)/Math.log2(1+camera.far)*(2**24-1);
 assert.ok(depth(1000.003)-depth(1000)>5);
-console.log('PASS: logarithmic depth; 4 orthophoto patches on a single terrain surface; both photo modes');
+console.log('PASS: logarithmic depth; 5 orthophoto patches on a single terrain surface; both photo modes');

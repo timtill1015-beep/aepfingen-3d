@@ -420,3 +420,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Am Nachbargrundstück DEBW_001000c2nBP / DEBW_001000c2nBO: sandfarbener Klinkergiebel mit sechs eingeschnittenen Öffnungen, rotem Ziegeldach, gläsernem Eingangsvorbau und dunklem Sektionaltor. [Straßenblick auf Haus und Garage, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1533763,9.863051&heading=207&pitch=3).
 - [Die näher aufgenommene Straßenkante](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1532319,9.8626993&heading=207&pitch=3) zeigt eine Naturstein-Stützmauer mit Stabgitter und geschnittener Hecke. Einzelsteine, Draht, Sichtschutzfeld und Pflaster sind modelliert. Zufahrten und Solarfelder mit LGL-DOP20 abgeglichen; Feinmaße und Modulteilung angenähert.
 - Szenentest: `node scripts/check-bergmauer205.mjs`.
+
+### 2.06 · Dachlandschaft und Hofzugänge an der nächsten Bergkurve
+
+- Die amtlichen Grund- und Dachformen von DEBW_001000c2nBN, DEBW_001000c2nBM und DEBW_001000c2nBQ bleiben erhalten. Am Wohnhaus sind Ziegelmaterial und das im LGL-DOP20 sichtbare Solarfeld ergänzt, die Modulteilung ist angenähert. Der niedrige angrenzende Anbau und das getrennte Nebengebäude bleiben unterscheidbar.
+- Die Einfahrten und Gartenwege folgen den Geländedreiecken, ohne Straße oder einander zu überlagern. Ohne neuen belastbaren Straßenblick sind Fassadenöffnungen noch nicht rekonstruiert.
+- Szenentest: `node scripts/check-sattel206.mjs`.

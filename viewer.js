@@ -1319,7 +1319,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    // Retain only the nave's low return closing the south-west roof junction.
    if(churchTower&&[25,27,28,29,48,49,50,51].includes(face))continue;
    const rings=churchTower&&[24,26,30].includes(face)?rawRings.map(r=>r.map((v,i)=>i%3===1?Math.min(v,21.97+(25.2-21.97)*T.MathUtils.clamp((-r[i+1]-67.5)/2.71,0,1)):v)):rawRings;
-   if(id==='DEBW_001000ijNus'||(id==='DEBW_001000c21qC'&&[0,2,4].includes(face))||(id==='DEBW_001000c21qF'&&[0,2,3].includes(face))||(id==='DEBW_001000c21qB'&&[0,1,2,3,4,5,7,8,9,10,12].includes(face))||(id==='DEBW_001000c21qA'&&[0,2,3,4,6,9].includes(face))||(id==='DEBW_001000c21qQ'&&face===9)||(id==='DEBW_001000c21rj'&&[4,5,8].includes(face))||(id==='DEBW_001000c21qT'&&[13,17,27,30].includes(face))||(id==='DEBW_001000c21qs'&&[15,16].includes(face))||(id==='DEBW_001000c21qr'&&(face===0||face===4))||(name==='St. Blasius'&&[3,11,32,36].includes(face))||(id==='DEBW_001000c21ql'&&[0,2,4].includes(face)))continue;
+   if(id==='DEBW_001000c21p3'||id==='DEBW_001000ijNus'||(id==='DEBW_001000c21qC'&&[0,2,4].includes(face))||(id==='DEBW_001000c21qF'&&[0,2,3].includes(face))||(id==='DEBW_001000c21qB'&&[0,1,2,3,4,5,7,8,9,10,12].includes(face))||(id==='DEBW_001000c21qA'&&[0,2,3,4,6,9].includes(face))||(id==='DEBW_001000c21qQ'&&face===9)||(id==='DEBW_001000c21rj'&&[4,5,8].includes(face))||(id==='DEBW_001000c21qT'&&[13,17,27,30].includes(face))||(id==='DEBW_001000c21qs'&&[15,16].includes(face))||(id==='DEBW_001000c21qr'&&(face===0||face===4))||(name==='St. Blasius'&&[3,11,32,36].includes(face))||(id==='DEBW_001000c21ql'&&[0,2,4].includes(face)))continue;
    if((id==='DEBW_001000c21si'&&[3,5,6].includes(face))||(id==='DEBW_001000c21su'&&[0,1,3].includes(face))||(id==='DEBW_001000c21sh'&&face===2)||(id==='DEBW_001000c21sv'&&face===3))continue;
    const roof=kind===2,batch=cityBatches[name==='St. Blasius'?(roof?3:2):sampled?(roof?5:4):Number(roof)];
    // The former LoD2 porch ran all the way up to the nave facade's
@@ -15277,6 +15277,119 @@ function northRoad45({T,scene,h,terrainCover}) {
 }
 northRoad45({T,scene,h,terrainCover});
 
+ function nordturm135(){
+  const id='DEBW_001000c21p3', row=city.find(b=>b[0]===id);if(!row)return;
+  // KartaView 1571501/57–59; no photographic textures or conjectured overhead routes.
+  const g=new T.Group();g.name='Hauptstraße Nord · weißer Turm mit Ziegeldach';scene.add(g);
+  const V=(x,y,z)=>new T.Vector3(x,y,z),std=(color,roughness=.91,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
+  const plaster=streetMaterial('plastered_wall',1.22,.47,0xf2eee3);
+  const tiles=streetMaterial('roof_tiles_14',1.36,.63,0xb97761);
+  const white=std(0xe4e1d7), gray=std(0x9ca5a3,.78,.26), metal=std(0x595c5b,.67,.40), rubber=std(0x383a35,.83), dark=std(0x30322d), ceramic=std(0xdddcd2,.43);
+  const mesh=(name,geo,mat,parent=g)=>{
+   const m=new T.Mesh(geo,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+  };
+  const B=(name,parent,mat,x,y,z,w,H,d)=>{
+   const m=mesh(name,new T.BoxGeometry(w,H,d),mat,parent);m.position.set(x,y,z);return m;
+  };
+  function tube(name,vs,r,mat,parent=g){
+   const curve=new T.CatmullRomCurve3(vs);return mesh(name,new T.TubeGeometry(curve,Math.max(8,vs.length*5),r,7,false),mat,parent);
+  }
+  const pts=idx=>{const a=row[3][idx][1][0];return Array.from({length:a.length/3},(_,i)=>V(...a.slice(3*i,3*i+3)));};
+  function face(idx){
+   const [a,b]=pts(idx),dir=b.clone().sub(a);dir.y=0;const len=dir.length();dir.divideScalar(len);
+   const outward=V(dir.z,0,-dir.x),o=new T.Group();o.position.copy(a);o.position.y=0;
+   // Group +X follows the facade, +Z faces outside. Use reversed rotation basis
+   // and local negative-Z depth so the transverse axis remains right-handed.
+   o.rotation.y=-Math.atan2(dir.z,dir.x);g.add(o);
+   const local=p=>[p.clone().sub(o.position).dot(dir),p.y];
+   return {o,len,dir,outward,local};
+  }
+  function shell(name,F,outer,holes=[]){
+   const xy=a=>a.map(p=>new T.Vector2(...p)),verts=[outer,...holes].flat(),p=[],uv=[];
+   for(const tri of T.ShapeUtils.triangulateShape(xy(outer),holes.map(xy)))for(const i of tri){
+    const [u,y]=verts[i];p.push(u,y,0);uv.push(u/1.22,y/1.22);
+   }
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+   mesh(name,geo,plaster,F.o);
+  }
+  const fronts=new Map();
+  for(let i=0;i<6;i++){
+   const F=face(i);fronts.set(i,F);const outer=pts(i).map(F.local);
+   if(i<4){for(const p of outer)if(p[1]<11)p[1]=Math.min(p[1],h(F.o.position.x+F.dir.x*p[0],F.o.position.z+F.dir.z*p[0])-.085);}
+   const mid=F.len*.48,w=.245,y=18.57,H=.51,vent=[[mid-w*.5,y],[mid+w*.5,y],[mid+w*.5,y+H],[mid-w*.5,y+H]];
+   shell(i===5?'Westgiebel · Öffnung im Kalkputz':'Kalkputz · amtliche Turmkontur '+i,F,outer,i===5?[vent]:[]);
+   if(i===5){
+    B('Lüftung · dunkle Rückwand',F.o,dark,mid,y+H*.5,.135,w,H,.04);
+    for(const s of [-1,1])B('Lüftung · tiefe Seitenlaibung',F.o,white,mid+s*(w*.5-.014),y+H*.5,.058,.028,H,.13);
+    for(const yy of [y+.014,y+H-.014])B('Lüftung · Sturz und Sohlbank',F.o,white,mid,yy,.058,w,.028,.13);
+    for(let k=0;k<8;k++){const sl=B('Lüftung · schräge Lamelle',F.o,metal,mid,y+.051+k*.058,.043,w-.051,.028,.068);sl.rotation.x=-.44;}
+   }
+  }
+  for(const idx of [6,7]){
+   const exact=pts(idx),p=[],uv=[],cx=139.76,cz=-187.69;
+   const corners=exact.map(q=>{const a=q.clone();a.x+=(a.x-cx)*.125;if(a.y<18){a.z+=(a.z-cz)*.12;a.y-=.20;}a.y+=.045;return a;});
+   const origin=corners[0],rowAxis=corners[1].clone().sub(origin).normalize(),toward=corners[3].clone().lerp(corners[2],.5).sub(origin.clone().lerp(corners[1],.5)).normalize();
+   for(const j of [0,1,2,0,2,3]){
+    const q=corners[j],v=q.clone().sub(origin);p.push(q.x,q.y,q.z);uv.push(v.dot(rowAxis)/1.36,v.dot(toward)/1.36);
+   }
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+   mesh('Steildach · Tonziegel '+(idx===6?'Nord':'Süd'),geo,tiles);
+   for(const [a,b] of [[corners[0],corners[3]],[corners[1],corners[2]]])tube('Ortgang · rote Kante',[a,b],.043,std(0x95513c));
+   const a=corners[0].clone().add(V(0,-.116,0)),b=corners[1].clone().add(V(0,-.116,0));
+   tube('Traufe · horizontales Profil',[a,b],.057,gray);
+  }
+  tube('Ziegeldach · Firstkappe',[V(137.88,20.00,-187.66),V(141.61,20.00,-187.62)],.065,std(0x99533d));
+  for(const idx of [2,3]){
+   const {o,len}=fronts.get(idx);
+   for(const [i,u] of [.36,.97,1.71,2.38].entries()){
+    const y=16.95+(idx===2?.045*Math.sin(i*1.6):-.073*i);
+    B('Leitungshalter · Wandplatte',o,gray,u,y,-.021,.18,.135,.052);
+    tube('Leitungshalter · abgewinkelter Bügel',[V(u,y,-.041),V(u,y,-.205),V(u+.10,y+.05,-.28)],.018,metal,o);
+    const pin=mesh('Leitungshalter · Isolator',new T.CylinderGeometry(.038,.041,.14,10),ceramic,o);pin.position.set(u+.10,y+.056,-.28);pin.rotation.z=.14;
+    for(const d of [-.038,.016,.063]){
+     const disc=mesh('Isolator · Ring',new T.CylinderGeometry(.054,.056,.025,10),ceramic,o);disc.position.set(u+.10,y+.056+d,-.28);
+    }
+    const hang=.49+(i%3)*.10;
+    tube('Kabelschlaufe am Turm',[V(u+.11,y+.08,-.286),V(u+.11,y-.20,-.26),V(u+.16,y-hang,-.19),V(u+.27,y-hang+.11,-.11),V(u+.28,y-.20,-.085)],.012+(i%2)*.002,rubber,o);
+   }
+   B('Traufe · weißes Putzgesims',o,white,len*.5,17.55,-.03,len,.147,.12);
+  }
+  // The small curved roadside lamp visible on approach; ground anchor uses the terrain.
+  const x=136.20,z=-191.55,y=h(x,z);
+  const streetLamp=new T.Group();streetLamp.name='Hauptstraße Nord · Glockenleuchte neben dem Turm';streetLamp.position.set(x,y-.025,z);streetLamp.rotation.y=.27;g.add(streetLamp);
+  const post=mesh('Leuchte · Mast',new T.CylinderGeometry(.043,.061,4.19,13),metal,streetLamp);post.position.y=2.095;
+  const collar=mesh('Leuchte · Fußmanschette',new T.CylinderGeometry(.071,.077,.29,13),metal,streetLamp);collar.position.y=.145;
+  tube('Leuchte · gebogener Ausleger',[V(0,4.12,0),V(0,4.59,0),V(-.20,4.83,0),V(-.48,4.83,0),V(-.65,4.66,0),V(-.68,4.43,0)],.029,metal,streetLamp);
+  const shade=mesh('Leuchte · geformte Glocke',new T.LatheGeometry([[0,-.016],[.19,-.016],[.186,.026],[.126,.079],[.072,.162],[.041,.235],[0,.242]].map(p=>new T.Vector2(...p)),23),metal,streetLamp);
+  shade.position.set(-.68,4.21,0);
+  const lens=mesh('Leuchte · Glas',new T.SphereGeometry(.159,22,10),std(0xd7d0ac,.42),streetLamp);lens.scale.y=.39;lens.position.set(-.68,4.184,0);
+  // Photo-visible dark foliage masking the tower's lower west end.
+  // Distinct layer sizes and individual branches, no duplicate fallback trees.
+  const shrubPos=[[137.3,-190.15,1.87,.82],[138.14,-191.28,2.29,.89],[139.02,-190.22,1.66,.72],[136.88,-188.87,1.22,.58]];
+  let seed=13573;const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const canopy=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),std(0xffffff,.93),424);
+  canopy.name='Turm · vier individuell geformte Sträucher';g.add(canopy);canopy.castShadow=true;canopy.receiveShadow=true;
+  const dummy=new T.Object3D();
+  for(const [j,[sx,sz,H,R]] of shrubPos.entries()){
+   const sy=h(sx,sz);
+   for(let b=0;b<4;b++){
+    const t=j*.76+b*1.73,dx=R*.53*Math.cos(t),dz=R*.53*Math.sin(t);
+    tube('Turm · sichtbarer Strauchtrieb',[V(sx,sy-.04,sz),V(sx+dx*.44,sy+H*.39,sz+dz*.47),V(sx+dx,sy+H*.74,sz+dz)],.016,std(0x5c5140));
+   }
+   for(let k=0;k<106;k++){
+    const t=rnd()*Math.PI*2,f=.17+rnd()*.81,r=R*(.16+rnd()*.85)*Math.sqrt(Math.sin(f*Math.PI));
+    dummy.position.set(sx+Math.cos(t)*r,sy+H*f,sz+Math.sin(t)*r);
+    const a=(.081+rnd()*.10)*R;dummy.scale.set(a,a*(.77+rnd()*.80),a*(.80+rnd()*.84));
+    dummy.rotation.set(t,rnd()*6.28,rnd()*6.28);dummy.updateMatrix();
+    canopy.setMatrixAt(j*106+k,dummy.matrix);
+    canopy.setColorAt(j*106+k,new T.Color([0x344f27,0x405e2e,0x526e37,0x627a3d,0x223e23][Math.floor(rnd()*5)]));
+   }
+  }
+  canopy.computeBoundingSphere();
+  g.userData.tower135={id,wallFaces:6,roofFaces:2,lamp:[x,z],source:'1571501/57–59'};
+ }
+ nordturm135();
+
 function bachVerges45({T,scene,h,terrainCover}) {
  const g=new T.Group();g.name='Bachstraße · Vorfläche, Sichtschutz und Hecke';scene.add(g);
  const pad=[[114.0,33.20],[116.9,34.35],[119.95,35.55],[120.96,36.03],[120.43,37.57],[118.73,37.12],[117.32,36.55],[115.7,35.22],[114.0,33.82]];
@@ -16432,6 +16545,18 @@ float roadDist125(vec2 p,vec2 a,vec2 b){
    edgeWall(inner,.12,.153,curb);
    streetGroup.children[start+1].name='Hintere Straße · Bord '+label;
   }
+  // Continue the rendered road beyond the north end of the junction. The
+  // flush stone gutter and pavement are separate, non-overlapping strips.
+  const west135=[westNorth.at(-1),[112.6,-151.4],[116.0,-160.9],[118.5,-169.3],[121.7,-178.2],[125.4,-188.8],[127.9,-198.8],[128.4,-204.0]];
+  const east135=[eastNorth.at(-1),[122.1,-149.3],[124.9,-158.6],[127.4,-167.1],[130.7,-176.3],[134.3,-187.0],[135.8,-197.7],[136.4,-204.0]];
+  const eastEnd135=eastFoot.at(-1),gutter135=east135.map(([x,z],i)=>i===0?eastEnd135:[x+(.72-i*.035),z+.23]);
+  const walk135=gutter135.map(([x,z],i)=>i===0?eastEnd135:[x+([0,1.43,2.38,2.51,2.52,2.38,1.77,1.28][i]),z+.27]);
+  const westEnd135=westFoot.at(-1),westWalk135=west135.map(([x,z],i)=>i===0?westEnd135:[x-(1.4-i*.063),z-.11]);
+  pavement(west135,east135,.12,asphalt3).name='Hauptstraße Nord · durchgehender Asphalt am Turm';
+  pavement(east135,gutter135,.12,pavers).name='Hauptstraße Nord · bündige Pflasterrinne';
+  pavement(gutter135,walk135,.12,streetMaterial('asphalt_04',2.9,.45,0xa7a49d)).name='Hauptstraße Nord · Gehweg zum Turm';
+  pavement(west135,westWalk135,.187,walkStone).name='Hauptstraße Nord · westlicher Gehweg zum Turm';
+  edgeWall(west135,.12,.187,curb);
   // Distinct driveway surfaces and curb returns at the junction, read in DOP20 and KartaView #51/#53.
   const courtStone=streetMaterial('concrete_pavers',2.24,.58,0xb7b2a7);
   const granite=streetMaterial('rock_wall_02',1.31,.53,0xab9f90);
@@ -18816,6 +18941,13 @@ float bachHairline134(vec2 p,vec2 a,vec2 b){
   const x=88.67,z=-71.85,y=h(x,z);
   camera.fov=innerWidth<innerHeight?83:58;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(83.4,y+1.65,-73.95);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('nordturm135View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=121.5,z=-167.5,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:53;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.79,z);controls.target.set(134,14.2,-189);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('bachPaint134View').onclick=()=>{

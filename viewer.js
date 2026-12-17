@@ -41,6 +41,22 @@ class VertexStream231 {
   return new T.BufferAttribute(data,3);
  }
 }
+
+function flatNormals234(geo){
+ const p=geo.attributes.position;
+ if(geo.index||geo.attributes.normal||p.itemSize!==3||p.normalized||p.isInterleavedBufferAttribute||p.count<1536||p.count%3){
+  geo.computeVertexNormals();return;
+ }
+ const a=p.array,b=new Float32Array(a.length), round=Math.fround;
+ for(let i=0;i<a.length;i+=9){
+  const cbx=a[i+6]-a[i+3],cby=a[i+7]-a[i+4],cbz=a[i+8]-a[i+5];
+  const abx=a[i]-a[i+3],aby=a[i+1]-a[i+4],abz=a[i+2]-a[i+5];
+  const x=round(cby*abz-cbz*aby),y=round(cbz*abx-cbx*abz),z=round(cbx*aby-cby*abx);
+  const k=1/(Math.sqrt(x*x+y*y+z*z)||1),X=x*k,Y=y*k,Z=z*k;
+  b[i]=b[i+3]=b[i+6]=X;b[i+1]=b[i+4]=b[i+7]=Y;b[i+2]=b[i+5]=b[i+8]=Z;
+ }
+ geo.setAttribute('normal',new T.BufferAttribute(b,3));
+}
 function openPanel(visible){$('panel').hidden=!visible;$('options').setAttribute('aria-expanded',String(visible));}
 $('options').onclick=()=>openPanel($('panel').hidden);
 try {
@@ -580,7 +596,7 @@ async function run(renderer){
   }
   for(const [k,b] of [['Wände',walls],['Dächer',roofs]]){
    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(b.positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(b.colors,3));
-   geo.computeVertexNormals();geo.computeBoundingSphere();const m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96}));
+   flatNormals234(geo);geo.computeBoundingSphere();const m=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96}));
    m.name='Übersicht · '+k;m.userData.aerialOwners=b.owners;aero230.add(m);
   }
  }
@@ -638,8 +654,13 @@ async function run(renderer){
    for(let j=j0;j<=j1;j++){
     for(let i=i0;i<=i1;i++){
      const count=saubachCell105(i,j)?sf105:bridgeCell138(i,j)?bf138:cell172(i,j)?f172:portalCell214(i,j)?bf214:garageCell208(i,j)?f208:localCell(i,j)?td.f:garageCell52(i,j)?gf:1,dx=gx/count,dz=gz/count;
-     for(let jj=0;jj<count;jj++)for(let ii=0;ii<count;ii++){
-     const x=left+i*gx+ii*dx,z=top+j*gz+jj*dz;
+     const X=left+i*gx,Z=top+j*gz;
+     // Keep the original overlap check and arithmetic. Padding by one cell
+     // makes the range conservative even at a floating-point boundary.
+     const iMin=Math.max(0,Math.floor((minX-X)/dx)-1),iMax=Math.min(count-1,Math.floor((maxX-X)/dx)+1);
+     const jMin=Math.max(0,Math.floor((minZ-Z)/dz)-1),jMax=Math.min(count-1,Math.floor((maxZ-Z)/dz)+1);
+     for(let jj=jMin;jj<=jMax;jj++)for(let ii=iMin;ii<=iMax;ii++){
+     const x=X+ii*dx,z=Z+jj*dz;
      if(x+dx<minX||x>maxX||z+dz<minZ||z>maxZ)continue;
      const A=new T.Vector2(x,z),B=new T.Vector2(x,z+dz),C=new T.Vector2(x+dx,z+dz),D=new T.Vector2(x+dx,z);
      for(const tri of [[A,B,D],[B,C,D]]){
@@ -655,7 +676,7 @@ async function run(renderer){
     }
    }
   }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));flatNormals234(g);return g;
  }
  const motion172={value:0};
  const roadGroup=new T.Group(), aerialBridges=new T.Group(), hydro=new T.Group(), railGroup=new T.Group();
@@ -2270,7 +2291,7 @@ async function run(renderer){
    }
   }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));flatNormals234(geo);
   const waterMat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,opacity:.91,depthWrite:false,
    uniforms:{clock172:motion172},
    vertexShader:`
@@ -2350,7 +2371,7 @@ async function run(renderer){
    }
   }
   const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(blades,3));
-  gg.setAttribute('color',new T.Float32BufferAttribute(col,3));gg.computeVertexNormals();
+  gg.setAttribute('color',new T.Float32BufferAttribute(col,3));flatNormals234(gg);
   const brush=new T.Mesh(gg,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.93}));
   brush.name='Dürnach Waldsaum · Seggen und Uferrandgras';g.add(brush);
   g.userData.duernach172={length:len172,stations,half172,at172,project172,waveY172,h,rush,strips,line173,nodes173,refinedCells:refined174.size,boxCells:(I172-i172)*(J172-j172),top,ditch174,guard174,station175,old192,nodes192,legacy193};
@@ -10894,7 +10915,7 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
   const o=new T.Mesh(new T.CylinderGeometry(R,r,d.length(),k),m);o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.name=n;o.receiveShadow=true;q.add(o);return o;
  }
  function surface(n,m,p,uv=p.flatMap(v=>[v.x*.62,v.y*.64])){
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p.flatMap(v=>v.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p.flatMap(v=>v.toArray()),3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));flatNormals234(g);
   const o=new T.Mesh(g,m);o.name=n;o.receiveShadow=true;q.add(o);return o;
  }
  const unpack=a=>Array.from({length:a.length/3},(_,i)=>V(...a.slice(i*3,i*3+3))),quad=(n,m,a,b,c,d)=>surface(n,m,[a,b,c,a,c,d]),
@@ -11159,7 +11180,7 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
  }
  for(const [k,name] of [['vine','Erker · anliegende Ranken und verzweigte Strauchtriebe'],['leaves','Erker · einzelne Efeu- und Strauchblätter'],['curb','Erkerbeet · einzeln geformte Einfassungssteine'],['yard','Adler-Hof · versetzt verlegtes Einzelpflaster']]){
   const [p,c]=geom[k],g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));flatNormals234(g);
   const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0xffffff,roughness:.94,side:T.DoubleSide,vertexColors:true}));
   m.name=name;m.castShadow=k==='leaves'||k==='vine';m.receiveShadow=true;q.add(m);
  }
@@ -11377,7 +11398,7 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184
   const b=chunk[mode],geo=new T.BufferGeometry();
   geo.setAttribute('position',b.p.attribute());
   geo.setAttribute('color',b.rgb.attribute());
-  if(mode==='canopy')geo.setAttribute('normal',b.norm.attribute());else geo.computeVertexNormals();
+  if(mode==='canopy')geo.setAttribute('normal',b.norm.attribute());else flatNormals234(geo);
   geo.computeBoundingSphere();
   const mesh=new T.Mesh(geo,mode==='wood'?wMat:fMat);mesh.name=mode+' '+key;mesh.receiveShadow=true;group.add(mesh);
  }
@@ -11483,7 +11504,7 @@ function waldsaum169(T,scene,trees,h,xy,roads){
  }
  for(const [n,b] of [['Stämme und verästelte Kronen',branches],['Blätter und gestufte Kronen',leaves],['Unterholz mit freiem Wegrand',under]]){
   const geo=new T.BufferGeometry();geo.setAttribute('position',b[0].attribute());
-  geo.setAttribute('color',b[1].attribute());geo.computeVertexNormals();geo.computeBoundingSphere();
+  geo.setAttribute('color',b[1].attribute());flatNormals234(geo);geo.computeBoundingSphere();
   const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.96}));
   mesh.name=n;mesh.receiveShadow=true;
   if(b===branches){
@@ -11598,7 +11619,7 @@ function adlerBaeume102(T,scene,trees,h,xy,zone){
  }
  const mesh=(name,pos,color,roughness)=>{
   const geometry=new T.BufferGeometry();geometry.setAttribute('position',pos.attribute());
-  geometry.setAttribute('color',color.attribute());geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  geometry.setAttribute('color',color.attribute());flatNormals234(geometry);geometry.computeBoundingSphere();
   const o=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness}));
   if(isDuer&&pos===branchPos){
    // Directional bark relief, without adding a second surface around the stem.

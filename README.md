@@ -313,3 +313,10 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die aufgeweitete Einmündung verbindet Baltringer Straße und beide Sonnenrain-Arme. Der separate Parallelweg läuft auf rund 63 m in die Einmündung, mündet aber nicht separat in die Baltringer Straße. Zwei getrennte Graszungen bleiben offen und erhalten niedriges, bodenschlüssiges Gras. Die Einmündungsbreiten orientieren sich am Luftbild; keine neuen Fahrbahnmarkierungen oder erfundenen Bordsteine.
 - Eigene 20-cm-LGL-DOP-Fläche (rund 0,83 ha). Zehn nDOM-Baumstandorte mit verzweigten Kronen statt einfacher Platzhalter.
 - Test: `node scripts/check-baltringer189.mjs`, mit Querschnitten auf beiden Seiten aller fünf Flächenanschlüsse, Höhenabgleich und Überlappungsprüfung.
+
+### 1.90 · Baltringer Straße und Parallelweg durchgehend
+
+- Die rund 201 m lange Fahrbahn zwischen dem Osthang und der Sonnenrain-Einmündung folgt durchgehend den Geländedreiecken. Der Übergang an der OSM-Grenze zwischen den Straßenabschnitten benutzt dieselbe Kante. Rund 150 m Parallelweg ergänzen das verbleibende Stück; der Grasstreifen bleibt bis auf den kurzen belegten Queranschluss offen.
+- Westlicher Feldweg und kurzer Queranschluss aus OSM und LGL-DOP geprüft. Beide enden an der asphaltierten Kante und werden nicht als doppelte Straßenfläche darübergelegt. Keine zusätzlich erfundenen Markierungen.
+- Rund 3,1 ha amtliches Nah-Luftbild (20 cm), drei zusätzliche nDOM-Einzelbäume und niedrige Grasbüschel zwischen Fahrbahn und Weg; Höhen und Anschlussmaße bleiben eine Modellannäherung.
+- Szenentest: `node scripts/check-baltringer190.mjs`.

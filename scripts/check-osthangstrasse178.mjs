@@ -68,7 +68,7 @@ for(const [id,m,width] of [[95,asphalt,6],[228,path,1.25]]){
    count++;
   }
  }
- for(const [z,m] of [[lo178-.023,regular],[lo178+.023,g],[hi178-.023,g],[hi178+.023,regular]]){
+ for(const [z,m] of [[lo178-.023,regular],[lo178+.023,g],[hi178-.023,g],[hi178+.023,g]]){
   const q=atZ(line,z).C;
   assert.equal(query(m,...q,m===g).length,1,`edge missing at ${id} ${z}`);
  }

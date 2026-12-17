@@ -340,3 +340,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Rund 2,2 ha amtliches Nah-Luftbild (20 cm) und verzweigte nDOM-Kronen am Uferweg.
 - Rund 180 m mehr modelliertes Bachbett ersetzen den flachen Wasserstreifen unter dem Steg. Der Wasserstand bleibt eine Schätzung, keine Pegelmessung.
 - Szenentests: `node scripts/check-steg193.mjs` und `node scripts/check-duernach172.mjs`.
+
+### 1.94 · Wiesenpfad vom Dürnachsteg zum Kreuzweg
+
+- Der etwa 100 m lange Fußweg vom Steg bis zum Kreuzweg ist jetzt durchgehend als schmale, stellenweise überwachsene Trittspur auf dem Gelände modelliert. Der zuvor fehlende Detailabschnitt schließt an den vorhandenen Stegweg an. Das Luftbild zeigt keine asphaltierte Trasse.
+- Die Weggabel im Wald verbindet den Wiesenpfad, den Kreuzweg, beide Feldweg-Arme und den Zugang zur kartierten Treppenroute. Die Stufen sind unter dem Blätterdach nicht einzeln erkennbar. Stufenzahl, Geländer und Ausstattung wurden daher nicht ergänzt.
+- Rund 1,2 ha amtliches Nah-Luftbild (20 cm), einzelne Laubkronen nach nDOM und Gräser an den Wegrändern. Szenentest: `node scripts/check-kreuzweg194.mjs`.

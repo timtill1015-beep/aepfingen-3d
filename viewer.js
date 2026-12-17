@@ -5716,7 +5716,16 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   }
   const holes211=[[446.93,180.43],[448.55,180.21],[447.38,186.62],[449.65,186.08]];
   for(const [i,[k,r]] of B[3].entries()){
-   const P=pts(r[0]);if(k===1){const m=face('LoD2 · heller Putz ohne frei ergänzte Öffnungen',r.map(pts),W);if(m)stats.walls.push(m);continue;}
+   const P=pts(r[0]);if(k===1){
+    const m=face('LoD2 · heller Putz ohne frei ergänzte Öffnungen',r.map(pts),W);if(m)stats.walls.push(m);
+    const low=P.filter(p=>Math.abs(p[1]-28.94)<.001);
+    if(low.length===2){
+     const [a,b]=low,n=Math.ceil(Math.hypot(a[0]-b[0],a[2]-b[2])/.47);
+     const skirt=[a,b];
+     for(let j=n;j>=0;j--){const t=j/n,x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;skirt.push([x,Math.min(28.925,h(x,z)-.13),z]);}
+     const sm=face('Durchgehender Haussockel am Hang',[skirt],W);if(sm)sm.castShadow=false;
+    }
+    continue;}
    const q=v(P[0]),U=v(P[1]).sub(q).normalize(),V=P.slice(2).map(p=>v(p).sub(q).cross(U)).sort((a,b)=>b.lengthSq()-a.lengthSq())[0].normalize().cross(U);
    const tex=P=>{const h=v(P).sub(q);return [h.dot(U)*.64,h.dot(V)*.64];};
    if(i!==22){stats.roofs.push(face('LoD2 · geneigtes graues Dach',r.map(pts),roof,tex));continue;}
@@ -5750,7 +5759,8 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const zones=[
    ['DOP20 · heller Hof bis zum dunklen Tor',[[466.1,168.25],[469.18,168.50],[472.5,173.91],[471.14,179.75],[469.8,180.8],[468.1,186.4],[468.1,192.5],[463.3,192.2],[462.4,186.5],[462.9,180.2],[465.3,174.9]],pav],
    ['Verbindung am Haus · heller Hofstreifen',[[455.34,184.09],[461.2,181.96],[465.03,182.27],[465.44,186.9],[459.64,187.54],[455.47,187.18]],gravel],
-   ['L266 · Grünböschung hinter dem Gehweg',[[435.9,201.94],[447.4,198.99],[457.1,197.61],[468.75,195.88],[478.05,194.90],[477.35,202.03],[466.45,204.28],[454.2,207.59],[443.01,210.47],[438.2,210.67]],lawn]
+   ['L266 · Grünböschung hinter dem Gehweg',[[435.9,201.94],[447.4,198.99],[457.1,197.61],[468.75,195.88],[478.05,194.90],[477.35,202.03],[466.45,204.28],[454.2,207.59],[443.01,210.47],[438.2,210.67]],lawn],
+   ['DOP20 · schmaler Garten um den verputzten Hauskörper',[[438.88,173.90],[454.72,170.54],[460.51,174.59],[463.34,180.07],[463.07,192.85],[469.19,196.88],[458.10,200.16],[445.05,202.06],[439.28,197.10]],lawn]
   ];
   const feet=B[3].filter(([k])=>k===2).flatMap(([,r])=>tr(pts(r[0]).map(([x,,z])=>[x,z])));
   for(const [i,[name,Q,mat]] of zones.entries()){

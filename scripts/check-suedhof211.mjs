@@ -34,7 +34,7 @@ assert.equal(typeof els.get('bergmauer205View')?.onclick,'function');
 assert.equal(typeof els.get('suedhof211View')?.onclick,'function');
 const g=scene.getObjectByName('Holderweg Süd · helles Haus, Tor und Südrand');
 const {walls,roofs,skylights,gates,court,stones,h}=g.userData.hof211;
-assert.equal(roofs.length,3);assert.equal(walls.length,21);assert.equal(skylights.length,2);assert.equal(gates.length,3);assert(stones.length>=35);assert.equal(court.length,3);
+assert.equal(roofs.length,3);assert.equal(walls.length,21);assert.equal(skylights.length,2);assert.equal(gates.length,3);assert(stones.length>=35);assert.equal(court.length,4);
 const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);let roofChecks=0,courtChecks=0;
 for(const {R,m,back} of skylights)for(const fx of [.24,.49,.77])for(const fz of [.18,.52,.76]){
  const a=new T.Vector3(...R[0]).lerp(new T.Vector3(...R[1]),fx),b=new T.Vector3(...R[3]).lerp(new T.Vector3(...R[2]),fx),p=a.lerp(b,fz);

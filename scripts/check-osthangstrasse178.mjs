@@ -32,9 +32,9 @@ frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 assert.equal(typeof els.get('schiessberg178View').onclick,'function');
 const g=scene.getObjectByName('Dürnach · Osthangstraße und Parallelweg');
-const [asphalt,path,link]=g.children;
-const {regions178,lo178,hi178,h,lift}=g.userData.hang178;
-assert.equal(g.children.length,3);
+const [asphalt,path,link,west,east]=g.children;
+const {regions178,lo178,hi178,h,lift,west179,east179}=g.userData.hang178;
+assert.equal(g.children.length,5);
 assert.ok(asphalt.name.includes('Fahrbahn')&&path.name.includes('Parallelweg')&&link.name.includes('Verbindungsweg'));
 assert.ok(regions178.get(230).length>0);
 const regular=scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
@@ -74,7 +74,7 @@ for(const [id,m,width] of [[95,asphalt,6],[228,path,1.25]]){
  }
 }
 for(let z=lo178+6.53;z<hi178-6.53;z+=1.62){
- if(z> -698&&z< -685)continue;
+ if(z> -698&&z< -685||z> -829&&z< -813)continue;
  const a=atZ(world(95),z).C,b=atZ(world(228),z).C;
  gap=Math.min(gap,b[0]-a[0]-3.2-.7);
  for(const t of [.45,.61,.77]){
@@ -89,6 +89,35 @@ for(let t=.011;t<.999;t+=.0097){
 }
 assert.ok(linkHits>37);
 assert.ok(gap>=3.2);
+assert.equal(typeof els.get('schiessberg179View').onclick,'function');
+assert.ok(regions178.get(154).length>=3&&regions178.get(229).length>5);
+function trace(line,loX,hiX,m){
+ let checks=0,own=0;
+ for(let i=1;i<line.length;i++)for(let t=.02;t<.993;t+=.02701){
+  const q=mix(line[i-1],line[i],t);if(q[0]<loX||q[0]>hiX)continue;
+  const hit=query(g,...q,true);assert.equal(hit.length,1,`north fork: ${q}`);
+  checks++;if(hit[0].object===m)own++;
+ }
+ assert.ok(own>=15);return checks;
+}
+const westChecks=trace(world(154),west179,850,west);
+const eastLine=[...world(229).reverse(),...world(153).reverse().slice(1)];
+const eastChecks=trace(eastLine,838,east179,east);
+const junction=world(229)[2].map((v,i)=>v+(i?.011:.019));assert.equal(query(path,...junction).length,1);assert.equal(query(east,...junction).length,0);
+function seam(line,x0,side){
+ for(let i=1;i<line.length;i++){
+  const [a,b]=[line[i-1],line[i]];
+  if(x0<Math.min(a[0],b[0])||x0>Math.max(a[0],b[0]))continue;
+  for(const d of [-.04,.04]){
+   const x=x0+d,z=mix(a,b,(x-a[0])/(b[0]-a[0]))[1];
+   assert.equal(query(d*side>0?g:regular,x,z,d*side>0).length,1,`approach cap ${x}`);
+  }
+  return;
+ }
+ assert.fail('seam line missing');
+}
+seam(world(154),west179,1);seam(eastLine,east179,-1);
+console.log(`${westChecks} west approach probes, ${eastChecks} east approach probes; path crossing continuous and no stacked surfaces`);
 assert.equal(els.get('photo').getAttribute('aria-pressed'),'true');
 els.get('photo').onclick();
 assert.equal(g.visible,true);

@@ -262,3 +262,7 @@ Der vom Dürnach-Ufer sichtbare Gehölzsaum hat unregelmäßige, unterschiedlich
 ### 1.78 · Fahrbahn und Parallelweg am Osthang der Dürnach
 
 Rund 270 m der Straße vom östlichen Hang und des getrennten Parallelwegs folgen den vorhandenen Geländedreiecken. Die modellierten Bänder übernehmen die OSM-Breiten von 6 m und 1,25 m; der kurze, kartierte Verbindungsweg im Norden trifft exakt die jeweiligen Kanten. Luftbild und ein eigener Gras-/Schotterton auf dem vorhandenen Gelände erhalten den Grünstreifen. Die Fahrbahn bekommt eine eigene Asphalttextur; helle Markierungsreste sind nur abschnittsweise und angenähert nach DOP20 dargestellt. Der feine Belag des Parallelwegs ist eine Näherung. Die übrigen Wege bleiben im Modell erhalten. Menü: **Dürnach · Osthangstraße und Parallelweg**.
+
+### 1.79 · Nordanschlüsse und Hofzufahrt am Osthang
+
+Die Fahrbahn mit ihrem separaten Parallelweg führt rund 117 m weiter nach Norden. Auf der Westseite schließt der Feldweg an, auf der Ostseite quert die Hofzufahrt den Parallelweg und läuft bis in den nächsten kartierten Wegabschnitt. Die zwei kurzen Zufahrtsmündungen weiten sich nach dem Luftbild auf, außerhalb bleiben die kartierten Wege schmal. Keine Bordsteine, Schilder oder Querungsmarkierungen erfunden. Schwache Randstriche am nördlichen Straßenstück sind nach dem DOP20 angenähert. Ein durchgehender Höhenanschluss und verschnittfreie Flächen sind im Modell getestet. Menü: **Dürnach · Nordanschlüsse und Hofzufahrt**.

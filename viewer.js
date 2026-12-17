@@ -89,10 +89,10 @@ async function run(renderer){
 
  // The coarse DGM alone smooths out the ditch at the service crossing.
  // Refine only its cells; preserve the original elevations on all tile edges.
- const bi138=Math.floor((103-left)/gx),bj138=Math.floor((-318-top)/gz),
+ const bi138=Math.floor((91-left)/gx),bj138=Math.floor((-368-top)/gz),
   be138=Math.ceil((139-left)/gx),bn138=Math.ceil((-242-top)/gz),bf138=16;
  const bx138=left+bi138*gx,bz138=top+bj138*gz,Bx138=left+be138*gx,Bz138=top+bn138*gz;
- const brook138=wm105?.points.slice(19,21).map(xy)??[],brook145=wm105?.points.slice(20,23).map(xy)??[];
+ const brook138=wm105?.points.slice(19,21).map(xy)??[],brook145=wm105?.points.slice(20,23).map(xy)??[],brook147=wm105?.points.slice(21,26).map(xy)??[];
  const bridgeCell138=(i,j)=>valid&&brook138.length===2&&i>=bi138&&i<be138&&j>=bj138&&j<bn138;
  function vertex138(i,j){
   const x=bx138+i*gx/bf138,z=bz138+j*gz/bf138,y=coarseTri(x,z);
@@ -106,7 +106,15 @@ async function run(renderer){
    near=Math.min(near,Math.hypot(x-p[0]-X*t,z-p[1]-Z*t));
   }
   const lower=(1-T.MathUtils.smoothstep(near,.79,2.30))*T.MathUtils.smoothstep(z,-316,-310)*(1-T.MathUtils.smoothstep(z,-273,-264));
-  return y-(.88+.03*Math.sin(x*3.3+z*.91))*Math.max(edge,lower);
+  let reach=Infinity;
+  for(let i=1;i<brook147.length;i++){
+   const [a,b]=[brook147[i-1],brook147[i]],dx=b[0]-a[0],dz=b[1]-a[1],
+     t=T.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);
+   reach=Math.min(reach,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t));
+  }
+  const garden=(1-T.MathUtils.smoothstep(reach,.69,2.38))*
+    T.MathUtils.smoothstep(z,-366,-359.70)*(1-T.MathUtils.smoothstep(z,-317.82,-312.55));
+  return y-(.88+.03*Math.sin(x*3.3+z*.91))*Math.max(edge,lower,garden*.87);
  }
  function terrain138(x,z){
   const u=(x-bx138)/gx*bf138,v=(z-bz138)/gz*bf138,
@@ -333,6 +341,9 @@ async function run(renderer){
       float ripple137=0.5+0.5*sin(17.5*w137.y+2.9*w137.x+2.3*sin(7.7*w137.x-0.8*w137.y));
       float patch137=.88+.16*sin(1.37*w137.y+0.78*w137.x);
       diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*vec3(.47,.68,.59)+vec3(.015,.019,.012)*ripple137)*patch137,max(sel137,n145)*.91);
+      float n147=smoothstep(95.,102.,w137.x)*(1.0-smoothstep(116.,121.,w137.x))*smoothstep(-367.,-357.,w137.y)*(1.0-smoothstep(-322.,-316.,w137.y));
+      float rip147=.54+.21*sin(w137.y*20.8+w137.x*7.7+sin(w137.x*8.92)*2.3)+.19*sin(w137.y*32.1+w137.x*15.3+cos(w137.y*5.4));
+      diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*vec3(.50,.73,.60)+vec3(.015,.016,.010)*rip147)*(.87+.25*rip147),n147*.71);
       float rings145=sin(w137.y*43.1+sin(w137.x*19.7+w137.y*.73)*1.8);
       float spark145=pow(max(0., rings145),10.)*.011;
       diffuseColor.rgb+=vec3(.56,.90,.83)*spark145*n145;
@@ -1358,6 +1369,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if((id==='DEBW_001000c21vk'&&parts.length===10)||(['DEBW_001000c21vl','DEBW_001000c21vt'].includes(id)&&parts.length===5)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21oB'&&parts.length===12)||(id==='DEBW_001000c21oD'&&parts.length===8)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oN'&&parts.length===16&&[7,11,14].includes(face)){if(kind===2)roofFaces++;continue;}
+   if(id==='DEBW_001000c21oK'&&parts.length===9){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oL'&&parts.length===8){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oW'&&parts.length===8&&[0,3,5].includes(face))continue;
    if(id==='DEBW_001000c21zJ'&&[3,7,8].includes(face)){if(kind===2)roofFaces++;continue;}
@@ -20734,6 +20746,148 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.hof146={court:court.name,plot:plot.name,gate:F.name,roof:roof.name,tiles:roof.count,gateBoards:leafN,left,right,path,tileCoords};
  }
  saubachHof146();
+ function rankengiebelUfer147(){
+  if(!wm105||!city.some(b=>b[0]==='DEBW_001000c21oJ'))return;
+  const g=new T.Group();g.name='Saubach · Bachbogen hinter dem Rankengiebel';scene.add(g);
+  const pts=wm105.points.slice(21,26).map(xy),v=(x,y,z)=>new T.Vector3(x,y,z),lerp=T.MathUtils.lerp;
+  function xAt(z){
+   for(let i=1;i<pts.length;i++){
+    const [a,b]=[pts[i-1],pts[i]];
+    if(z<=a[1]&&z>=b[1])return lerp(a[0],b[0],(a[1]-z)/(a[1]-b[1]));
+   }
+  }
+  const station=[-316.85,-319.8,-322.3,-328.48,-333.4,-337.44,-343.16,-350.91,-353.74,-358.65,-364.25];
+  const st=[...station,...pts.map(p=>p[1]).filter(z=>z<station[0]&&z>station.at(-1))].sort((a,b)=>b-a);
+  const seq=[];for(let i=1;i<st.length;i++){const m=Math.ceil((st[i-1]-st[i])/.63);for(let j=0;j<m;j++)seq.push(lerp(st[i-1],st[i],j/m));}seq.push(st.at(-1));
+  const stone=streetMaterial('rock_wall_02',.91,.73,0x897e68),moss=streetMaterial('grass_path_2',1.72,.61,0x78844c),lawn=streetMaterial('grass_path_2',1.86,.52,0x829252),gravel=streetMaterial('gravel_58',1.42,.59,0xaca697);
+  const std=(c,r=.92,m=0,more={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...more});
+  const names=[];
+  function make(name,geo,m,cast=false){
+   const o=new T.Mesh(geo,m);o.name=name;o.castShadow=cast;o.receiveShadow=true;g.add(o);return o;
+  }
+  function land(name,poly,m,grade){
+   const o=make(name,terrainCover(poly,grade,(x,z)=>[x*.67,-z*.67]),m);names.push(o.name);return o;
+  }
+  const inner={};
+  const W=(sign,z)=>{
+   const w=.057*Math.sin((-z-317)*.61)+.025*Math.sin((-z-317)*1.71);
+   return 1.03+T.MathUtils.smoothstep(-z,316.85,323.85)*(-.040+w+sign*.012);
+  };
+  function outer(sign,z){
+   if(sign===-1){
+    const t=-z,pc=[[316.85,4.0],[320,3.8],[326.7,3.16],[332.5,4.25],[335.28,3.85],[338.84,3.10],[343.16,2.52],[346.02,3.31],[350.91,3.55],[353.65,5.25],[358.65,6.45],[364.25,4.93]];
+    for(let i=1;i<pc.length;i++){const [a,b]=[pc[i-1],pc[i]];if(t<=b[0])return lerp(a[1],b[1],(t-a[0])/(b[0]-a[0]));}
+   }
+   return lerp(4.95,6.23,T.MathUtils.smoothstep(-z,329.4,352.5))+.42*Math.sin(z*.39)+.37*Math.sin(z*.15);
+  }
+  const con=(sign,off)=>seq.map(z=>[xAt(z)+sign*off(z),z]);
+  const grade=(x,z)=>.026+.008*T.MathUtils.smoothstep(Math.abs(x-xAt(z)),1.45,3.1);
+  for(const sign of [-1,1]){
+   const a=con(sign,z=>W(sign,z)),b=con(sign,z=>W(sign,z)+.62+.092*Math.sin(z*.62)),c=con(sign,z=>W(sign,z)+1.16+.19*Math.sin(z*.45)),d=con(sign,z=>Math.max(3,outer(sign,z)));
+   const edge=sign===1?'Ostufer':'Westufer';
+   land(edge+' · feuchter Steinsaum', [...a,...b.slice().reverse()],stone,grade);
+   land(edge+' · Böschung mit Moos und Gras', [...b,...c.slice().reverse()],moss,grade);
+   land(edge+' · durchgehender grüner Gartenrand', [...c,...d.slice().reverse()],lawn,grade);
+   inner[sign]={a,b,c,d};
+  }
+  const J=[[110.92,-316.73],[108.61,-328.70],[107.63,-331.03],[106.63,-333.4]];
+  const gutter141=inner[-1].d.filter(p=>p[1]<=-319&&p[1]>=-333.61);
+  if(gutter141.length>3)land('Rankengiebel · schmaler Kiesstreifen am hinteren Sockel',[...J,...gutter141.slice().reverse()],gravel,.036);
+  // The small building against the bend is identified in DOP20 and
+  // LoD2. Its roof and closed exterior surfaces are mapped; openings are not.
+  const shed=city.find(b=>b[0]==='DEBW_001000c21oK');
+  if(shed?.[3]?.length===9){
+   const tile=streetMaterial('roof_tiles_14',1.30,.59,0xab8270),lime=streetMaterial('plastered_wall',1.36,.40,0xd7d1c2);
+   lime.map=null;
+   const dark=std(0x675a4b),gutter=std(0x808582,.68,.38),close=std(0x99937e),yUp=v(0,1,0);
+   const p=(ring)=>Array.from({length:ring.length/3},(_,i)=>v(...ring.slice(i*3,i*3+3)));
+   const shell=(n,list,roof,m)=>{
+    const anchor=list[0],u=list.slice(1).map(q=>q.clone().sub(anchor).setY(0)).sort((a,b)=>b.lengthSq()-a.lengthSq())[0].normalize(),
+     b=list.map(q=>roof?new T.Vector2(q.x,q.z):new T.Vector2(q.clone().sub(anchor).dot(u),q.y)),pos=[],tex=[];
+    for(const t of T.ShapeUtils.triangulateShape(b,[]))for(const j of t){
+     const q=list[j];pos.push(q.x,q.y+(roof?.029:0),q.z);tex.push((roof?q.dot(u):b[j].x)*.75,(roof?q.x*(-u.z)+q.z*u.x+.87*q.y:b[j].y)*.75);
+    }
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(tex,2));geo.computeVertexNormals();m.side=T.DoubleSide;
+    return make(n,geo,m,true);
+   };
+   for(const [i,[k,[ring]]] of shed[3].entries()){
+    const points=p(ring);if(k===2)shell('Bachschuppen · strukturierte amtliche Dachfläche',points,true,tile);
+    else shell('Bachschuppen · zurückhaltender heller Putz',points,false,lime);
+    if(k===1&&i<5){
+     const a=points.at(-1),b=points.at(-2),L=b.clone().sub(a),N=v(-L.z,0,L.x).normalize();
+     if(v(105,0,-339).sub(a).dot(N)>0)N.negate();
+     const [a0,b0]=[a,b].map(q=>q.clone().addScaledVector(N,.018));
+     const root=q=>v(q.x,Math.min(q.y,h(q.x,q.z))-.091,q.z);
+     const upper=q=>v(q.x,Math.max(q.y,h(q.x,q.z))+.234,q.z);
+     shell('Bachschuppen · schmaler Sockel über der Böschung',[root(a0),root(b0),upper(b0),upper(a0)],false,close);
+    }
+   }
+   function beam(n,m,a,b,H,W,tube=false){
+    const d=b.clone().sub(a),o=make(n,tube?new T.CylinderGeometry(W,W,d.length(),9):new T.BoxGeometry(d.length(),H,W),m,true);
+    o.position.copy(a).lerp(b,.5);o.quaternion.setFromUnitVectors(tube?yUp:v(1,0,0),d.normalize());return o;
+   }
+   for(const pairs of [[[100.75,12.64,-338.84],[107.45,12.64,-343.16]],[[104.75,12.65,-334.83],[108.78,12.65,-337.44]]]){
+    const [a,b]=pairs.map(x=>v(...x)),out=v(.063,-.056,.065);
+    beam('Bachschuppen · feine Traufblende',dark,a,b,.111,.123);
+    beam('Bachschuppen · schlichte Regenrinne',gutter,a.clone().add(out),b.clone().add(out),0,.040,true);
+   }
+  }
+  let seed=14762;
+  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const rocks=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),std(0xffffff,.90),159),M=new T.Object3D(),c=new T.Color(),samples=[];
+  for(let i=0;i<rocks.count;i++){
+   const sign=i%2?-1:1,z=lerp(-317.26,-363.75,rnd()),x=xAt(z)+sign*(W(sign,z)+.11+rnd()*.46),y=h(x,z);
+   const r=.068+.19*rnd()**2;
+   M.position.set(x,y+.017,z);M.scale.set(r*(.74+rnd()*.53),r*(.46+.47*rnd()),r*(.81+.69*rnd()));M.rotation.set(rnd()*1.22,rnd()*Math.PI,rnd());M.updateMatrix();
+   rocks.setMatrixAt(i,M.matrix);rocks.setColorAt(i,c.setHex([0x716b59,0x8e8573,0x9b947f,0x697050,0x8a8269][i%5]));
+   samples.push([x,z,sign]);
+  }
+  rocks.name='Bachbett · einzelne unterschiedlich gesetzte Ufersteine';rocks.computeBoundingSphere();rocks.receiveShadow=true;g.add(rocks);
+  const grass=[],cols=[],particles=1020;
+  const rgb=[0x4e6636,0x607a42,0x788548,0x8b9251,0x90915a,0x4b5c34].map(i=>new T.Color(i));
+  for(let i=0;i<particles;i++){
+   const sign=i%3?-1:1,z=lerp(-317.42,-362.77,rnd()),span=Math.min(3.12,outer(sign,z)-.1),x=xAt(z)+sign*lerp(W(sign,z)+.37,span,rnd()**2),y=h(x,z)+.027,
+    H=.092+.62*rnd()**2*(.64+.35*Math.sin(z*.73)**2);
+   for(let j=0;j<4;j++){
+    const a=2.4*j+rnd(),w=.012+.019*rnd(),u=Math.cos(a)*w,v=Math.sin(a)*w,d=.041+.12*rnd()**1.5;
+    grass.push(x-u,y,z-v,x+u,y,z+v,x+d*Math.sin(a),y+H*(.49+.51*rnd()),z-d*Math.cos(a));
+    const k=rgb[(i+j*3)%rgb.length];for(const d of [.59,.68,1])cols.push(k.r*d,k.g*d,k.b*d);
+   }
+  }
+  const leavesGeom=new T.BufferGeometry();leavesGeom.setAttribute('position',new T.Float32BufferAttribute(grass,3));
+  leavesGeom.setAttribute('color',new T.Float32BufferAttribute(cols,3));leavesGeom.computeVertexNormals();
+  make('Bachbett · Halme und Uferstauden',leavesGeom,std(0xffffff,1,0,{side:T.DoubleSide,vertexColors:true}));
+
+  // Understory from the green masses in DOP20, approximate clustering,
+  // no new trees or fixed garden structures inferred on private yards.
+  const clusters=[[-318.11,-1,2.94,1.34],[-323.40,1,2.14,1.59],[-329.31,-1,2.18,1.62],[-334.34,1,3.80,2.09],
+   [-342.62,1,3.35,1.94],[-348.39,-1,2.47,1.48],[-354.14,1,4.47,2.55],[-359.72,-1,3.15,1.31]];
+  const leaves=[],leafColor=[],palette=[0x405e31,0x4f7137,0x5b7d43,0x74884a,0x7d8c50].map(x=>new T.Color(x));
+  for(let i=0;i<clusters.length;i++){
+   const [q,sign,off,r]=clusters[i],ax=xAt(q)+sign*off,ay=h(ax,q);
+   for(let j=0;j<254;j++){
+    const a=rnd()*Math.PI*2,k=rnd(),R=(.25+.75*Math.sqrt(rnd()))*r*.77,x=ax+Math.cos(a)*R,z=q+Math.sin(a)*R*.77,
+     y=Math.max(ay,h(x,z))+.12+r*(.11+.58*Math.sqrt(1-(R/r)**2)*k),theta=rnd()*Math.PI*2,W=.042+.098*rnd(),L=.071+.126*rnd(),U=v(Math.cos(theta)*W,0,Math.sin(theta)*W),
+     V1=v(-Math.sin(theta)*L,L*(.18+rnd()*.52),Math.cos(theta)*L),p=v(x,y,z),i1=p.clone().sub(U),i2=p.clone().add(U),i3=p.clone().add(V1),i4=p.clone().sub(V1);
+    const c=palette[Math.floor(rnd()*palette.length)],f=.68+.41*k;
+    for(const a of [i1,i3,i2,i1,i2,i4]){leaves.push(...a.toArray());leafColor.push(c.r*f,c.g*f,c.b*f);}
+   }
+  }
+  const leafGeo=new T.BufferGeometry();leafGeo.setAttribute('position',new T.Float32BufferAttribute(leaves,3));
+  leafGeo.setAttribute('color',new T.Float32BufferAttribute(leafColor,3));leafGeo.computeVertexNormals();
+  make('Bachbogen · acht lockere Strauchgruppen mit Einzelblättern',leafGeo,std(0xffffff,.98,0,{side:T.DoubleSide,vertexColors:true}),true);
+  g.userData.bank147={names,samples,seq,inner,stems:particles,clusters:clusters.length,centers:seq.map(z=>[xAt(z),z])};
+ }
+ rankengiebelUfer147();
+ $('bachbogen147View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=114.1,z=-345.43,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+3.99,z);controls.target.set(110.1,y-.62,-330.1);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+
  $('saubachhof146View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=118.3,z=-307.96,y=h(x,z);

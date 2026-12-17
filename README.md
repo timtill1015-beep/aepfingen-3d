@@ -401,3 +401,10 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die [Straßenaufnahme von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1536697,9.8639995&heading=270&pitch=4) zeigt zwei weiße Garagentore, eine Dachterrasse mit geschmiedet wirkendem Geländer und eine seitliche Betontreppe. Torlaibungen, Stufen, Dachpodest und die Geländeröffnung sind räumlich gebaut. Autos und das mobile Zelt sind nicht Teil des Gebäudes.
 - Grundlage: amtliche Konturen für DEBW_001000c2nBi und DEBW_001000c2nBj. Die gepflasterte Auffahrt und das Solarfeld des Wohnhauses dahinter wurden mit LGL-DOP20 abgeglichen. Kleine Maße und die Modulteilung sind angenähert; die in den Straßenbildern verdeckte Wohnhausfassade hat keine erfundenen Fenster.
 - Szenentest: `node scripts/check-terrasse202.mjs`.
+
+### 2.03 · Hanghaus am Äpfinger Berg
+
+- Vom Eichweg in die Kurve zum Äpfinger Berg: weißes Hanghaus mit zwei unterschiedlich hohen Flügeln, rotem Ziegeldach, einzeln modelliertem Dachfenster und den sichtbaren Fenstern der Ostfassade. Die Belege sind die [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1534999,9.8632733&heading=248&pitch=4) sowie amtliche LoD2-Daten und LGL-DOP20.
+- Die vorgelagerte weiße Garage hat zwei eingeschnittene Tore, einen auskragenden Terrassenrand, Metallgeländer, seitliche Füllfelder und eine ans Gelände angepasste Zufahrt. Gartenspielzeug und geparkte Fahrzeuge nicht nachgebaut; verdeckte Bereiche bleiben abstrahiert.
+- Szenentest: `node scripts/check-bergterrasse203.mjs`.
+- Der höhere Gartenbereich bleibt als Geländeböschung modelliert. Ein hellblauer Bereich im Luftbild ist nicht eindeutig identifiziert und wird nicht als festes Bauteil behauptet.

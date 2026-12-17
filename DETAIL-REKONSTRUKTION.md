@@ -934,3 +934,15 @@ beide Dachfenster sind ausgeschnitten und vertieft. Die vermessene LoD2-
 Dachkontur bleibt; genaue Öffnungsmaße, Zubehör, Pflanzen und Zaunführung
 sind visuell rekonstruiert. Die Rückseite wird nicht als vollständig
 fotografisch überprüft dargestellt.
+
+## 2.25 · Solarscheune und Dürnachweg
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1525323,9.8678043&heading=354&pitch=6)
+und DOP20 zeigen eindeutig zwei getrennte Felder auf dem ziegelroten
+Straßendach. Die Anordnung aus 112 gerahmten Modulmodellen ist aus dem
+Bild angenähert, keine Anlageninventur. Die Hallenfront erhält
+senkrechte Verschalung, echte Lüftungsöffnungen, Holztore und
+Fensterlaibungen; Teile der unteren Front sind im Foto verdeckt.
+Der geschotterte Vorplatz, die separate gepflasterte Zufahrt und der
+durchgehende Anschluss des Dürnachwegs folgen der sichtbaren Lage.
+Keine Fahrzeuge auf dem Hof als permanenter Bestandteil übernommen.

@@ -258,3 +258,7 @@ Am oberen Dürnachabschnitt ergänzt eine fein wiederholte Grastextur die Farben
 ### 1.77 · Gehölzsaum am östlichen Hang
 
 Der vom Dürnach-Ufer sichtbare Gehölzsaum hat unregelmäßige, unterschiedlich breite 3D-Kronen, eigene Astgabeln und gestaffelte Höhen statt der bisherigen Kugel-Platzhalter. Jede Krone folgt dem nDOM-Punkt und der dort geschätzten Höhe. Baumarten und genaue Stammfüße lassen sich aus dem DOP20 nicht sicher bestimmen. Wo ein aus dem Kronenpunkt abgeleiteter Stamm in einen kartierten Weg geraten würde, wird nur der Stammfuß versetzt. Tests prüfen Geländeanschluss, Straßenfreiheit der Stämme und Ausschluss doppelter Baum-Instanzen. Menü: **Dürnach · Baumkronen am Osthang**.
+
+### 1.78 · Fahrbahn und Parallelweg am Osthang der Dürnach
+
+Rund 270 m der Straße vom östlichen Hang und des getrennten Parallelwegs folgen den vorhandenen Geländedreiecken. Die modellierten Bänder übernehmen die OSM-Breiten von 6 m und 1,25 m; der kurze, kartierte Verbindungsweg im Norden trifft exakt die jeweiligen Kanten. Luftbild und ein eigener Gras-/Schotterton auf dem vorhandenen Gelände erhalten den Grünstreifen. Die Fahrbahn bekommt eine eigene Asphalttextur; helle Markierungsreste sind nur abschnittsweise und angenähert nach DOP20 dargestellt. Der feine Belag des Parallelwegs ist eine Näherung. Die übrigen Wege bleiben im Modell erhalten. Menü: **Dürnach · Osthangstraße und Parallelweg**.

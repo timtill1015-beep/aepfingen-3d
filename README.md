@@ -450,3 +450,10 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Das Haus mit dunklem Dach und niedrigem Westanbau ist in diesem Bereich im Luftbild LGL-DOP20 erkennbar, aber im verwendeten LoD2-Bestand nicht vorhanden. Die generischen OSM-Körper werden ersetzt, nicht überlagert. Dachkontur und Solarfeld folgen dem Luftbild; Dachhöhen und Modulteilung geschätzt; verdeckte Fassadenöffnungen werden nicht behauptet.
 - [Street View am Westabzweig, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1530921,9.862291&heading=315&pitch=3) zeigt die zweispurige Schotterzufahrt mit Grünstreifen, dichten Gehölzen und die Straßenleuchte mit Holderweg-Schild. Das auf einer anderen Zufahrt sichtbare Tor wird dem Solardachgrundstück nicht zugeschrieben.
 - Szenentest: `node scripts/check-holder210.mjs`.
+
+### 2.11 · Holderweg Süd: Hofzufahrt, Dachfenster und Gartenrand
+
+- Die amtlichen Dachflächen des hellen Hauses DEBW_001000ijNvq sind erhalten. Die im Luftbild LGL-DOP20 erkennbaren dunklen Dachfenster sind mit ausgeschnittenen Laibungen modelliert, ohne aus der verdeckten Fassadenansicht weitere Fenster zu erfinden.
+- Das dunkle, dreiteilige Grundstückstor ist im [Straßenblick von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1530921,9.862291&heading=270&pitch=3) sichtbar. Die Lage quer zur privaten Hofzufahrt basiert auf LGL-DOP20, Feinmaße geschätzt. Die öffentliche Straße bleibt frei.
+- [Blick von der L266](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1526658,9.8616624&heading=354&pitch=6): niedrige Natursteinkante, Heckensaum und Grünböschung hinter dem Gehweg.
+- Szenentest: `node scripts/check-suedhof211.mjs`.

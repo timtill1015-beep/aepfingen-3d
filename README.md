@@ -218,3 +218,7 @@ Die östlichen Feldwege folgen den beiden OSM-Achsen vom Mozartweg bis zum Waldr
 ### 1.68 · Weiche Übergänge zwischen Bodenmodell und Luftbild
 
 Elf ausgewählte Bodenflächen am Mozartweg und am östlichen Waldrand übernehmen an ihren freien Außenkanten über etwa vier bis neun Meter die Farbe des bereits georeferenzierten LGL-Luftbilds. Das bestehende Gelände und die Feldweg- und Straßen-Meshes bleiben unverändert: Es werden keine neuen überlappenden Flächen oder transparenten Schichten angelegt. Gemeinsame Straßen- und Wegkanten sind nicht als Ausblendkanten markiert. Ist das Luftbild ausgeschaltet, werden wieder ausschließlich die Modellmaterialien gezeigt.
+
+### 1.69 · Waldsaum hinter den Feldwegen
+
+Weitere 19 Kronen am östlichen Waldsaum ersetzen die vereinfachten doppelten Körper. Positionen und Höhen bleiben die im Projekt vorhandenen nDOM1-Werte. Breite, hohe und gestufte Kronen mit unterschiedlich geformten Ästen, Trieben und Blattflächen sind visuell modelliert, keine Bestimmung von Baumarten. Unterholz steht nur außerhalb der drei OSM-Wege und hält auch die schmale, separat kartierte Waldpassage frei. Drei zusammengefasste Meshes für Holz, Kronen und Unterholz. Menü: **Mozartweg · Am Waldrand**.

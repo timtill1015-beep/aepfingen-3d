@@ -20027,7 +20027,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   // link across the sidewalk. Keeping its start beyond the curved corner.
   const arm=junction107.n,base=arm.P,U=arm.U,N=arm.N;
   const axis=(s,v)=>[base[0]+s*U[0]+v*N[0],base[1]+s*U[1]+v*N[1]];
-  const p0=11.2,p1=24.2,W=-4.05;
+  const p0=7.6,p1=24.2,W=-4.05;
   const profile=[[-.066,-.15],[-.016,-.126],[.053,-.080],[.023,0],[.056,.081],[-.015,.128],[-.059,.151]];
   const profileMaterial=std(0x8c9899,.64,.49,{side:T.DoubleSide});
   const list=[];
@@ -20052,9 +20052,14 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   // The documented low verge behind the barrier has its own grass
   // surface and does not change the DGM pavement profile.
   const stations=Array.from({length:28},(_,i)=>T.MathUtils.lerp(p0+.18,p1,i/27));
-  const inside=stations.map(s=>axis(s,W+.35)),outside=stations.map(s=>axis(s,W-1.42-.34*Math.sin((s-p0)*.20)));
+  const inside=stations.map(s=>axis(s,W+.35)),outside=stations.map(s=>axis(s,W-1.92-.37*Math.sin((s-p0)*.20)));
   const green=streetMaterial('grass_path_2',1.78,.53,0x829454);
   const surface=mesh('Leitplanke · schmaler Gelände-Grünstreifen',g,terrainCover([...inside,...outside.slice().reverse()],.041,(x,z)=>[x/1.78,-z/1.78]),green);surface.castShadow=false;
+  // Continue the rendered frontage to the far edge of the road verge.
+  const courtBack=stations.map(s=>axis(s,-11.78+.55*Math.cos((s-p0)*.23)));
+  const courtMat=streetMaterial('gravel_58',1.64,.52,0xa9a59a);
+  const court=mesh('Loggienhaus · mineralische Zufahrtsfläche hinter dem Grünstreifen',g,
+   terrainCover([...outside,...courtBack.slice().reverse()],.041,(x,z)=>[x*.61,z*.61]),courtMat);court.castShadow=false;
   // Visible narrow ground apron, behind the public protective rail.
   const pad142=[[.17,-.02],[L-.17,-.02],[L-.15,-1.78],[6.76,-1.95],[2.25,-2.14],[.19,-1.84]]
    .map(([u,z])=>{const p=G.localToWorld(V(u,0,z));return [p.x,p.z];});
@@ -20063,6 +20068,112 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.loggia142={L,D,low,high,cuts,face:face.name,rear:rear.name,posts,arm:[...U],rail:[p0,p1,W]};
  }
  loggiaUlmer142();
+
+ function wegweiserUlmer143(){
+  const g=new T.Group();g.name='Ulmer Straße · Wegweiser und Verkehrsspiegel';scene.add(g);
+  const {P,U,N}=junction107.n;
+  const at=(s,d)=>[P[0]+s*U[0]+d*N[0],P[1]+s*U[1]+d*N[1]];
+  const std=(color,roughness=.68,metalness=0,more={})=>new T.MeshStandardMaterial({color,roughness,metalness,...more});
+  const zinc=std(0x899093,.66,.42),dark=std(0x42484a,.73,.34),back=std(0xa6a7a4,.72,.26),gold=std(0xd39729),
+   white=std(0xdfdfd5),red=std(0xa6332b),rubber=std(0x383c3d);
+  const box=new T.BoxGeometry(1,1,1);
+  function put(p,geo,mat,name,x=0,y=0,z=0){
+   const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.name=name;o.castShadow=true;o.receiveShadow=true;p.add(o);return o;
+  }
+  function B(p,m,name,x,y,z,w,H,D){const o=put(p,box,m,name,x,y,z);o.scale.set(w,H,D);return o;}
+  function oriented(p,s,v,target,name){
+   const [x,z]=at(s,v),y=h(x,z),a=new T.Group();a.name=name;a.position.set(x,y,z);
+   a.rotation.y=Math.atan2(target[0]-x,target[1]-z);p.add(a);return a;
+  }
+  function post(p,x,H,r){
+   const a=put(p,new T.CylinderGeometry(r*.93,r,H+.10,10),zinc,'verzinkter Standpfosten',x,(H-.10)*.5,-.106);
+   put(p,new T.CylinderGeometry(r*1.04,r*1.04,.024,10),dark,'geschlossener Rohrkopf',x,H,-.106);
+   return a;
+  }
+  const sign=oriented(g,12.0,-5.22,[64,-370],'Wegweiser · Biberach und Laupheim');
+  const W=1.84,H=1.05,sy=2.49;
+  post(sign,0,2.88,.059);
+  B(sign,back,'Wegweiser · Aluminiumrückwand',0,sy,0,W,H,.053);
+  for(const yy of [-.30,.30]){
+   B(sign,zinc,'Wegweiser · rückseitige Montageschiene',0,sy+yy,-.05,W*.92,.038,.058);
+   B(sign,dark,'Wegweiser · Schelle am Rohr',0,sy+yy,-.098,.197,.080,.102);
+  }
+  B(sign,gold,'Wegweiser · reflektierende Gelbfläche',0,sy,.031,W-.016,H-.016,.012);
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=584;
+  const c=cv.getContext('2d');
+  c.fillStyle='#efa925';c.fillRect(0,0,1024,584);
+  c.lineWidth=16;c.strokeStyle='#282519';c.strokeRect(26,26,972,532);
+  c.lineWidth=9;c.beginPath();c.moveTo(30,292);c.lineTo(994,292);c.stroke();
+  c.fillStyle='#252317';c.font='600 64px Arial, sans-serif';c.textBaseline='middle';
+  const labels=[['Biberach','10 km',149,112,913],['Warthausen','6 km',149,217,913],['Laupheim','8 km',86,379,821],['Baltringen','2 km',86,486,821]];
+  for(const [name,km,x,y,right] of labels){c.textAlign='left';c.fillText(name,x,y);c.textAlign='right';c.fillText(km,right,y);}
+  c.strokeStyle='#252317';c.lineWidth=18;c.lineCap='square';c.lineJoin='miter';
+  for(const [x,y,d] of [[61,150,1],[957,435,-1]]){c.beginPath();c.moveTo(x+d*63,y);c.lineTo(x,y);c.lineTo(x+d*34,y-34);c.moveTo(x,y);c.lineTo(x+d*34,y+34);c.stroke();}
+  const ink=new T.CanvasTexture(cv);ink.colorSpace=T.SRGBColorSpace;ink.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  const face=put(sign,new T.PlaneGeometry(W-.031,H-.031),std(0xffffff,.82,0,{map:ink,emissive:0x49320f,emissiveIntensity:.19}),'Wegweiser · eigenständig gesetzte Beschriftung',0,sy,.0385);
+  face.castShadow=false;
+
+  const mirror=oriented(g,8.6,-5.18,[68,-359],'Verkehrsspiegel · rot-weißer Rahmen');
+  const my=2.35,mw=.96,mh=.94,t=.051;
+  post(mirror,0,2.60,.041);
+  B(mirror,back,'Spiegel · gekantetes Metallgehäuse',0,my,.012,mw,mh,.109);
+  B(mirror,dark,'Spiegel · rückseitige Gelenkhalterung',0,my-.10,-.103,.224,.19,.145);
+  B(mirror,rubber,'Spiegel · umlaufende dunkle Dichtung',0,my,.071,mw-.015,mh-.015,.017);
+  const patches=[];
+  for(let i=0;i<16;i++){
+   const u=(i+.5)*mw/16-mw*.5,k=i%2?white:red;
+   for(const a of [-1,1])patches.push(B(mirror,k,'Spiegel · rot-weißes Randsegment',u,my+a*(mh-t)*.5,.087,mw/16-.0017,t,.028));
+  }
+  for(let i=0;i<14;i++){
+   const len=mh-2*t,v=(i+.5)*len/14-len*.5;
+   for(const a of [-1,1])patches.push(B(mirror,(i+(a===1?1:0))%2?white:red,'Spiegel · rot-weißes Randsegment',a*(mw-t)*.5,my+v,.087,t,len/14-.0017,.028));
+  }
+  const curved=new T.PlaneGeometry(mw-2*t-.013,mh-2*t-.014,20,20),attr=curved.getAttribute('position');
+  for(let i=0;i<attr.count;i++){const u=2*attr.getX(i)/(mw-2*t-.013),v=2*attr.getY(i)/(mh-2*t-.014);attr.setZ(i,.064*(1-.5*(u*u+v*v)));}
+  curved.computeVertexNormals();
+  // One small reflection probe when a viewer first approaches; no camera capture per frame.
+  const target=new T.WebGLCubeRenderTarget(128,{generateMipmaps:false});
+  const probe=new T.CubeCamera(.105,120,target);
+  g.add(probe);mirror.updateWorldMatrix(true,false);probe.position.copy(mirror.localToWorld(new T.Vector3(0,my,.146)));
+  const glassMaterial=new T.MeshBasicMaterial({color:0xc2c9ce});
+  const glass=put(mirror,curved,glassMaterial,'Spiegel · gewölbte reflektierende Fläche',0,my,.097);glass.castShadow=false;
+  let sampled=false;
+  function sample(){
+   if(sampled||!renderer.isWebGLRenderer||camera.position.distanceToSquared(probe.position)>30**2)return;
+   sampled=true;
+   const update=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;mirror.visible=false;
+   try{probe.update(renderer,scene);glassMaterial.envMap=target.texture;glassMaterial.needsUpdate=true;}
+   finally{mirror.visible=true;renderer.shadowMap.autoUpdate=update;}
+  }
+
+  // Local grass tufts: modelled volume rather than an extra overlapping ground plane.
+  const blades=[],colors=[],plantColors=[0x5d6839,0x6d7540,0x827b4a,0x737f45,0x7d8650,0x989460].map(n=>new T.Color(n));
+  let seed=17470;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<174;i++){
+   const s=7.93+15.91*rand(),d=-4.17-.61*rand(),[x,z]=at(s,d),y=h(x,z)+.035;
+   for(let j=0;j<4;j++){
+    const a=rand()*Math.PI*2,l=.085+rand()*.194,w=.012+rand()*.019,q=.018+rand()*.090,dx=Math.cos(a)*w,dz=Math.sin(a)*w;
+    const px=x+(rand()-.5)*.084,pz=z+(rand()-.5)*.084;
+    blades.push(px-dx,y,pz-dz,px+dx,y,pz+dz,px-Math.sin(a)*q,y+l,pz+Math.cos(a)*q);
+    const col=plantColors[Math.floor(rand()*plantColors.length)];
+    for(const k of [.63,.67,1])colors.push(col.r*k,col.g*k,col.b*k);
+   }
+  }
+  const plants=new T.BufferGeometry();
+  plants.setAttribute('position',new T.Float32BufferAttribute(blades,3));plants.setAttribute('color',new T.Float32BufferAttribute(colors,3));plants.computeVertexNormals();
+  const grass=put(g,plants,std(0xffffff,.97,0,{vertexColors:true,side:T.DoubleSide}),'Leitplanke · Gräser und Halme');grass.castShadow=false;
+  g.userData.knoten143={sign:sign.name,mirror:mirror.name,signPost:at(12.0,-5.22),mirrorPost:at(8.6,-5.18),labels,glass:glass.name,patches:patches.length,plant:grass.name,roadWidth:junction107.n.w};
+  return sample;
+ }
+ const sampleMirror143=wegweiserUlmer143();
+ $('wegweiser143View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=60.3,z=-368.5,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:47;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.80,z);controls.target.set(50.9,y+2.55,-392.4);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
 
  $('loggia142View').onclick=()=>{
   stopFlight();$('detail').textContent='';
@@ -21087,6 +21198,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    sun.position.copy(sun.target.position).add(new T.Vector3(-89,89,61));
    sun.updateMatrixWorld();sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;
   }
+  sampleMirror143();
   renderer.render(scene,camera);
  });
 }

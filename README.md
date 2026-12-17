@@ -172,3 +172,7 @@ Ergänzt c21uo mit zwei verschieden getönten Ziegeldachflächen und dem schmale
 ### 1.57 – Am Schießberg: obere Hofeinfahrt am Straßenknick
 
 DOP20 zeigt nördlich des Straßenknicks eine befestigte Zufahrt zur versetzten Flachdachgruppe. Der Belag im Modell folgt dem Hang und teilt die Kante mit dem vorhandenen Asphalt. Zwei benachbarte Sattelbauten und drei Nebenbauten folgen den LGL-LoD2-Hüllen; am Dachversatz der beiden Sattelbauten bleibt nur der außen sichtbare Wandstreifen, statt zwei Wände ineinander zu legen. Der Baum am Knick nutzt die nDOM-Position und Höhe. Beläge und Bepflanzung sind aus dem Luftbild interpretiert; keine unbelegten Garagentore. `node scripts/check-schiessberg157.mjs` prüft Hofanschluss, Flächen und Geometrie.
+
+### 1.58 – Am Schießberg: Straßenbogen und dunkler Giebel
+
+Die drei Straßenarme am gemeinsamen OSM-Knoten der Abschnitte 83 und 84 nutzen jetzt exakt dieselben Anschlusskanten wie die neu modellierte abgerundete Einmündungsfläche. Keine doppelten Asphaltflächen. Grünkeil und zwei kleinere Hofzufahrten orientieren sich am DOP20-Luftbild; kein durchgehender Gehweg angenommen. Der dunkle c21uI sowie sein niedriger Nachbar c21uJ folgen der amtlichen LoD2-Geometrie. `node scripts/check-schiessberg158.mjs` prüft alle drei Fahrbahnanschlüsse und die angrenzenden Beläge.

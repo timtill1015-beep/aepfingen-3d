@@ -389,3 +389,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Aus [der Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1539777,9.8646427&heading=195&pitch=3): weißes Wohnhaus mit braunem Holzgiebel, zwei Giebelfenstern, Rollläden, dunkler Haustür, Dachrinne und Kamin. Die sichtbaren Öffnungen sind eingeschnitten, verdeckte Hausseiten bleiben bei LoD2.
 - Zwei benachbarte Doppelgaragen mit unterschiedlichen Dachhöhen und vier eingelassenen braunen Toren. Dazu Pflasterzufahrt, Gehweg, Eingangsstufen und Hecken. Grundformen aus LGL-LoD2; Feinmaße und rekonstruierte Oberflächen sind angenähert.
 - Szenentest: `node scripts/check-eichsued200.mjs`.
+
+### 2.01 · Rundbogenfenster, Dachfenster und Giebelbalkon
+
+- Bei DEBW_001000c2nB3 zeigen [die Straßenbilder von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1540419,9.8649037&heading=195&pitch=3) ein schmales Rundbogenfenster, einen Holzbalkon am Giebel und zwei Dachfenster zur Straße. Die sichtbaren Öffnungen sind geometrisch ausgeschnitten. Podest und Stufen rekonstruieren den dauerhaften Zugang; Gerüst und Dämmplatten aus der Bauphase sind nicht eingebaut.
+- Amtliche Dachform aus LoD2, Solarfläche und Zufahrten mit LGL-DOP20 abgeglichen. Kleine Maße und Modulteilung angenähert; keine erfundenen Fenster auf der verdeckten Rückseite.
+- Szenentest: `node scripts/check-rundbogen201.mjs`.

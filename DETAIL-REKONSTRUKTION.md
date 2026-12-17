@@ -830,3 +830,13 @@ bis zur Halle fort; die sichtbare Pflanzgruppe ist räumlich nachgebaut.
 Vorlage war die [Straßenansicht An der Schnellstraße, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1586543%2C9.8534758&heading=192&pitch=7).
 Dach- und Wandgrundform folgen LoD2; Öffnungsmaße und Pflanzen sind
 rekonstruiert, nicht vermessen.
+
+## 2.15 · Östlicher Abzweig der Äpfinger Straße
+
+Die Texturgeometrie setzt bei x=602 m direkt an 2.14 an und folgt
+denselben Geländedreiecken. Hauptstraße, schmale südliche Zufahrt und
+separater Fußweg werden auch im Fotomodus gerendert. Die Zufahrt mündet
+nur am kartierten Anschluss in die Hauptstraße; dahinter bleibt der
+Grünkeil erhalten. Aufweitungen und Gartenweg sind nach dem amtlichen
+DOP20 gesetzt. Ränder unter Baumkronen sind angenähert; keine neuen
+Fassadenöffnungen aus dem Luftbild abgeleitet.

@@ -184,3 +184,7 @@ Am östlichen Ende der 5-m-Straße (OSM 84 im Datenexport) trifft ein 1,25 m bre
 ### 1.60 – Gartenweg bis zur Auhaldenstraße
 
 Der schmale Weg (OSM 136 im Export) endet bündig an der Westkante der Auhaldenstraße. Die letzten Meter öffnen sich trichterförmig; beide Materialien liegen auf den gleichen Geländedreiecken, ohne Überdeckung. Vier weitere Gebäudeteile (c21tX, c21tY, c21sI, c21tW) folgen LGL LoD2, zwei kleine befestigte Flächen und Gartenränder der DOP20-Lesung. Drei einzelne Baumkronen stehen an ihren nDOM-Koordinaten und verwenden die gemessenen Höhen. `node scripts/check-schiessberg160.mjs` prüft Wegende, Gebäudeflächen, Baumlage und mögliche Belagsüberlagerungen.
+
+### 1.61 – Die Höfe gegenüber dem Gartenweg
+
+Auf der Ostseite der Auhaldenstraße bleiben die zwei hellen Zufahrten getrennt. Gegenüber der Mündung des Gartenwegs liegt der Garten, kein Übergang. Der kurze helle Weg im Garten ist eine DOP20-Interpretation. Sieben LoD2-Bauteile (rZDd4/d5/d6/d7/d8/d9/de) bilden zwei Gruppen mit unterschiedlichen Flachdach-Höhen. Gemeinsame Innenwände sind ausgeblendet, nur sichtbare Stufen bleiben. `node scripts/check-schiessberg161.mjs` prüft beide Straßenanschlüsse und die davorliegenden Beläge.

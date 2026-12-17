@@ -503,7 +503,7 @@ async function run(renderer){
  })();
  let road84Ribs158=null;
  let paths159={walk:[],spur:[]};
- let aushub160=[];
+ let aushub160=[],aushubEast161=[];
  function clipSigned160(P,dist){
   const Q=[];
   for(const [i,p] of P.entries()){
@@ -620,7 +620,10 @@ async function run(renderer){
    if(item===roads[85])serviceRibs152=crossSections;
    if(item===roads[83])road83Ribs157=crossSections;
    if(item===roads[84])road84Ribs158=crossSections;
-   if(item===roads[66])aushub160=crossSections.slice(13,16).map(r=>r.slice().sort((a,b)=>a[0]-b[0])[0]);
+   if(item===roads[66]){
+    aushub160=crossSections.slice(13,16).map(r=>r.slice().sort((a,b)=>a[0]-b[0])[0]);
+    aushubEast161=crossSections.slice(11,17).map(r=>r.slice().sort((a,b)=>b[0]-a[0])[0]);
+   }
    if(item===roads[136])paths159.walk=[endFork159.walk.rib,...crossSections.slice(1)];
    if(item===roads[211])paths159.spur=[endFork159.spur.rib,...crossSections.slice(1)];
    if(item===roads[7]||item===roads[66]){
@@ -1609,7 +1612,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if((id==='DEBW_001000c21vk'&&parts.length===10)||(['DEBW_001000c21vl','DEBW_001000c21vt'].includes(id)&&parts.length===5)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21oB'&&parts.length===12)||(id==='DEBW_001000c21oD'&&parts.length===8)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oN'&&parts.length===16&&[7,11,14].includes(face)){if(kind===2)roofFaces++;continue;}
-   if(['DEBW_001000c21uf','DEBW_001000c21ug','DEBW_001000c21uh','DEBW_001000c21ui','DEBW_001000c21uk','DEBW_001000c21ur','DEBW_001000c21un','DEBW_001000c21uj','DEBW_001000c21um','DEBW_001000c21ul','DEBW_001000c21uB','DEBW_001000i6yCf','DEBW_001000c21uo','DEBW_001000c21up','DEBW_001000c21uz','DEBW_001000c21uA','DEBW_001000c21uC','DEBW_001000c21uD','DEBW_001000i6yA6','DEBW_001000c21v2','DEBW_001000c21uI','DEBW_001000c21uJ','DEBW_001000c21uP','DEBW_001000c21uQ','DEBW_001000c21uG','DEBW_001000c21uH','DEBW_001000c21tX','DEBW_001000c21tY','DEBW_001000c21sI','DEBW_001000c21tW'].includes(id)){if(kind===2)roofFaces++;continue;}
+   if(['DEBW_001000c21uf','DEBW_001000c21ug','DEBW_001000c21uh','DEBW_001000c21ui','DEBW_001000c21uk','DEBW_001000c21ur','DEBW_001000c21un','DEBW_001000c21uj','DEBW_001000c21um','DEBW_001000c21ul','DEBW_001000c21uB','DEBW_001000i6yCf','DEBW_001000c21uo','DEBW_001000c21up','DEBW_001000c21uz','DEBW_001000c21uA','DEBW_001000c21uC','DEBW_001000c21uD','DEBW_001000i6yA6','DEBW_001000c21v2','DEBW_001000c21uI','DEBW_001000c21uJ','DEBW_001000c21uP','DEBW_001000c21uQ','DEBW_001000c21uG','DEBW_001000c21uH','DEBW_001000c21tX','DEBW_001000c21tY','DEBW_001000c21sI','DEBW_001000c21tW','DEBW_001000rZDd4','DEBW_001000rZDd5','DEBW_001000rZDde','DEBW_001000rZDd6','DEBW_001000rZDd7','DEBW_001000rZDd8','DEBW_001000rZDd9'].includes(id)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oK'&&parts.length===9){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oL'&&parts.length===8){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oW'&&parts.length===8&&[0,3,5].includes(face))continue;
@@ -22381,7 +22384,106 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
     built160.push({key,n,W,R});
    }
   }
-  const poses=[[225.14,-431.77],[227.73,-431.51],[239.96,-438.83],[241.55,-444.70],[243.48,-449.12],[245.48,-457.07],[262.23,-455.09],[242.78,-453.65],[276.07,-469.49],[276.55,-470.18],[265.41,-456.95],[263.75,-464.98],...plant156,...plant157,...shrubs158,...shrubs159,...shrubs160];
+  const surfaces161=[],built161=[],shrubs161=[],lawn161=[];
+  if(aushubEast161.length===6){
+   const edge=z=>{
+    for(let i=1;i<aushubEast161.length;i++){
+     const a=aushubEast161[i-1],b=aushubEast161[i];
+     if(z>=a[1]&&z<=b[1])return [lerp(a[0],b[0],(z-a[1])/(b[1]-a[1])),z];
+    }
+    return aushubEast161.at(-1);
+   };
+   const bridgeEdge=(min,max)=>[edge(min),...aushubEast161.filter(p=>p[1]>min&&p[1]<max),edge(max)];
+   const yards=streetMaterial('concrete_pavers',1.53,.56,0xcac5bc),lawn=streetMaterial('grass_path_2',1.43,.57,0x829561),
+    path=streetMaterial('setts_61',1.34,.53,0xd1c7b2);
+   function paint(n,P,M,y,holes=[]){
+    const o=put(n,terrainCover(P,y,(x,z)=>[x*.66,-z*.66],holes),M);surfaces161.push({n:o.name,P,holes});
+   }
+   const lip=(x,z)=>.035+.010*T.MathUtils.smoothstep(x-edge(z)[0],0,1.5);
+   const upper=[...bridgeEdge(-533.1,-521.8),[451.62,-521.59],[452.9,-520.38],
+    [455.6,-519.22],[458.49,-519.46],[457.97,-524.57],[455.0,-524.26],
+    [454.29,-531.22],[466.2,-532.44],[469.34,-533.37],[471.56,-535.12],
+    [467.18,-536.34],[457.04,-535.83],[451.05,-534.86]];
+   paint('Auhaldenstraße Ost · nördliche Hofzufahrt',upper,yards,lip);
+   const lower=[...bridgeEdge(-503.85,-496.35),[453.75,-495.94],[461.14,-495.35],
+    [463.63,-494.93],[470.55,-494.73],[470.7,-500.67],[471.79,-502.18],[471.25,-503.04],
+    [467.73,-503.57],[464.21,-503.25],[458.65,-503.54],[453.92,-503.66]];
+   paint('Auhaldenstraße Ost · südliche Hofzufahrt',lower,yards,lip);
+   const garden=[...bridgeEdge(-521.8,-503.85),...lower.slice(lower.findIndex(p=>p[0]===471.25)).reverse(),
+    [474.39,-502.04],[479.17,-501.99],[482.37,-504.9],[482.07,-509.49],
+    [479.23,-517.11],[475.83,-522.2],[473.29,-528.02],[469.34,-533.37],
+    [466.2,-532.44],[454.29,-531.22],[455.0,-524.26],[457.97,-524.57],
+    [458.49,-519.46],[455.6,-519.22],[452.9,-520.38],[451.62,-521.59]];
+   const foot=[[465.8,-503.72],[467.28,-503.72],[467.41,-508.72],[466.78,-511.42],
+    [466.99,-515.12],[465.56,-514.98],[465.35,-511.49],[465.95,-508.63]];
+   paint('Auhaldenstraße Ost · Garten gegenüber dem Wegende',garden,lawn,.037,[foot]);
+   paint('Auhaldenstraße Ost · heller Privatweg im Garten',foot,path,.042);
+   const southBand=[...bridgeEdge(-496.35,-484.8),[455.28,-482.95],[462.8,-483.36],[469.61,-485.44],
+    [471.92,-485.39],[472.0,-490.11],[472.13,-498.0],[470.7,-500.67],
+    [470.55,-494.73],[463.63,-494.93],[461.14,-495.35],[453.75,-495.94]];
+   paint('Auhaldenstraße Ost · Grünsaum südlich der Hofzufahrt',southBand,lawn,.038);
+   const nearEdge=[...bridgeEdge(-540.03,-533.1),[451.05,-534.86],[457.04,-535.83],
+    [467.18,-536.34],[471.56,-535.12],[475.58,-535.83],[475.21,-539.03],[470.33,-542.56],
+    [465.58,-542.43],[458.36,-542.12],[450.17,-541.4]];
+   paint('Auhaldenstraße Ost · Grünrand vor der oberen Hofzufahrt',nearEdge,lawn,.038);
+   shrubs161.push([453.34,-504.40],[455.3,-504.23],[457.6,-504.36],[459.78,-504.41],[462.10,-504.28],
+    [464.22,-504.11],[469.17,-504.34],[475.76,-504.17],[478.94,-506.03],
+    [480.08,-508.69],[478.14,-512.38],[476.24,-515.01],[475.76,-519.36],[473.89,-523.04]);
+   lawn161.push([451.8,-506.9],[455.1,-508.0],[459.2,-506.81],[461.8,-510.9],[470.4,-509.8],[475.9,-509.5],[477.2,-512.3]);
+   const flatGray=streetMaterial('gravel_58',1.27,.48,0x93958e),flatDarker=streetMaterial('gravel_58',1.49,.47,0x60696c),
+    roofBlue=streetMaterial('gravel_58',1.44,.50,0x65727a),upperBody=streetMaterial('plastered_wall',1.72,.45,0xdfdcd1);
+   upperBody.map=null;
+   const body2=streetMaterial('plastered_wall',1.41,.50,0xc9c6bc);body2.map=null;
+   const shade=m(0x69716c,.65,.25);
+   const specs=[
+    ['d7','Nordhaus mit dunklem Flachdach',roofBlue,upperBody,[465.0,-520.7],[],{0:26.525,3:26.762,4:26.762,7:26.562}],
+    ['d6','Breiter nördlicher Anbau',flatGray,body2,[460.3,-528.5],[2,3],{}],
+    ['d8','Westlicher Verbindungsbau',flatGray,body2,[456.5,-522.1],[0,1],{}],
+    ['d9','Kleiner östlicher Anbau',flatGray,body2,[471.9,-514.0],[4,5],{}],
+    ['d4','Flachbau an der Südzufahrt',flatGray,body2,[467.15,-497.65],[],{}],
+    ['d5','Südhaus mit abgestuftem Grundriss',flatDarker,upperBody,[476.6,-488.2],[],{6:26.882,7:26.882}],
+    ['de','Niedriger Seitenbau am Südhaus',roofBlue,body2,[470.9,-487.5],[1,2],{}]
+   ];
+   for(const [key,n,roof,wall,center,hidden,bands] of specs){
+    const row=city.find(b=>b[0]==='DEBW_001000rZD'+key);if(!row)continue;
+    const W=[],R=[];
+    for(const [i,[k,[ring]]] of row[3].entries()){
+     if(k===1&&hidden.includes(i))continue;
+     const P=Array.from({length:ring.length/3},(_,j)=>V(...ring.slice(j*3,j*3+3)));
+     if(k===2){
+      R.push(face(n+' · amtliche Flachdachfläche',P,roof,true).name);
+      for(const [j,a] of P.entries()){
+       const b=P[(j+1)%P.length];
+       if(Math.hypot(a.x-b.x,a.z-b.z)<1.17)continue;
+       // Cap only the edges exposed above an adjoining face.
+       const M=a.clone().lerp(b,.5),covers=specs.filter(o=>o[0]!==key);
+       if(roof===flatGray&&covers.some(c=>{
+        const row=city.find(w=>w[0]==='DEBW_001000rZD'+c[0]);
+        return row?.[3]?.some(([t,[r]])=>t===2&&r.some((x,i)=>i%3===0&&Math.abs(r[i+1]-a.y)>.025&&Math.hypot(x-a.x,r[i+2]-a.z)<.016)&&
+         r.some((x,i)=>i%3===0&&Math.hypot(x-b.x,r[i+2]-b.z)<.016));
+       }))continue;
+       rod(n+' · Metallattika '+j,shade,a.clone().add(V(0,.048,0)),b.clone().add(V(0,.048,0)),0,.117,.112,true);
+      }
+     }else{
+      if(bands[i])for(const p of P)p.y=Math.max(p.y,bands[i]);
+      W.push(face(n+' · Wand '+i,P,wall).name);
+      if(bands[i])continue;
+      const [a,b]=P.slice().sort((p,q)=>p.y-q.y).slice(0,2);
+      if(a.distanceTo(b)<.76||Math.abs(a.y-b.y)>.006)continue;
+      const d=b.clone().sub(a).setY(0),N=V(-d.z,0,d.x).normalize();
+      if(V(center[0],0,center[1]).sub(a).dot(N)>0)N.negate();
+      const p=a.clone().addScaledVector(N,.018),q=b.clone().addScaledVector(N,.018),
+        lo=v=>V(v.x,Math.min(v.y,h(v.x,v.z))-.091,v.z),hi=v=>V(v.x,Math.max(v.y,h(v.x,v.z))+.218,v.z);
+      face(n+' · Sockel '+i,[lo(p),lo(q),hi(q),hi(p)],bases);
+     }
+    }
+    const drains={d6:[454.18,26.39,-531.25],d8:[455.43,26.41,-519.08],d9:[474.41,26.62,-512.01],
+     d4:[463.53,26.61,-494.86],d7:[470.51,32.41,-525.91],d5:[481.97,32.61,-497.93],de:[469.60,26.74,-490.21]};
+    const [x,y,z]=drains[key];rod(n+' · Fallrohr',zinc,V(x,h(x,z)+.07,z),V(x,y,z),.039,0,0);
+    built161.push({key,n,W,R});
+   }
+  }
+  const poses=[[225.14,-431.77],[227.73,-431.51],[239.96,-438.83],[241.55,-444.70],[243.48,-449.12],[245.48,-457.07],[262.23,-455.09],[242.78,-453.65],[276.07,-469.49],[276.55,-470.18],[265.41,-456.95],[263.75,-464.98],...plant156,...plant157,...shrubs158,...shrubs159,...shrubs160,...shrubs161];
   let seed=152717;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const leaves=[],colours=[],pal=[0x476637,0x607a42,0x74864a,0x617344,0x829255].map(c=>new T.Color(c));
   for(const [j,[x,z]] of poses.entries()){
@@ -22403,6 +22505,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.hof158={surfaces158,built158,shrubs158,bendArms158};
   g.userData.hof159={surfaces159,built159,shrubs159,endFork159,paths159};
   g.userData.hof160={surfaces160,built160,shrubs160,aushub160};
+  g.userData.hof161={surfaces161,built161,shrubs161,aushubEast161,lawn161};
  }
  schiessberg152();
  $('schiessberg152View').onclick=()=>{
@@ -22467,6 +22570,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=426.7,z=-503.31,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.50,z);controls.target.set(442.5,y+.40,-507.6);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg161View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=444.32,z=-505.63,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+5.25,z);controls.target.set(464.15,y+1.6,-513.1);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('auhaldenhof151View').onclick=()=>{

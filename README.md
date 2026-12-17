@@ -228,3 +228,7 @@ Weitere 19 Kronen am östlichen Waldsaum ersetzen die vereinfachten doppelten K�
 Der kartierte Fußpfad im östlichen Wald ist rund 67 m lang und 1,25 m breit. Er bleibt am westlichen Ende unverbunden, im Osten mündet er mit gemeinsamen Kanten in den Wirtschaftsweg. Die Strecke folgt dem vorhandenen Geländemodell statt einer flachen Rampe (Gesamtgefälle rund 12 m). Der Pfaduntergrund ist geschätzte Walderde mit angedeutetem Laub, kleinen Kieseln und Halmen am Rand, keine vermessene Belagsaufnahme. Der frühere Waldboden-Aufleger wurde geometrisch aus dem Pfadprofil ausgeschnitten. Der Fußpfad ist in beiden Luftbildmodi sichtbar. Menü: **Mozartweg · Schmaler Waldpfad**.
 
 Die Krone des nDOM-Punkts 417 bleibt an ihrer Position; der nur geschätzte Stammfuß sitzt daneben am Wegrand, statt den Pfad zu blockieren.
+
+### 1.71 · Durchgehender Wirtschaftsweg am Wald
+
+Der Wirtschaftsweg läuft rund 133 m weiter nach Norden und rund 83 m weiter nach Süden auf den kartierten Achsen. Am südlichen Übergang teilen sich beide OSM-Abschnitte denselben Querschnitt. Die zwei äußeren Enden gehen im Luftbildmodus über etwa zwölf Meter ins georeferenzierte Luftbild über; ohne Luftbild bleibt der Anschluss an die übrigen Weg-Meshes geschlossen. Die unebene Erdoberfläche und zwei dezent angedeutete Fahrspuren sind Visualisierungen, keine Belagsvermessung. Fünf weitere Bäume und schmale Grassäume am Wegrand behalten die Kronenpositionen und Höhen aus dem nDOM; geschätzte Stammfüße bleiben außerhalb des Wegprofils. Menü: **Mozartweg · Wirtschaftsweg am Wald**.

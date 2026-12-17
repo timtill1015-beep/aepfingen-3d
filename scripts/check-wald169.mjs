@@ -34,7 +34,7 @@ const wood=scene.getObjectByName('Mozartweg · strukturierter Waldrand');
 const {details,low,segments}=wood.userData.wald169,existing=scene.getObjectByName('Mozartweg · gemessene Baumstandorte am Waldrand').userData.trees102;
 assert.equal(typeof els.get('schiessberg169View').onclick,'function');
 assert.equal(wood.children.length,3);
-assert.equal(details.length,19);
+assert.equal(details.length,24);
 assert.deepEqual(new Set(details.map(d=>d.type)),new Set(['breit','hoch','gestuft']));
 assert.equal(new Set(details.map(d=>d.id)).size,details.length);
 assert.ok(details.every(d=>!existing.some(e=>e.id===d.id)));
@@ -60,5 +60,5 @@ for(const m of wood.children){
  assert.ok(p.array.every(Number.isFinite));
 }
 const faces=wood.children.reduce((sum,m)=>sum+m.geometry.getAttribute('position').count/3,0);
-assert.ok(faces<250000);
+assert.ok(faces<330000);
 console.log(`${details.length} trees retain nDOM location and height; ${low.length} groups exclude all paths; ${faces} triangles in 3 meshes`);

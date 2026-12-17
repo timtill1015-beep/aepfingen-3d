@@ -370,3 +370,10 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1540728,9.8651756&heading=337&pitch=6) bestätigt auf der Südseite zwei graue Garagentore unter einem Balkon, dunkle Glasfelder in der Loggia, Rollläden und einen versetzten Eingang. Öffnungen, Laibungen, Stufen und Brüstung sind echte Geometrie, keine Fototexturen. Abmessungen der kleinen Bauteile aus der Perspektive angenähert.
 - Der helle Nebenbau ist kein geschlossener Block, sondern ein offener Carport. Das amtliche Dach steht auf Stahlpfosten und Holzträgern; Pflaster läuft darunter weiter. Die verdeckte Rückseite des Wohnhauses bleibt unverändert.
 - Szenentest: `node scripts/check-grottefront197.mjs`.
+
+### 1.98 · Weißes Eckhaus am Übergang Eichweg / Birkengrund
+
+- An DEBW_001000c2nBm sind Giebel und Traufseite nach der [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1540419,9.8649037&heading=289&pitch=7) räumlich nachgebaut: dreiteiliges Frontfenster, Rollläden, schmale Tür, Holzbalkon und Gartentreppe mit Handlauf.
+- Dachform aus LoD2, Solarfläche und Gehwegbogen zusätzlich mit dem amtlichen LGL-DOP20 abgeglichen. Die Breite und Teilung der einzelnen Solarmodule, die vom Foto verdeckten Übergänge und kleine Abmessungen sind angenähert. Die Rückseite bekommt keine erfundenen Fenster.
+- Szenentest: `node scripts/check-eichgiebel198.mjs`.
+- Ergänzt: zwei einzeln modellierte Gartenbäume nach Luftbild, Bodendecker am Hang und ein Geländeantritt hinter dem oberen Treppenpodest.

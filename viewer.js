@@ -5221,8 +5221,114 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(b.positions,3));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.computeVertexNormals();
    const m=new T.Mesh(G,mat);m.name=n;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
   }
+  // Street View, August 2023: reconstructed southeast-facing balconies and the glass wing.
+  const facing=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),u=[(bx-ax)/L,0,(bz-az)/L],N=[-u[2],0,u[0]];return {L,u,N,p:(s,y,d=0)=>[ax+u[0]*s+N[0]*d,y,az+u[2]*s+N[2]*d]};};
+  const white=streetMaterial('plastered_wall',2.45,.18,0xf5f2e9),steel=new T.MeshStandardMaterial({color:0xbac0be,metalness:.28,roughness:.48,side:T.DoubleSide});
+  const dark=new T.MeshStandardMaterial({color:0x5c635f,metalness:.14,roughness:.53,side:T.DoubleSide});
+  const grey=new T.MeshStandardMaterial({color:0x747b76,roughness:.86,side:T.DoubleSide});
+  const glass=new T.MeshStandardMaterial({color:0x7598a8,roughness:.19,metalness:.21,transparent:true,opacity:.62,depthWrite:false,side:T.DoubleSide});
+  const inside=new T.MeshStandardMaterial({color:0x465964,roughness:.60,side:T.DoubleSide});
+  const blind=new T.MeshStandardMaterial({color:0xd9d8d0,roughness:.82,side:T.DoubleSide});
+  const deck=streetMaterial('concrete_pavers',1.80,.29,0xb7b6ac);
+  stat.front={cut:[],tiers:[],glazing:[],rails:[]};
+  const box=(n,F,s,y,d,w,H,D,mat)=>{
+   const m=new T.Mesh(new T.BoxGeometry(w,H,D),mat);m.position.set(...F.p(s,y,d));m.rotation.y=-Math.atan2(F.u[2],F.u[0]);
+   m.name=n;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
+  };
+  const beam=(n,A,B,w,d,mat,axis=new T.Vector3(0,1,0))=>{
+   const a=vv(A),b=vv(B),u=b.clone().sub(a),L=u.length();if(L<.01)return;
+   u.normalize();if(Math.abs(u.dot(axis))>.96)axis=new T.Vector3(1,0,0);
+   const v=axis.clone().cross(u).normalize(),z=u.clone().cross(v).normalize(),m=new T.Mesh(new T.BoxGeometry(L,w,d),mat);
+   m.name=n;m.position.copy(a).lerp(b,.5);m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(u,v,z));m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
+  };
+  const F=facing(519.61,142.78,525.37,140.10),J=facing(512.41,138.28,516.59,136.31);
+  const fy=s=>44.13+(40.62-44.13)*s/F.L, jy=s=>41.61+(44.12-41.61)*s/J.L;
+  const openings=[
+   {n:'Balkontür oben',a:.62,b:2.02,c:39.28,d:41.39,shut:true},
+   {n:'Balkontür mittig',a:.48,b:2.05,c:36.64,d:38.62},
+   {n:'Fenster mit Rollladen',a:3.58,b:4.83,c:37.28,d:38.49,shut:true},
+   {n:'Tiefes Fenster neben der Einfahrt',a:3.43,b:4.98,c:34.43,d:35.21}
+  ];
+  const rect=(p,a,b,c,d,z)=>[p(a,c,z),p(b,c,z),p(b,d,z),p(a,d,z)];
+  const wall=face('Straßengiebel · weißer Putz mit eingeschnittenen Öffnungen',[[F.p(0,32.57),F.p(F.L,32.57),F.p(F.L,40.62),F.p(0,44.13)],...openings.map(o=>rect(F.p,o.a,o.b,o.c,o.d,0))],white);
+  for(const o of openings){
+   const {n,a,b,c,d}=o,dep=.215,A=rect(F.p,a,b,c,d,0),B=rect(F.p,a,b,c,d,-dep);
+   const back=face(n+' · dunkel hinterlegtes Glas',[B],inside);
+   for(let i=0;i<4;i++){
+    const j=(i+1)%4;face(n+' · tiefe Laibung',[[A[i],A[j],B[j],B[i]]],white);
+    beam(n+' · silbergrauer Rahmen',B[i],B[j],.067,.064,steel);
+   }
+   box(n+' · schmale Sohlbank',F,(a+b)/2,c-.036,.026,b-a+.10,.081,.177,steel);
+   if(o.shut){
+    const from=n==='Balkontür oben'?c+.59:c+.23;
+    box(n+' · teilweise geschlossener Rollladen',F,(a+b)/2,(d+from)/2,-.134,b-a-.09,d-from-.05,.043,blind);
+    for(let y=from+.06;y<d-.05;y+=.085)box(n+' · Rollladenlamelle',F,(a+b)/2,y,-.106,b-a-.102,.010,.015,steel);
+   }else{
+    box(n+' · mittlerer Pfosten',F,(a+b)/2,(c+d)/2,-.18,.058,d-c-.06,.063,steel);
+   }
+   stat.front.cut.push({...o,dep,F,wall,back});
+  }
+  function rails(F,a,b,Y,d,name,rows=true){
+   const P=[[a,0],[a,d],[b,d],[b,0]],Z=Y+.96;
+   const placed=new Set();
+   for(let i=1;i<P.length;i++){
+    let [[s0,d0],[s1,d1]]=[P[i-1],P[i]],L=Math.hypot(s1-s0,d1-d0);
+    beam(name+' · Handlauf',F.p(s0,Z,d0),F.p(s1,Z,d1),.064,.052,steel);
+    beam(name+' · unterer Holm',F.p(s0,Y+.105,d0),F.p(s1,Y+.105,d1),.035,.035,steel);
+    for(let j=0;j<=Math.ceil(L/.112);j++){
+     const t=j/Math.ceil(L/.112),s=T.MathUtils.lerp(s0,s1,t),dd=T.MathUtils.lerp(d0,d1,t),e=j%6===0;
+     const key=s.toFixed(5)+','+dd.toFixed(5);if(placed.has(key))continue;placed.add(key);
+     const m=box(name+(e?' · Pfosten':' · senkrechter Stab'),F,s,Y+.495,dd,e?.044:.018,.927,e?.045:.018,e?dark:steel);stat.front.rails.push(m);
+    }
+   }
+  }
+  for(const [a,b,Y,d,name] of [[.06,2.52,39.27,1.30,'Oberer Balkon'],[-.48,3.38,36.64,1.73,'Unterer Balkon']]){
+   const m=box(name+' · auskragende Brüstungskante',F,(a+b)/2,Y-.115,d*.5,b-a,.235,d,white);
+   box(name+' · dunkler Randstreifen unter silbernem Geländer',F,(a+b)/2,Y-.05,d+.012,b-a+.045,.081,.036,dark);
+   box(name+' · begehbare Platte',F,(a+b)/2,Y-.013,d*.50,b-a-.10,.042,d-.06,deck);
+   if(Y<37){
+    for(const s of [a+.55,b-.70])beam(name+' · diagonale Stütze',F.p(s,Y-1.10,.03),F.p(s,Y-.23,d-.13),.125,.17,white);
+   }else box(name+' · schlanker silberner Stützpfosten',F,b-.15,(Y+36.70)*.5,d-.14,.065,Y-36.70,.068,steel);
+   rails(F,a+.045,b-.045,Y,d-.025,name);stat.front.tiers.push({m,Y,a,b,d});
+  }
+  // Existing lower west gable footprint is the glazed volume, not a solid beige wall.
+  const sill=36.57,plane=.041;
+  const Jb=(s,y,d=plane)=>J.p(s,y,d);
+  face('Glasvorbau · gemauerter Unterbau',[rect(Jb,0,J.L,32.57,sill,0)],white);
+  // The documented LoD base level is above the slope here: close the visible gap with a continuous foundation.
+  for(const S of [J,facing(517.28,137.65,519.61,142.78)]){
+   const grade=s=>{const [x,,z]=S.p(s,0,.022);return Math.min(32.56,h(x,z)-.13);};
+   const skirt=[S.p(0,32.57,.013),S.p(S.L,32.57,.013)];
+   const n=Math.ceil(S.L/.33);
+   for(let i=n;i>=0;i--)skirt.push(S.p(S.L*i/n,grade(S.L*i/n),.013));
+   const m=face('Glasvorbau · geschlossener Sockel bis ins Hanggelände',[skirt],white);
+   if(m)stat.front.foundation=(stat.front.foundation||0)+1;
+  }
+  box('Glasvorbau · umlaufende Schwelle',J,J.L*.5,sill+.017,.07,J.L+.11,.141,.247,white);
+  const cutY=[sill,38.05,39.37,40.67,42.01,43.89];
+  for(let i=0;i<5;i++){
+   const a=.048+i*(J.L-.096)/5,b=.048+(i+1)*(J.L-.096)/5;
+   for(let j=1;j<cutY.length;j++){
+    const x0=a+.030,x1=b-.029,y0=cutY[j-1]+.029,ya=Math.min(jy(x0)-.048,cutY[j]-.024),yb=Math.min(jy(x1)-.048,cutY[j]-.024);
+    if(Math.max(ya,yb)<y0+.02)continue;
+    const cross=J.L*(y0+.024-41.61)/(44.12-41.61),s0=Math.max(x0,cross);
+    const top=Math.min(jy(s0)-.048,cutY[j]-.024);if(x1-s0<.04)continue;
+    const m=face('Glasvorbau · einzelne geneigte Scheibe',[[Jb(s0,y0),Jb(x1,y0),Jb(x1,yb),Jb(s0,top)]],glass);if(m)stat.front.glazing.push(m);
+   }
+  }
+  for(let i=0;i<=5;i++){const s=.047+(J.L-.094)*i/5;beam('Glasvorbau · silbernes Pfostenprofil',Jb(s,sill-.022,.061),Jb(s,jy(s)+.006,.061),.075,.118,steel);}
+  for(const y of cutY.slice(1,-1)){
+   const a=Math.max(0,J.L*(y-41.61)/(44.12-41.61));if(a<J.L)beam('Glasvorbau · waagrechter Riegel',Jb(a,y,.061),Jb(J.L,y,.061),.067,.10,steel);
+  }
+  face('Glasvorbau · dunkler Innenraum',[[Jb(0,sill,-.83),Jb(J.L,sill,-.83),Jb(J.L,44.05,-.83),Jb(0,41.54,-.83)]],inside);
+  box('Glasvorbau · Balkonplatte mit schmalem Metallrand',J,J.L*.5,36.60,.53,J.L+.21,.20,1.06,white);
+  rails(J,.025,J.L-.03,36.70,1.04,'Balkon vor dem Glasvorbau');
+  for(const [S,Y] of [[F,fy],[J,jy]]){
+   beam('Südgiebel · graue Stirnblende',S.p(-.18,Y(0)-.04,.135),S.p(S.L+.18,Y(S.L)-.04,.135),.165,.248,dark);
+   for(let s=.17;s<S.L;s+=.54)box('Dachüberstand · sichtbarer Sparrenkopf',S,s,Y(s)-.238,.146,.094,.197,.505,grey);
+  }
   for(const [house,item] of houses.entries())for(const [i,[k,r]] of item[3].entries()){
-   const P=pts(r[0]);if(k===1){const m=face('LoD2 · Fassadenfläche ohne unbelegte Fenster',r.map(pts),house===1?annex:W);if(m)stat.walls.push(m);continue;}
+   const P=pts(r[0]);if(k===1){if(house===0&&[23,33].includes(i))continue;const m=face('LoD2 · Fassadenfläche ohne unbelegte Fenster',r.map(pts),house===1?annex:W);if(m)stat.walls.push(m);continue;}
    const o=vv(P[0]),u=vv(P[1]).sub(o).normalize(),v=P.slice(2).map(p=>vv(p).sub(o).cross(u)).sort((a,b)=>b.lengthSq()-a.lengthSq())[0].normalize().cross(u);
    const tex=q=>{const d=vv(q).sub(o);return [d.dot(u)*.611,d.dot(v)*.611];};
    const m=face(house===1?'Anbau · flach geneigtes graues Dach':house===2?'Nebengebäude · niedriges Satteldach':'Wohnhaus · gegliedertes Ziegeldach',r.map(pts),house===0?roof:slab,tex);stat.roofs.push({i,m,P,house});
@@ -5248,7 +5354,8 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    ['Luftbild · Vorgartenkeil am Straßenknick',[[529.7,144.5],[532.3,143.3],[535.96,149.02],[531.19,151.77]],lawn],
    ['Gepflasterter Ansatz am Nebengebäude',[[503.54,154.15],[508.39,152.19],[512.01,150.5],[513.1,154.17],[511.1,158.96],[504.55,161.08],[502.36,157.06]],paving],
    ['Schmaler Hofweg entlang der Einfahrt',[[517.2,144.43],[517.69,144.21],[520.92,151.87],[522.05,155.45],[521.57,155.55],[520.4,152.07]],path],
-   ['Begrünter Hang zwischen Wohnhaus und Straße',[[500.6,135.2],[505.82,128.35],[512.4,136.54],[517.40,142.58],[521.94,153.30],[520.51,155.08],[516.06,156.54],[510.20,157.9],[507.06,156.14],[505.62,150.90],[501.25,145.75]],lawn]
+   ['Begrünter Hang zwischen Wohnhaus und Straße',[[500.6,135.2],[505.82,128.35],[512.4,136.54],[517.40,142.58],[521.94,153.30],[520.51,155.08],[516.06,156.54],[510.20,157.9],[507.06,156.14],[505.62,150.90],[501.25,145.75]],lawn],
+   ['Hangfuß direkt unter dem verglasten Flügel',[[511.8,137.56],[517.39,135.48],[520.26,142.68],[521.16,145.0],[516.10,146.98],[513.39,144.23]],lawn]
   ];
   const footprints=stat.roofs.flatMap(({P})=>tris(P.map(([x,,z])=>[x,z])));
   for(const [i,[name,R,mat]] of cover.entries()){
@@ -27571,9 +27678,9 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
  };
  $('sattel206View').onclick=()=>{
   stopFlight();$('detail').textContent='';
-  const x=505.85,z=162.45,y=h(x,z);
+  const x=531.3,z=155.49,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
-  camera.position.set(x,y+1.93,z);controls.target.set(520.20,36.25,139.15);camera.lookAt(controls.target);
+  camera.position.set(x,y+1.93,z);controls.target.set(519.2,38.05,140.88);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('bergmauer205View').onclick=()=>{

@@ -426,3 +426,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die amtlichen Grund- und Dachformen von DEBW_001000c2nBN, DEBW_001000c2nBM und DEBW_001000c2nBQ bleiben erhalten. Am Wohnhaus sind Ziegelmaterial und das im LGL-DOP20 sichtbare Solarfeld ergänzt, die Modulteilung ist angenähert. Der niedrige angrenzende Anbau und das getrennte Nebengebäude bleiben unterscheidbar.
 - Die Einfahrten und Gartenwege folgen den Geländedreiecken, ohne Straße oder einander zu überlagern. Ohne neuen belastbaren Straßenblick sind Fassadenöffnungen noch nicht rekonstruiert.
 - Szenentest: `node scripts/check-sattel206.mjs`.
+
+### 2.07 · Glasvorbau und Balkone am Äpfinger Berg
+
+- Die [Straßenaufnahme vom August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1532319,9.8626993&heading=321&pitch=6) belegt den weißen, asymmetrischen Südostgiebel mit zwei übereinanderliegenden Balkonen und den seitlich versetzten Glasvorbau von DEBW_001000c2nBN.
+- Vier eingeschnittene Öffnungen mit tiefen Laibungen, sichtbare Rollläden, dünne Stabgeländer, Dachblende und Sparrenköpfe sind modelliert. Der Glasvorbau ersetzt die vormals geschlossene Wandfläche und trägt sein eigenes Geländer. Feinmaße geschätzt; kein Wohnmobil übernommen.
+- Szenentest: `node scripts/check-glas207.mjs`.

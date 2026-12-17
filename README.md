@@ -133,3 +133,8 @@ Das Nebengebäude am Bachknick (DEBW_001000c21oK) behält die LoD2-Form. Dach un
 
 Die Uferflächen setzen exakt an den letzten Profilen des Bachbogens an und reichen jetzt bis in den bereits ausgearbeiteten Bachabschnitt an der Ulmer Brücke. Westlich folgen ein Kiesstreifen und die helle befestigte Hoffläche dem DOP20, östlich ein breiterer Wiesenrand. Einzelne Kiesel, Gräser und helle Wiesenblüten sind modelliert; zwei nDOM-Standorte erhielten verzweigte Baumkronen. Farbwechsel an der Wasseroberfläche sind weich überblendet, ohne den Verlauf der Bachachse zu ändern. Grundlage: LGL DOP20, nDOM1 und OpenStreetMap. Materialien und Böschungsbreiten sind Näherungen; aus dem Luftbild wurde keine Grundstücksgrenze abgeleitet.
 Am Übergang auf den älteren Ulmer Wasserabschnitt blenden Farbe, Glanz und Wellenstärke über die ersten Meter ein, statt mitten im Wasser abrupt zu wechseln.
+
+### Vorschau 1.49: Zugänge zum blauen Fußgängersteg
+
+Beide Zugänge gehen jetzt vom vorhandenen Betondeck über Pflaster und einen feineren Bodenbelag in die kartierten Wege über. Der Anschluss orientiert sich an den tatsächlichen Kanten des vorhandenen Stegmodells und den OSM-Wegrändern; der frühere generische Wegbelag ist innerhalb dieser Abschnitte ausgeschnitten. Pflasteraufweitung, Grasflächen, niedrige Einfassungen und Steine ersetzen die grobe Luftbilddarstellung neben den Zugängen. Die Durchfahrt auf der Straßenbrücke und der separate Fußgängersteg bleiben unverändert. Grundlage: OSM und LGL DOP20. Materialgrenzen und Detailabmessungen sind modelliert, keine Vor-Ort-Vermessung oder Aussage über geprüfte Barrierefreiheit.
+Die sichtbaren Böschungen neben den beiden Brücken sind mit Stein- und Grasflächen ausgearbeitet. Der Wasserlauf zwischen den Ufern bleibt frei.

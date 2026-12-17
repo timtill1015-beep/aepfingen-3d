@@ -466,6 +466,20 @@ async function run(renderer){
  // once, then tapers into the exact modeled road section.
  const bachCut44=[[111.84842,32.32000],[108.83897,37.65343]];
  const bachWest44=endKey43(xy([9.8571477,48.1542656]));
+ const pathCaps149=new Map();
+ const [brA149,brB149]=roads[198].points.map(xy),
+  brL149=Math.hypot(brB149[0]-brA149[0],brB149[1]-brA149[1]),
+  brU149=[(brB149[0]-brA149[0])/brL149,(brB149[1]-brA149[1])/brL149];
+ const proj149=([x,z])=>(x-brA149[0])*brU149[0]+(z-brA149[1])*brU149[1];
+ function clipSteg149(poly,sign,cap){
+  const out=[],d=p=>sign*(proj149(p)-cap);
+  for(let i=0;i<poly.length;i++){
+   const a=poly[i],b=poly[(i+1)%poly.length],r=d(a),s=d(b);
+   if(r>=0)out.push(a);
+   if((r<0&&s>0)||(r>0&&s<0)){const t=r/(r-s);out.push([T.MathUtils.lerp(a[0],b[0],t),T.MathUtils.lerp(a[1],b[1],t)]);}
+  }
+  return out.length>2?[out]:[];
+ }
  function drapedRoads35(items){
   const regular={pos:[],rgb:[]},near=new Map(),local64=[],breiteQuads67=[],approach85=[],ulmer98=[],haupt107Pos=[];
   // The two OSM records are one physical road. Process them as one
@@ -514,6 +528,17 @@ async function run(renderer){
     return [[x+ux*scale,z+uz*scale],[x-ux*scale,z-uz*scale]];
    });
    if(item===roads[6])haupt140Ribs=crossSections;
+   const lane149=item===roads[116]?[-1,-10.60]:item===roads[287]?[1,36.10]:null;
+   if(lane149){
+    const [,u]=lane149,counts=[];
+    for(const j of [0,1])for(let i=1;i<crossSections.length;i++){
+     const a=crossSections[i-1][j],b=crossSections[i][j],s=proj149(a),t=proj149(b);
+     if((s<=u&&t>=u)||(s>=u&&t<=u)){
+      counts.push([T.MathUtils.lerp(a[0],b[0],(u-s)/(t-s)),T.MathUtils.lerp(a[1],b[1],(u-s)/(t-s))]);break;
+     }
+    }
+    if(counts.length===2)pathCaps149.set(item,counts);
+   }
    if(item===roads[80]){
     berblingerMouth98=[0,1].map(i=>[crossSections[i][0],crossSections[i+1][0],crossSections[i+1][1],crossSections[i][1]]);
     berblingerRim95=crossSections.slice(3,9).map(r=>r[0]);berblingerSouth96=crossSections.slice(2,9).map(r=>r[1]);
@@ -580,6 +605,7 @@ async function run(renderer){
      const drainBounds=boundsWest82(berblingerDrain97.poly);
      if(hitWest82(currentBounds82,drainBounds))footprint64=footprint64.flatMap(part=>outside67(part,berblingerDrain97.poly));
     }
+    if(lane149&&pathCaps149.has(item))footprint64=footprint64.flatMap(part=>clipSteg149(part,...lane149));
     if(item===roads[6]&&i===12)footprint64=footprint64.flatMap(subject=>outside67(subject,rankManhole140));
     for(const tri of footprint64){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
@@ -688,7 +714,7 @@ async function run(renderer){
   aerialBridges.add(mesh);modeledBridges43.add(item.name);
   return true;
  }
- surface(roads.filter(r=>r.bridge&&r!==roads[255]&&r!==roads[254]&&r!==roads[100]&&r!==roads[177]&&r!==roads[178]&&!joinedBridge43(r)),aerialBridges,'road');
+ surface(roads.filter(r=>r.bridge&&r!==roads[255]&&r!==roads[254]&&r!==roads[115]&&r!==roads[100]&&r!==roads[177]&&r!==roads[178]&&!joinedBridge43(r)),aerialBridges,'road');
  surface(waterways,hydro,'water',.87);surface(tracks,railGroup,'rail');
 // Street View August 2023 / DOP20, reconstructed visual dimensions, not surveyed.
 function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
@@ -21000,6 +21026,144 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.connect148={banks,stations,flowers:dom,rocks:rocks.name,link:old.seq.at(-1),end,paving:limb,fringe,centers:stations.map(z=>[xAt(z),z])};
  }
  saubachAnschluss148();
+ function stegumfeld149(){
+  const old=scene.getObjectByName('Ulmer Straße · Saubachbrücke und blauer Fußgängersteg');
+  const west=pathCaps149.get(roads[116]),east=pathCaps149.get(roads[287]);if(!old||!west||!east)return;
+  const g=new T.Group();g.name='Ulmer Straße · Wege und Vorplätze am blauen Steg';scene.add(g);
+  const a=brA149,L=brL149,U=brU149,N=[-U[1],U[0]],v=(x,y,z)=>new T.Vector3(x,y,z),lerp=T.MathUtils.lerp,sm=T.MathUtils.smoothstep,
+   xy=(u,w)=>[a[0]+u*U[0]+w*N[0],a[1]+u*U[1]+w*N[1]],lateral=([x,z])=>(x-a[0])*N[0]+(z-a[1])*N[1];
+  const mat=(c,r=.92,m=0,more={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...more});
+  const paver=streetMaterial('concrete_pavers',1.27,.49,0x9a9585),asphalt=streetMaterial('asphalt_04',2.45,.42,0xa9a397),
+   grass=streetMaterial('grass_path_2',1.79,.58,0x84945f),gravel=streetMaterial('gravel_58',1.42,.51,0xa9a28d),
+   rock=streetMaterial('rock_wall_02',.95,.58,0x96917d),sett=streetMaterial('setts_61',1.20,.52,0xc0b8a7);
+  const names=[];
+  function put(n,geo,m,shadow=false){
+   const o=new T.Mesh(geo,m);o.name=n;o.receiveShadow=true;o.castShadow=shadow;g.add(o);return o;
+  }
+  function area(n,points,m,grade){
+   const o=put(n,terrainCover(points,grade,(x,z)=>[x*.73,z*.73]),m);names.push(n);return o;
+  }
+  function line(a,b,n,m,grade){
+   return area(n,[...a,...b.slice().reverse()],m,grade);
+  }
+  function sort(a){return [...a].sort((a,b)=>lateral(a)-lateral(b));}
+  const linkW=span(.44,-10.6,sort(west)),linkE=span(L+2.05,36.10,sort(east));
+  function span(join,far,[a,b]){
+   const A=lateral(a),B=lateral(b),rows=[];
+   const len=Math.abs(far-join),cnt=Math.ceil(len/.45);
+   for(let i=0;i<=cnt;i++){
+    const t=i/cnt,k=sm(t,0,.92),u=lerp(join,far,t);
+    rows.push({u,left:i===cnt?a:xy(u,lerp(5,A,k)),right:i===cnt?b:xy(u,lerp(6.98,B,k)),center:[u,lerp(5.99,(A+B)*.50,k)]});
+   }
+   return {rows,join,far};
+  }
+  for(const [key,F] of [['west',linkW],['ost',linkE]]){
+   const u=F.join,F1=F.far,j=lerp(u,F1,.53),dy=(x,z)=>.053-.018*sm(Math.abs(proj149([x,z])-u),.04,Math.abs(F1-u));
+   const a=F.rows.map(r=>r.left),b=F.rows.map(r=>r.right),i=F.rows.findIndex(r=>Math.abs(r.u-u)>=Math.abs(j-u));
+   line(a.slice(0,i+1),b.slice(0,i+1),'Steganschluss '+key+' · stufenloses Betonpflaster',paver,dy);
+   line(a.slice(i),b.slice(i),'Steganschluss '+key+' · gebundener Feinbelag',asphalt,dy);
+   for(const side of ['left','right']){
+    const q=F.rows.map(r=>r[side]),t=side==='right'?1:-1,r=F.rows.map((r,i)=>{
+     const w=lateral(r[side]),W=.31*sm(i,0,3)*(1-sm(i,F.rows.length-5,F.rows.length-1));
+     return xy(r.u,w+t*W);
+    });
+    line(q,r,'Steganschluss '+key+' · bündiger Steinrand '+side,sett,(x,z)=>dy(x,z)-.003);
+   }
+  }
+  // Clipped to the modeled bridge deck/footway edges, with landscaped
+  // wedges instead of the bright orthophoto in the two approach corners.
+  const westPad=linkW.rows.map(r=>r.left).slice().reverse();
+  const eastPad=linkE.rows.map(r=>r.right);
+  area('Westlicher Stegvorplatz · kleine Pflasteraufweitung',
+   [...westPad,xy(.44,4.96),xy(-2.10,4.61),xy(-5.65,4.44),xy(-6.40,4.27),xy(-10.60,5.62)],paver,.041);
+  const wedge=[...linkW.rows.map(r=>r.right),xy(-10.60,10.48),xy(-7.93,11.67),xy(-4.05,12.41),xy(-1.65,10.98),xy(.38,8.52)];
+  area('Steg West · Grünkeil hinter dem Fußweg',wedge,grass,.037);
+  area('Steg Ost · zusammenhängender Ufergarten',
+   [...eastPad,xy(36.1,10.72),xy(33.54,12.08),xy(30.58,12.48),xy(28.32,12.09),xy(25.71,10.95),xy(23.41,9.34)],grass,.036);
+  const stripRight=linkE.rows.map(r=>r.left),greenRight=stripRight.map((P,i)=>{
+   const u=linkE.rows[i].u;return xy(u,Math.min(lateral(P)-.25,4.48+.031*(u-(L+2.05))));
+  });
+  line(stripRight,greenRight,'Steg Ost · schmaler Wiesenrand zur Straße',grass,.033);
+  // A low beveled edge at each outer paved corner. No posts across
+  // the walking line and no raised strip through the bridge approaches.
+  const seq=[[-6.94,4.22],[-7.66,4.51],[-8.37,4.87],[-9.29,5.21],[-10.35,5.47]],B=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat(0xb5b0a1),16),
+   O=new T.Object3D();const bevel=[];
+  for(let i=0;i<16;i++){
+   const t=i/15,n=Math.min(3,Math.floor(t*4)),f=t*4-n,[u,d]=seq[n].map((v,j)=>lerp(v,seq[n+1][j],f)),[x,z]=xy(u,d);
+   O.position.set(x,h(x,z)+.034,z);O.rotation.set(0,-Math.atan2(U[1],U[0])-.26,0);O.scale.set(.225,.071,.122);O.updateMatrix();B.setMatrixAt(i,O.matrix);bevel.push([x,z]);
+  }
+  B.name='Steg West · tiefe Einfassungssteine am Vorplatz';B.computeBoundingSphere();B.receiveShadow=true;g.add(B);
+
+  // The strip directly between the roadway and the separate foot deck.
+  // Leave the water area under both spans clear for inspection.
+  for(const [k,p0,p1] of [['West',-5.69,.41],['Ost',L+2.09,L+5.25]]){
+   const q=[xy(p0,4.45),xy(p1,4.45),xy(p1,4.99),xy(p0,4.99)];
+   area('Brückenraum '+k+' · schmaler Grüngürtel zwischen den Wegen',q,grass,.042);
+  }
+  // Earth and grass meet the projected water edge, including the space
+  // under the walk and the roadway. The river itself stays unclipped.
+  const bankLine=wm105.points.slice(25,29).map(p=>[(p[0]-origin[0])*111195*Math.cos(origin[1]*Math.PI/180),(origin[1]-p[1])*111195])
+   .map(p=>[proj149(p),lateral(p)]);
+  function streamU(d){
+   for(let i=1;i<bankLine.length;i++){
+    const [a,b]=[bankLine[i-1],bankLine[i]];if(d<=a[1]&&d>=b[1])return lerp(a[0],b[0],(a[1]-d)/(a[1]-b[1]));
+   }
+   return bankLine[1][0];
+  }
+  const bank={};
+  for(const sign of [-1,1])for(const side of [-1,1]){
+   const A=side>0?4.65:-11.02,B=side>0?12.58:-4.50;
+   const ds=Array.from({length:24},(_,i)=>lerp(A,B,i/23));
+   const water=ds.map(d=>xy(streamU(d)+sign*(1.015+.05*Math.sin(d*.79)),d));
+   const edge=ds.map(d=>xy(streamU(d)+sign*(1.73+.16*Math.cos(d*.86)),d));
+   const limit=ds.map(d=>xy(streamU(d)+sign*(Math.min(sign<0?10.16:8.6,3.54+.35*Math.sin(d*.62)+Math.abs(d)*.31)),d));
+   line(water,edge,'Brückenraum · steinige Uferkante '+sign+' '+side,rock,.025);
+   line(edge,limit,'Brückenraum · dunkle Uferböschung '+sign+' '+side,grass,.024);
+   bank[sign+' '+side]={water,edge,limit};
+  }
+  // The mapped open ground east of the blue deck is graded up to the
+  // embankment, without a new inferred walkway across the riverside.
+  const pre=bank['-1 1'].limit.filter(p=>lateral(p)>6.99);
+  const post=bank['1 1'].limit.filter(p=>lateral(p)>6.99);
+  if(pre.length>2)area('Steg West · begrünte Bank bis an den Vorplatz',
+   [...pre,xy(-.20,13.12),xy(-2.01,12.17),xy(-3.12,10.36),xy(.38,8.52),xy(.44,7.01)],grass,.024);
+  if(post.length>2)area('Steg Ost · zusammenhängende Böschung bis zum Zugang',
+   [...post,xy(22.52,12.52),xy(23.41,9.34),xy(23.43,7.07)],grass,.024);
+
+  let seed=14919;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const blade=[],colors=[],plants=[],sws=[0x667d3e,0x76894c,0x8c985a,0x576d34,0x697f40].map(c=>new T.Color(c));
+  for(let i=0;i<400;i++){
+   const k=i%2?linkW:linkE,F=k.rows[Math.floor((k.rows.length-3)*rnd())+1],u=F.u,w=lateral(F.right)+.40+rnd()**1.5*1.35,
+    [x,z]=xy(u,w),y=h(x,z)+.029;plants.push([x,z]);
+   for(let j=0;j<4;j++){
+    const a=2.4*j+rnd(),l=.12+.41*rnd()**1.8,b=.011+.013*rnd(),dx=Math.cos(a)*b,dz=Math.sin(a)*b,reach=.027+.14*rnd();
+    blade.push(x-dx,y,z-dz,x+dx,y,z+dz,x+Math.sin(a)*reach,y+l,z-Math.cos(a)*reach);
+    const c=sws[(i+j)%sws.length];for(const k of [.61,.68,1.08])colors.push(c.r*k,c.g*k,c.b*k);
+   }
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(blade,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
+  put('Stegzugänge · lockere Grasgruppen',geo,mat(0xffffff,.98,0,{side:T.DoubleSide,vertexColors:true}));
+
+  // Fine, irregular erosion-protection stones in the gap between spans.
+  // Omit the centreline of the brook and all walking surface edges.
+  const stones=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),mat(0xffffff),64),color=new T.Color(),samples=[];
+  for(let i=0;i<64;i++){
+   const w=4.61+rnd()*.36,u=i%2===0?lerp(.98,3.8,rnd()):lerp(15.7,L+1.23,rnd()),[x,z]=xy(u,w),r=.053+.096*rnd(),y=h(x,z)+.019;
+   O.position.set(x,y,z);O.rotation.set(rnd(),rnd()*Math.PI,0);O.scale.set(r*(.7+.66*rnd()),r*.51,r*(.83+.41*rnd()));O.updateMatrix();
+   stones.setMatrixAt(i,O.matrix);stones.setColorAt(i,color.setHex([0x8c8473,0x99917d,0x737761][i%3]));samples.push([x,z]);
+  }
+  stones.computeBoundingSphere();stones.name='Brückenraum · einzelne Böschungssteine neben dem Steg';stones.receiveShadow=true;g.add(stones);
+  g.userData.steg149={linkW,linkE,names,bevel,plants,samples,bank};
+ }
+ stegumfeld149();
+ $('stegumfeld149View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=70.8,z=-387.45,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.03,z);controls.target.set(85.1,y+1.19,-396.75);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+
  $('saubachanschluss148View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=103.82,z=-369.10,y=h(x,z);

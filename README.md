@@ -164,3 +164,7 @@ Verlängert den befestigten Hof vom vorhandenen Stichwegabschluss rund 23 m bis 
 ### 1.55 – Am Schießberg: zwei Giebel und Hanggärten
 
 Amtliche LGL-LoD2-Geometrie der Wohnhäuser c21ul und c21uB und des Gartenbaus i6yCf ersetzt einfache Modellflächen: 22 Wandflächen, sechs Dachflächen, profilierte Firste, Rinnen, Fallrohre und geländeangepasste Sockel. DOP20 zeigt einen begrünten diagonalen Grundstücksrand und eine schmale helle Fläche an der Westwand von c21ul. Die Hecke folgt diesem Verlauf mit einzeln modellierten Ästen und Blättern. Kein neuer Straßenzug, keine erfundenen Fenster, Dachfenster oder Solarpaneele. `node scripts/check-schiessberg155.mjs` prüft die Übergänge und Überlagerungen.
+
+### 1.56 – Am Schießberg: Terrakottagiebel und Hangweg
+
+Ergänzt c21uo mit zwei verschieden getönten Ziegeldachflächen und dem schmalen erhöhten Dachstreifen aus dem amtlichen Modell. c21up und c21uz erhalten ihre flachen, verschieden hellen Dächer; doppelte Innenwände an Gebäudeanschlüssen entfallen. Heller Wegsaum, Wiesenhang und Hof folgen dem DOP20-Luftbild. Der diagonale helle Streifen ist nicht als öffentliche Straße kartiert; der östliche Hof schließt dagegen bündig an die vorhandene Straße Am Schießberg (OSM 83 im Datenexport) an. Keine unbelegten Tür- oder Fensteranordnungen. `node scripts/check-schiessberg156.mjs` prüft die Flächen und den Straßenanschluss.

@@ -307,3 +307,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die Hofeinfahrt ist eine durchgängige 3D-Fläche vom Sonnenrain bis zwischen die vier LoD2-Baukörper. Asphalt und Hof haben eine gemeinsame Kante, keine zweite Schicht. Die Hofumrisse, der helle Streifen neben dem Dach und die niedrige Hecke orientieren sich am DOP20. Die Materialart und Heckenhöhe sind angenähert.
 - Vier LoD2-Teile mit zehn amtlichen Dachflächen, getrennten Dach- und Wandmaterialien sowie am Gelände verankerten Sockeln. Eine doppelte Trennwand entfällt. Das Solarfeld ist geometrisch auf die westliche Dachfläche gesetzt; Anordnung und Anzahl der Einzelmodule sind eine Annäherung. Keine unbelegten Türen und Fenster.
 - Drei weitere nDOM-Bäume mit verzweigter Krone. Szenentest: `node scripts/check-sonnenhof188.mjs`.
+
+### 1.89 · Einmündung Sonnenrain an der Baltringer Straße
+
+- Die aufgeweitete Einmündung verbindet Baltringer Straße und beide Sonnenrain-Arme. Der separate Parallelweg läuft auf rund 63 m in die Einmündung, mündet aber nicht separat in die Baltringer Straße. Zwei getrennte Graszungen bleiben offen und erhalten niedriges, bodenschlüssiges Gras. Die Einmündungsbreiten orientieren sich am Luftbild; keine neuen Fahrbahnmarkierungen oder erfundenen Bordsteine.
+- Eigene 20-cm-LGL-DOP-Fläche (rund 0,83 ha). Zehn nDOM-Baumstandorte mit verzweigten Kronen statt einfacher Platzhalter.
+- Test: `node scripts/check-baltringer189.mjs`, mit Querschnitten auf beiden Seiten aller fünf Flächenanschlüsse, Höhenabgleich und Überlappungsprüfung.

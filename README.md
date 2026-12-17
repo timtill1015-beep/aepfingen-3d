@@ -383,3 +383,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Aus [der Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1539777,9.8646427&heading=250&pitch=6): großer giebelhoher Ausschnitt mit vier Glasfeldern, braune Dachkanten und sichtbare Seitenfenster am Wohnhaus DEBW_001000c2nBl. Verdeckte Rückansichten bleiben am amtlichen LoD2.
 - Die niedrigen Nebengebäude DEBW_001000c2nBn und DEBW_001000c2nBk behalten ihre zwei unterschiedlichen Dachflächen und die tatsächliche Gebäudefuge. Die sichtbare Front hat helle profilierte Tore, eine rötliche Bretterverkleidung und einen am Gelände sitzenden Pflasterhof. Kleine Abmessungen und Materialfugen geschätzt.
 - Szenentest: `node scripts/check-eichglas199.mjs`.
+
+### 2.00 · Südseite am Eichweg
+
+- Aus [der Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1539777,9.8646427&heading=195&pitch=3): weißes Wohnhaus mit braunem Holzgiebel, zwei Giebelfenstern, Rollläden, dunkler Haustür, Dachrinne und Kamin. Die sichtbaren Öffnungen sind eingeschnitten, verdeckte Hausseiten bleiben bei LoD2.
+- Zwei benachbarte Doppelgaragen mit unterschiedlichen Dachhöhen und vier eingelassenen braunen Toren. Dazu Pflasterzufahrt, Gehweg, Eingangsstufen und Hecken. Grundformen aus LGL-LoD2; Feinmaße und rekonstruierte Oberflächen sind angenähert.
+- Szenentest: `node scripts/check-eichsued200.mjs`.

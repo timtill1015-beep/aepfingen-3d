@@ -505,7 +505,7 @@ async function run(renderer){
  let paths159={walk:[],spur:[]};
  let aushub160=[],aushubEast161=[],curb66Ribs162=[],road165Ribs162=[];
  let road66Ribs163=[];
- let mozartRibs164=[],mozartLeg164=[];
+ let mozartRibs164=[],mozartLeg164=[],mozartEast165=[],schubertRibs165=[];
  const mozartFork164=(()=>{
   const A=roads[294].points.map(xy),B=roads[293].points.map(xy),C=A[2];
   function cut(end,L,width,reverse=false){
@@ -528,6 +528,29 @@ async function run(renderer){
    A.push(b.p);arcs.push(A);
   }
   return {C,west,east,south,P,arcs};
+ })();
+ const mozartFork165=(()=>{
+  const A=roads[293].points.map(xy),B=roads[292].points.map(xy),C=A[3];
+  function cut(end,L,width,reverse=false){
+   const dx=end[0]-C[0],dz=end[1]-C[1],l=Math.hypot(dx,dz),u=[dx/l,dz/l],
+    center=[C[0]+u[0]*L,C[1]+u[1]*L];
+   const rib=[1,-1].map(t=>[center[0]-t*u[1]*width*.5,center[1]+t*u[0]*width*.5]);
+   return {center,u,rib:reverse?rib.reverse():rib};
+  }
+  const north=cut(A[4],5.25,5),south=cut(A[2],4.8,5,true),east=cut(B[1],5.95,5);
+  const corners=[north,east,south].flatMap((a,id)=>a.rib.map(p=>({p,id})))
+   .sort((a,b)=>Math.atan2(a.p[1]-C[1],a.p[0]-C[0])-Math.atan2(b.p[1]-C[1],b.p[0]-C[0]));
+  const P=[],arcs=[];
+  for(const [i,a] of corners.entries()){
+   const b=corners[(i+1)%corners.length];P.push(a.p);
+   if(a.id===b.id)continue;
+   const H=a.p.map((p,j)=>.66*(p+b.p[j])*.5+.34*C[j]),A=[a.p];
+   for(let j=1;j<7;j++){
+    const t=j/7,u=1-t,Q=a.p.map((p,k)=>u*u*p+2*u*t*H[k]+t*t*b.p[k]);P.push(Q);A.push(Q);
+   }
+   A.push(b.p);arcs.push(A);
+  }
+  return {C,north,east,south,P,arcs};
  })();
  const westFork163=(()=>{
   const A=roads[66].points.map(xy),B=roads[165].points.map(xy),C=A[9];
@@ -671,6 +694,8 @@ async function run(renderer){
    if(item===roads[165])road165Ribs162=crossSections;
    if(item===roads[294])mozartRibs164=crossSections;
    if(item===roads[293])mozartLeg164=crossSections;
+   if(item===roads[292])mozartEast165=crossSections;
+   if(item===roads[327])schubertRibs165=crossSections;
    if(item===roads[66]){
     aushub160=crossSections.slice(13,16).map(r=>r.slice().sort((a,b)=>a[0]-b[0])[0]);
     aushubEast161=crossSections.slice(11,17).map(r=>r.slice().sort((a,b)=>b[0]-a[0])[0]);
@@ -755,6 +780,10 @@ async function run(renderer){
     if(item===roads[294]&&i===line.length-1&&road165Ribs162.length)after=road165Ribs162[0];
     if(item===roads[294]&&i===2)after=mozartFork164.east.rib;
     if(item===roads[294]&&i===3)before=mozartFork164.west.rib;
+    if(item===roads[293]&&i===3)after=mozartFork165.south.rib;
+    if(item===roads[293]&&i===4)before=mozartFork165.north.rib;
+    if(item===roads[292]&&i===1)before=mozartFork165.east.rib;
+    if(item===roads[327]&&i===1)after=(mozartLeg164[0]??crossSections[1]);
     if(item===roads[293]&&i===line.length-1)after=mozartFork164.south.rib;
     if(item===roads[66]&&i===9)after=westFork163.west.rib;
     if(item===roads[66]&&i===10)before=westFork163.east.rib;
@@ -805,7 +834,7 @@ async function run(renderer){
      else if(item===roads[66]&&i>=6&&i<=16){for(const v of p)aushubRoad160.push(v);}
      else if(item===roads[211]){for(const v of p)schiessbergSpur159.push(v);}
      else if(item===roads[165]){for(const v of p)auhaldenNorth162.push(v);}
-     else if(item===roads[294]||item===roads[293]){for(const v of p)mozartRoad164.push(v);}
+     else if(item===roads[294]||item===roads[293]||item===roads[327]||(item===roads[292]&&i===1)){for(const v of p)mozartRoad164.push(v);}
      else if(item===roads[83]||item===roads[84]){for(const v of p)schiessberg156Road.push(v);}
      else if(is85){for(const v of p)approach85.push(v);}
      else if(item===roads[223]&&i>=1&&i<=5){for(const v of p)ulmer98.push(v);}
@@ -841,6 +870,9 @@ async function run(renderer){
   const hub164=terrainCover(mozartFork164.P,roadLift35,()=>[0,0]);
   for(const v of hub164.getAttribute('position').array)mozartRoad164.push(v);
   hub164.dispose();
+  const hub165=terrainCover(mozartFork165.P,roadLift35,()=>[0,0]);
+  for(const v of hub165.getAttribute('position').array)mozartRoad164.push(v);
+  hub165.dispose();
   const hub159=terrainCover(endFork159.P,roadLift35,()=>[0,0]);
   for(const v of hub159.getAttribute('position').array)schiessberg156Road.push(v);
   hub159.dispose();
@@ -1682,7 +1714,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if((id==='DEBW_001000c21vk'&&parts.length===10)||(['DEBW_001000c21vl','DEBW_001000c21vt'].includes(id)&&parts.length===5)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21oB'&&parts.length===12)||(id==='DEBW_001000c21oD'&&parts.length===8)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oN'&&parts.length===16&&[7,11,14].includes(face)){if(kind===2)roofFaces++;continue;}
-   if(['DEBW_001000c21uf','DEBW_001000c21ug','DEBW_001000c21uh','DEBW_001000c21ui','DEBW_001000c21uk','DEBW_001000c21ur','DEBW_001000c21un','DEBW_001000c21uj','DEBW_001000c21um','DEBW_001000c21ul','DEBW_001000c21uB','DEBW_001000i6yCf','DEBW_001000c21uo','DEBW_001000c21up','DEBW_001000c21uz','DEBW_001000c21uA','DEBW_001000c21uC','DEBW_001000c21uD','DEBW_001000i6yA6','DEBW_001000c21v2','DEBW_001000c21uI','DEBW_001000c21uJ','DEBW_001000c21uP','DEBW_001000c21uQ','DEBW_001000c21uG','DEBW_001000c21uH','DEBW_001000c21tX','DEBW_001000c21tY','DEBW_001000c21sI','DEBW_001000c21tW','DEBW_001000rZDd4','DEBW_001000rZDd5','DEBW_001000rZDde','DEBW_001000rZDd6','DEBW_001000rZDd7','DEBW_001000rZDd8','DEBW_001000rZDd9','DEBW_001000c21sG','DEBW_001000c21sH','DEBW_001000i6yzd','DEBW_001000c21sE','DEBW_001000c21sF','DEBW_001000c21tZ','DEBW_001000c21u0'].includes(id)){if(kind===2)roofFaces++;continue;}
+   if(['DEBW_001000c21uf','DEBW_001000c21ug','DEBW_001000c21uh','DEBW_001000c21ui','DEBW_001000c21uk','DEBW_001000c21ur','DEBW_001000c21un','DEBW_001000c21uj','DEBW_001000c21um','DEBW_001000c21ul','DEBW_001000c21uB','DEBW_001000i6yCf','DEBW_001000c21uo','DEBW_001000c21up','DEBW_001000c21uz','DEBW_001000c21uA','DEBW_001000c21uC','DEBW_001000c21uD','DEBW_001000i6yA6','DEBW_001000c21v2','DEBW_001000c21uI','DEBW_001000c21uJ','DEBW_001000c21uP','DEBW_001000c21uQ','DEBW_001000c21uG','DEBW_001000c21uH','DEBW_001000c21tX','DEBW_001000c21tY','DEBW_001000c21sI','DEBW_001000c21tW','DEBW_001000rZDd4','DEBW_001000rZDd5','DEBW_001000rZDde','DEBW_001000rZDd6','DEBW_001000rZDd7','DEBW_001000rZDd8','DEBW_001000rZDd9','DEBW_001000c21sG','DEBW_001000c21sH','DEBW_001000i6yzd','DEBW_001000c21sE','DEBW_001000c21sF','DEBW_001000c21tZ','DEBW_001000c21u0','DEBW_001000c21At','DEBW_001000c21As','DEBW_001000c21Au','DEBW_001000c21Av'].includes(id)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oK'&&parts.length===9){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oL'&&parts.length===8){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oW'&&parts.length===8&&[0,3,5].includes(face))continue;
@@ -22816,7 +22848,125 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
    put('Mozartweg · einzelne Grashalme am Wegrand',geo,m(0xffffff,.94,0,{side:T.DoubleSide,vertexColors:true}));
   }
-  const poses=[[225.14,-431.77],[227.73,-431.51],[239.96,-438.83],[241.55,-444.70],[243.48,-449.12],[245.48,-457.07],[262.23,-455.09],[242.78,-453.65],[276.07,-469.49],[276.55,-470.18],[265.41,-456.95],[263.75,-464.98],...plant156,...plant157,...shrubs158,...shrubs159,...shrubs160,...shrubs161,...shrubs162,...shrubs163,...shrubs164];
+  const surfaces165=[],built165=[],shrubs165=[],entries165=[];
+  if(mozartMouth164.length&&mozartEast165.length&&schubertRibs165.length){
+   const {north,east,south,arcs}=mozartFork165,[,,cutW,cutE]=mozartMouth164;
+   const ord=(p,i=0)=>p.slice().sort((a,b)=>a[i]-b[i]);
+   const [nW,nE]=ord(north.rib),[sW,sE]=ord(south.rib),[eN,eS]=ord(east.rib,1);
+   const from=(A,B)=>{const a=arcs.find(r=>r.includes(A)&&r.includes(B));return a[0]===A?a:a.slice().reverse();};
+   const lower=[...mozartLeg164.slice(0,3).reverse(),schubertRibs165[0]],
+    westR=lower.map(p=>ord(p)[0]),eastR=lower.map(p=>ord(p)[1]);
+   const at=(z,A,B)=>A.map((v,i)=>lerp(v,B[i],(z-A[1])/(B[1]-A[1])));
+   const wl=at(-474.5,westR[2],westR[3]),wh=at(-469.1,westR[2],westR[3]),
+    el=at(-479.95,eastR[1],eastR[2]),eh=at(-474.4,eastR[2],eastR[3]),
+    wEnd=at(-461.22,westR[2],westR[3]),eEnd=at(-461.22,eastR[2],eastR[3]);
+   const dry=streetMaterial('grass_path_2',1.72,.59,0x959467),
+    lawn=streetMaterial('grass_path_2',1.61,.62,0x7d8f56),
+    dusty=streetMaterial('gravel_58',1.46,.55,0xb6ac93),
+    bright=streetMaterial('gravel_58',1.22,.56,0xcac5b9),
+    brick=streetMaterial('concrete_pavers',1.38,.54,0xbab5a8);
+   // Break up repeated ground grains with continuous, world-space soil tones.
+   for(const [j,mat] of [dry,lawn,dusty,bright].entries()){
+    mat.customProgramCacheKey=()=> 'mozart165-ground-'+j;
+    mat.onBeforeCompile=shader=>{
+     shader.vertexShader='varying vec2 vGround165;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGround165=position.xz;');
+     shader.fragmentShader='varying vec2 vGround165;\nfloat terrainHash165(vec2 p){return fract(sin(dot(p,vec2(123.3,217.7)))*43758.5453); }\nfloat terrainNoise165(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);return mix(mix(terrainHash165(i),terrainHash165(i+vec2(1.,0.)),f.x),mix(terrainHash165(i+vec2(0.,1.)),terrainHash165(i+1.),f.x),f.y); }\n'+
+      shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat soil165=.64*terrainNoise165(vGround165*.176)+.26*terrainNoise165(vGround165*.37)+.10*terrainNoise165(vGround165*.91);diffuseColor.rgb*=mix(vec3(.74,.79,.69),vec3(1.24,1.20,1.13),soil165);');
+    };
+   }
+   const paint=(n,P,mat,y=.037,holes=[])=>{
+    const mesh=put(n,terrainCover(P,y,(x,z)=>[x*.66,-z*.66],holes),mat);
+    surfaces165.push({n:mesh.name,P,holes});
+   };
+   const borderW=[cutW,...from(nW,sW),westR[0],westR[1],westR[2],wl];
+   const stride=at(-546.37,[482.21,-547.8],[494.15,-545.70]);
+   paint('Mozartweg Süd · Wiesenstreifen westlich der Straße',[...borderW,[513.1,-475.05],[512.51,-474.63],[504,-474.5],[497,-477.4],
+    [491.1,-481.9],[489.8,-501],[489.8,-528],stride,[494.15,-545.70]],dry);
+   const northField=[cutE,[512.51,-548.1],[522.04,-547.6],[541.69,-547.67],[548.7,-543.9],[552.1,-531.0],
+    [552.3,-520.0]];
+   // The road292 edge is affine in X; use its actual rib rather than a guessed shoulder.
+   const edgeAt=(x,A,B)=>A.map((v,i)=>lerp(v,B[i],(x-A[0])/(B[0]-A[0])));
+   northField[northField.length-1]=edgeAt(552.3,eN,ord(mozartEast165[1],1)[0]);
+   paint('Mozartweg Süd · Wiese nördlich des Seitenasts',[...northField,...from(eN,nE)],dry);
+   const eastEdge=edgeAt(552.3,eS,ord(mozartEast165[1],1)[1]);
+   const light=[[524.1,-504.4],[528.3,-507.2],[534.95,-506.4],[539.1,-501.6],
+    [541.65,-495.0],[541.18,-490.0],[537.1,-486.9],[530.4,-487.5],[524.9,-489.6],[522.25,-494.6],[522.7,-500.0]];
+   const core=[[526.2,-500.1],[530.3,-502.4],[535.4,-501.15],[537.05,-497.7],
+    [537.5,-494.5],[535.3,-491.2],[530.7,-490.1],[526.1,-492.8],[524.9,-496.4]];
+   paint('Mozartweg Süd · Wiesensaum mit heller Bodenfläche',[...from(sE,eS),eastEdge,[553.7,-493.2],
+    [549.5,-485.8],[543.4,-484.15],[535.5,-484.0],[528.0,-482.6],el,eastR[1],eastR[0]],lawn,.037,[light]);
+   paint('Mozartweg Süd · unregelmäßiger mineralischer Rand',light,dusty,.037,[core]);
+   paint('Mozartweg Süd · heller Boden im Luftbild',core,bright);
+   const westDrive=[wl,wh,[514.42,-467.65],[512.51,-474.63],[513.1,-475.05]];
+   const eastDrive=[el,eastR[2],eh,[530.41,-472.5],[532.56,-474.5],[528.23,-475.22],[527.03,-479.17],[525.7,-480.36]];
+   entries165.push([wl,wh],[el,eastR[2],eh]);
+   paint('Mozartweg Süd · westliche Hofzufahrt',westDrive,brick,.047);
+   paint('Mozartweg Süd · östliche Hofzufahrt',eastDrive,brick,.047);
+   paint('Mozartweg Süd · Rasen am westlichen Giebel',[[512.51,-474.63],[504,-474.5],
+    [502,-467.5],[503.54,-455.0],[508.21,-452.32],[518.7,-455.8],wEnd,wh,[514.42,-467.65]],lawn);
+   paint('Mozartweg Süd · Garten am östlichen Wohnhaus',[eh,eEnd,[528.2,-456.4],[534,-455.7],[541,-458.32],
+    [546.05,-464],[548.5,-473.5],[549.5,-485.8],[543.4,-484.15],[535.5,-484.0],[528,-482.6],el,
+    [525.7,-480.36],[527.03,-479.17],[528.23,-475.22],[532.56,-474.5],[530.41,-472.5]],lawn);
+   shrubs165.push([525.5,-486.4],[527.1,-485.7],[529.05,-485.73],[531,-485.08],[534.3,-484.0],[537.14,-483.75],
+     [539.8,-483.9],[542.6,-484.7],[546.15,-477.8],[547.0,-475.2],[545.9,-469.5],[533.0,-460.4],[532.15,-459.15],
+     [530.25,-458.45],[528.15,-458.4],[526.26,-459.12],[524.38,-461.67],[503.6,-469.0],[504.16,-466.0]);
+   const tileA=streetMaterial('roof_tiles_14',1.36,.63,0xa37e6e),tileB=streetMaterial('roof_tiles_14',1.38,.63,0x927168),
+    lean=streetMaterial('gravel_58',1.20,.51,0x75726b),
+    renderA=streetMaterial('plastered_wall',1.72,.24,0xdcd1bc),renderB=streetMaterial('plastered_wall',1.72,.25,0xd3c2a8),renderLean=streetMaterial('plastered_wall',1.52,.23,0xbab7a8),cap=m(0x786057);
+   for(const mat of [renderA,renderB,renderLean])mat.map=null;
+   for(const [key,n,roof,body,center,hidden,steps,ridges] of [
+    ['At','Westfront · niedriger nördlicher Giebel',tileA,renderA,[510.3,-470],[3,5],{},[[509.41,29.72,-473.32],[511.24,29.72,-466.58]]],
+    ['As','Westfront · höheres Wohnhaus',tileA,renderA,[512.3,-462],[],{5:28.038},[[506.98,31.17,-459.85],[518.06,31.17,-462.88]]],
+    ['Au','Ostfront · niedriges Pultdach',lean,renderLean,[531,-477.8],[],{},null],
+    ['Av','Ostfront · Wohnhaus mit versetztem Dach',tileB,renderB,[540,-473],[3,11,12],{},[[534.77,31.59,-470.63],[544.7,31.59,-473.63]]]
+   ]){
+    const row=city.find(b=>b[0]==='DEBW_001000c21'+key);if(!row)continue;
+    const W=[],R=[],seenEaves=new Set();
+    for(const [i,[k,[ring]]] of row[3].entries()){
+     if(k===1&&hidden.includes(i))continue;
+     let P=Array.from({length:ring.length/3},(_,j)=>V(...ring.slice(j*3,j*3+3)))
+       .filter((p,i,A)=>!i||p.distanceTo(A[i-1])>.015);
+     if(steps[i]){
+      // Retain only the upper band exposed by the adjoining gable.  Its
+      // lower contour follows the two real planes of that gable.
+      const heights=P.filter(p=>p.y>26),[a,b]=heights;
+      // The gable ridge is above this wall top; split the residual side slivers.
+      const leftT=(b.y-28.035)/(29.72-28.035)*.5,rightT=(a.y-28.035)/(29.72-28.035)*.5;
+      const left=b.clone().lerp(a,leftT).setY(b.y),right=a.clone().lerp(b,rightT).setY(a.y);
+      W.push(face(n+' · sichtbarer Dachversatz links',[b,left,b.clone().setY(28.035)],body).name);
+      W.push(face(n+' · sichtbarer Dachversatz rechts',[a,a.clone().setY(28.035),right],body).name);
+      continue;
+     }
+     if(P.length<3)continue;
+     if(k===2){
+      R.push(face(n+' · amtliche Dachfläche '+i,P,roof,true).name);
+      for(const [j,a] of P.entries()){
+       const b=P[(j+1)%P.length];if(Math.hypot(a.x-b.x,a.z-b.z)<1.9||Math.abs(a.y-b.y)>.19)continue;
+       if(ridges&&a.y>29.5&&b.y>29.5)continue;
+       const e=[a,b].map(v=>[v.x,v.y,v.z].map(q=>q.toFixed(2)).join(',')).sort().join(';');
+       if(seenEaves.has(e))continue;seenEaves.add(e);
+       const q=a.clone().add(V(0,-.055,0)),r=b.clone().add(V(0,-.066,0));
+       rod(n+' · Dachrinne '+i+':'+j,zinc,q,r,.044,0,0);
+      }
+     }else{
+      W.push(face(n+' · Außenwand '+i,P,body).name);
+      const [a,b]=P.slice().sort((p,q)=>p.y-q.y).slice(0,2);
+      if(Math.abs(a.y-b.y)>.007||a.y>25||a.distanceTo(b)<.91)continue;
+      const d=b.clone().sub(a).setY(0),N=V(-d.z,0,d.x).normalize();
+      if(V(center[0],0,center[1]).sub(a).dot(N)>0)N.negate();
+      const p=a.clone().addScaledVector(N,.018),q=b.clone().addScaledVector(N,.018),
+       lo=v=>V(v.x,Math.min(v.y,h(v.x,v.z))-.085,v.z),hi=v=>V(v.x,Math.max(v.y,h(v.x,v.z))+.22,v.z);
+      face(n+' · Sockel '+i,[lo(p),lo(q),hi(q),hi(p)],bases);
+     }
+    }
+    if(ridges){
+     const [a,b]=ridges.map(p=>V(...p)),N=Math.ceil(a.distanceTo(b)/.37);
+     for(let j=0;j<N;j++) rod(n+' · Firstkappe',cap,a.clone().lerp(b,j/N),a.clone().lerp(b,(j+1)/N),.077,0,0);
+    }
+    built165.push({key,n,W,R});
+   }
+  }
+  const poses=[[225.14,-431.77],[227.73,-431.51],[239.96,-438.83],[241.55,-444.70],[243.48,-449.12],[245.48,-457.07],[262.23,-455.09],[242.78,-453.65],[276.07,-469.49],[276.55,-470.18],[265.41,-456.95],[263.75,-464.98],...plant156,...plant157,...shrubs158,...shrubs159,...shrubs160,...shrubs161,...shrubs162,...shrubs163,...shrubs164,...shrubs165];
   let seed=152717;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const leaves=[],colours=[],pal=[0x476637,0x607a42,0x74864a,0x617344,0x829255].map(c=>new T.Color(c));
   for(const [j,[x,z]] of poses.entries()){
@@ -22841,6 +22991,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.hof161={surfaces161,built161,shrubs161,aushubEast161,lawn161};
   g.userData.hof162={surfaces162,built162,shrubs162,plazaRoad162,curb66Ribs162,road165Ribs162};
   g.userData.hof163={surfaces163,built163,shrubs163,westFork163};
+  g.userData.hof165={surfaces165,built165,shrubs165,mozartFork165,entries165};
   g.userData.hof164={surfaces164,shrubs164,mozartFork164,mozartMouth164};
  }
  schiessberg152();
@@ -22927,6 +23078,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg165View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=517.55,z=-491.5,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:66;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.35,z);controls.target.set(520.20,y+3.45,-470.5);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg164View').onclick=()=>{

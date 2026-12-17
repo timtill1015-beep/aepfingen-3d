@@ -200,3 +200,9 @@ Die drei Arme am gemeinsamen Auhaldenstraßen-Knoten (OSM 66/165 im Export) besi
 ### 1.64 – Mozartweg und Feldrand
 
 Der Mozartweg ist ab der Auhaldenstraße durchgängig texturiert. An der Einmündung der beiden OSM-Segmente 293 und 294 verwenden die drei Arme nun eine gemeinsame abgerundete Fahrbahnfläche. DOP20 unterscheidet den grünen Straßenrand, die große helle Fläche nördlich davon und die offenen Felder im Süden. Der graue Belag ist ohne erfundene Parkplatzmarkierungen dargestellt. Einzelne Grashalme und niederfrequente Materialschattierung brechen großflächige Wiederholungen; ein zusätzlicher Baum steht auf seiner nDOM-Position mit gemessener Höhe. `node scripts/check-schiessberg164.mjs` prüft Flächen, Grüntrennung und Straßenanschlüsse.
+
+### 1.65 · Mozartweg Süd und Anschluss Richtung Schubertweg
+
+Die östliche T-Einmündung folgt den OSM-Achsen und nutzt eine einzige geländegetreue Fläche mit drei gemeinsam genutzten Straßenkanten. Südlich davon verbindet sich die Fahrbahn bis in den Schubertweg. Zwei kurze an das Straßenprofil angesetzte Zufahrten und getrennte Grün-, Kies- und helle Bodenflächen folgen dem DOP20-Luftbild. Die helle Fläche ist bewusst nicht als Parkplatz oder Gebäude bezeichnet. Vier amtliche LGL-LoD2-Körper behalten ihre unterschiedlichen Dachformen, mit sauberer Geometrie am Übergang der zwei westlichen Giebel. Ohne Straßenfoto sind Fassadenoberflächen angenähert; Fenster und Türen werden nicht erfunden. Menü: **Mozartweg · Abzweig und erste Wohnhöfe**.
+
+Die zwei bereits vorhandenen OSM-Gebäude auf der hellen Stelle haben in diesem Datenausschnitt kein amtliches LoD2-Gegenstück und bleiben eigenständige Platzhalter mit geschätzter Höhe. Luftbildoberfläche und OSM-Grundrisse sind dort nicht derselbe verifizierte Bauzustand.

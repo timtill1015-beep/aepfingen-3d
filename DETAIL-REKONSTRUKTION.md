@@ -977,3 +977,15 @@ sind nicht doppelt modelliert. Die Fassadenöffnungen sind aus den verfügbaren
 Aufnahmen an dieser Stelle nicht zuverlässig erkennbar und wurden nicht ergänzt.
 Fahrbahn und Vorplätze folgen demselben Geländemesh; die neue Fahrbahn beginnt
 außerhalb des schon modellierten Abzweigs. Die Brücke selbst blieb unverändert.
+
+## 2.29 · Sulmingen am Rand des Ortsmodells: Weißer Giebel und Dürnachbrücke
+
+[Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15268,9.86899&heading=140&pitch=6):
+zwei übereinanderliegende Kreuzfenster, Lüftung, dunkles Sektionaltor und
+eine schlanke Straßenlaterne. Das Satteldach ersetzt das flache LoD2-Ersatzdach;
+die Dachneigung ist anhand der Aufnahme angenähert. Der niedrige Nachbargiebel
+hat zwei tatsächlich ausgeschnittene Fenster und ein Gitter vor dem oberen.
+Am Übergang über die Dürnach teilen sich Brücke und Straßen die Querschnitte.
+Gehwege, Bordkanten und Gittergeländer sind räumlich gebaut. Längen, Höhen und
+Abstände der Geländer sind angenähert; Schrift, Fahrzeuge und Pflanzenkästen
+sind nicht als historischer oder dauerhafter Bestand rekonstruiert.

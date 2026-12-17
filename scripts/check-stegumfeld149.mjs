@@ -58,7 +58,7 @@ for(const [F,key,oldRamp] of [[linkW,'west',ramps[0]],[linkE,'ost',ramps[1]]]){
  for(let j=1;j<=cols;j++){
   const from=at(0,j,-.11),to=at(0,j,.11),before=probe(oldRamp,...from),after=probe(mm,...to);
   assert(before.length&&after.length);max=Math.max(max,Math.abs(before[0].point.y-after[0].point.y));
-  const p=at(L-1,j,1.14),q=at(L-1,j,.86),e=probe(legacy,...p),newer=probe(mm,...q);
+  const p=at(L-1,j,1.14),q=at(L-1,j,.86),e=probe(key==='ost'?scene.getObjectByName('Östlicher Ortsausgang · durchgehender Fußwegbelag')??legacy:legacy,...p),newer=probe(mm,...q);
   assert(e.length&&newer.length,'new path must meet retained OSM path');max=Math.max(max,Math.abs(e[0].point.y-newer[0].point.y));
  }
 }

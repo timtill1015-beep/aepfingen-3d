@@ -326,3 +326,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die westliche Feldzufahrt reicht jetzt als durchgehender Zweispurweg über insgesamt rund 208 m von der Baltringer Straße bis zur Gabel am östlichen Dürnachufer. Der Anschluss an beide Uferwege nutzt drei gemeinsame Geländekanten. OSM und DOP20 zeigen hier keine Querung der Dürnach; es wurde keine Brücke ergänzt.
 - Ca. 2,6 ha amtliches Nah-Luftbild (20 cm), zwei ausgefahrene Spuren mit Gras dazwischen, bodenschlüssige Gräser am Feldrand und detaillierte nDOM-Kronen am Ufer. Breiten und Grasdetails sind angenähert.
 - Szenentest: `node scripts/check-feldweg191.mjs`.
+
+### 1.92 · Dürnach-Bachbett an der Ufergabel
+
+- Der vertiefte 3D-Bachlauf setzt sich rund 195 m flussaufwärts bis über die Feldweg-Gabel hinaus fort. Die einfache blaue Fläche wird dort durch ein Bachbett, modellierte feuchte Böschungen, Seggen und bewegtes Wasser ersetzt. Rundungen entlang der OSM-Achse, nicht als neue Seitenarme; keine Brücke ergänzt.
+- Nur die fürs Ufer nötigen Geländekacheln werden feiner unterteilt. Die äußeren Kanten, Uferweg-Höhen und der bestehende Detailabschnitt im Norden schließen unverändert an. Wasserstand, Böschungshöhe und Fließprofil sind aus dem Relief angenähert, nicht vor Ort vermessen.
+- Szenentest: `node scripts/check-duernach172.mjs`.

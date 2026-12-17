@@ -140,7 +140,22 @@ async function run(renderer){
   ditchA175=xy(duernach172.points[349]),ditchB175=xy(duernach172.points[353]),
   Z173=lerp173(raw173.at(-2),raw173.at(-1),
    T.MathUtils.clamp((top+1.05-raw173.at(-2)[1])/(raw173.at(-1)[1]-raw173.at(-2)[1]),0,1));
- const line173=[A172],nodes173=[];
+ // Upstream end is a point on OSM #332→333, not a new tributary.
+ const lineUp192=duernach172.points.slice(332,340).map(xy),
+  A192=lerp173(lineUp192[0],lineUp192[1],(-272-lineUp192[0][1])/(lineUp192[1][1]-lineUp192[0][1]));
+ const lead192=[A192],nodes192=[];
+ for(let i=1;i<lineUp192.length;i++){
+  const p=lineUp192[i],a=i===1?A192:lineUp192[i-1],b=lineUp192[i+1]??A172,
+   e=Math.min(i===6?1.95:1.60,length173(a,p)*.25,length173(p,b)*.24),
+   A=lerp173(p,a,e/length173(a,p)),B=lerp173(p,b,e/length173(p,b));
+  lead192.push(A);
+  for(let j=1;j<=6;j++){
+   const t=j/6,u=1-t;lead192.push(p.map((v,k)=>u*u*A[k]+2*u*t*v+t*t*B[k]));
+  }
+  nodes192.push({p,A,B});
+ }
+ const line173=[...lead192,A172],nodes173=[];
+ const oldIndex192=lead192.length;
  for(let i=1;i<raw173.length-1;i++){
   const p=raw173[i],a=raw173[i-1],b=raw173[i+1],
    e=Math.min(i===3?2.45:1.55,length173(a,p)*.26,length173(p,b)*.26),
@@ -158,7 +173,7 @@ async function run(renderer){
   seg173.push({a,b,l,ux,uz,s:ds173[j-1],minX:Math.min(a[0],b[0]),maxX:Math.max(a[0],b[0]),minZ:Math.min(a[1],b[1]),maxZ:Math.max(a[1],b[1])});
   ds173.push(ds173[j-1]+l);
  }
- const len172=ds173.at(-1);
+ const len172=ds173.at(-1),old192=ds173[oldIndex192];
  function along173(s){
   const seg=s<=0?seg173[0]:s>=len172?seg173.at(-1):seg173.find(q=>q.s+q.l>=s);
   const a=s-seg.s;return [seg.a[0]+seg.ux*a,seg.a[1]+seg.uz*a];
@@ -200,15 +215,24 @@ async function run(renderer){
  }
  const cell172=(i,j)=>valid&&i>=i172&&i<I172&&j>=j172&&j<J172&&refined174.has(j*terrain.cols+i);
  const soften172=s=>T.MathUtils.smoothstep(Math.min(s,len172-s),0,11.50),
-  half172=s=>.95+soften172(s)*(.103*Math.sin(s*.297)+.059*Math.cos(s*.91)),
+  half172=s=>{
+   const t=s-old192,amount=t<0?T.MathUtils.smoothstep(Math.min(s,-t),0,11.50):T.MathUtils.smoothstep(Math.min(t,len172-s),0,11.50);
+   return .95+amount*(.103*Math.sin(t*.297)+.059*Math.cos(t*.91));
+  },
   waveY172=s=>{
    const d=s-station175,back=Math.max(0,-d);
    // Tie back into the existing northern design level. Interpolated
    // water surface, not a measured gauge or bathymetry.
    const y=4.59-.00175*d+.00087*back*back/(1+back*.102);
+   if(s<old192){
+    const L=station175-old192,oldY=4.59+.00175*L+.00087*L*L/(1+L*.102);
+    const anchor=[[0,coarseTri(...A192)+.15],[28,6.43],[62,6.18],[104,6.01],[144,5.93],[old192,oldY]];
+    if(s<=0)return anchor[0][1];
+    const i=anchor.findIndex(q=>q[0]>s),[a,b]=[anchor[i-1],anchor[i]];
+    return T.MathUtils.lerp(a[1],b[1],(s-a[0])/(b[0]-a[0]));
+   }
    const exit=T.MathUtils.smoothstep(len172-s,0,10.5);
-   const entry=T.MathUtils.smoothstep(s,0,11);
-   return T.MathUtils.lerp(y,coarseTri(...at172(s))+.15,1-Math.min(entry,exit));
+   return T.MathUtils.lerp(y,coarseTri(...at172(s))+.15,1-exit);
   };
  // The map also has a narrow, unnamed parallel ditch linking the two
  // bends. Its endpoints are cut at the main stream's water edges.
@@ -235,7 +259,7 @@ async function run(renderer){
   const height=s=>T.MathUtils.lerp(ends[1].yl,ends[1].yr,T.MathUtils.clamp((s-ends[1].l)/(ends[1].r-ends[1].l),0,1));
   return {a,b,L,w,at,project,ends,point,height};
  })();
- const guardTracks175=[315,155].map(i=>roads[i].points.map(xy)),guard174=(x,z)=>{
+ const guardTracks175=[315,155,158,159].map(i=>roads[i].points.map(xy)),guard174=(x,z)=>{
   let min=Infinity;
   for(const guardTrack174 of guardTracks175)for(let j=1;j<guardTrack174.length;j++){
    const a=guardTrack174[j-1],b=guardTrack174[j],u=b[0]-a[0],v=b[1]-a[1],
@@ -477,7 +501,7 @@ async function run(renderer){
    const line=(item.points??[]).map(xy),ww=type==='rail'?2.9:item.width??2, w=ww*.5;
    if(line.length<2)continue;
    if(valid&&type==='water'&&item===duernach172){
-    line.splice(340,14,at172(0),at172(len172));
+    line.splice(333,21,at172(0),at172(len172));
    }
    const color=type==='water'?waterColor:type==='rail'?railColor:/track|path|footway/.test(item.kind)?gravel:asphalt;
    const joinedWater=type==='water'&&item.name==='Saubach';
@@ -494,7 +518,7 @@ async function run(renderer){
    const begin=h(...line[0]),end=h(...line.at(-1)), isBridge=item.bridge;
    for(let i=1;i<line.length;i++){
     const [x0,z0]=line[i-1],[x1,z1]=line[i],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.01)continue;
-    if(valid&&type==='water'&&item===duernach172&&(i===341||i===342)){before+=len;continue;}
+    if(valid&&type==='water'&&item===duernach172&&(i===334||i===335)){before+=len;continue;}
     if(joinedWater&&item===wm105&&((wline105.length===4&&i>=26&&i<=28)||(i>=36&&i<=38))){before+=len;continue;}
     const nx=-dz/len*w,nz=dx/len*w;const chunks=Math.ceil(len/(joinedWater?1.15:type==='water'?3:5));
     const offset=type==='water'?.15:type==='rail'?.24:.17;
@@ -504,7 +528,7 @@ async function run(renderer){
      for(const j of [0,2,1,1,2,3]){
       const [x,z]=edge(...ring[j]), t=ring[j][2]/lenall;
       let yy=joinedWater?ring[j][3]:!isBridge?h(x,z)+offset:Math.max(h(x,z)+.22,begin*(1-t)+end*t+.25+Math.sin(Math.PI*t)*.22);
-      if(valid&&type==='water'&&item===duernach172&&(i===340&&n===chunks-1&&j>=2)){
+      if(valid&&type==='water'&&item===duernach172&&(i===333&&n===chunks-1&&j>=2)){
        yy=waveY172(0);
       }
       const shade=joinedWater?.89+.10*Math.sin(x*1.41+z*.44)+.05*Math.cos(x*3.1-z*.67):1;
@@ -517,10 +541,13 @@ async function run(renderer){
    const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geom.computeVertexNormals();
    const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92,transparent:opacity<1,opacity,depthWrite:opacity===1});
    if(type==='water'){
-    material.customProgramCacheKey=()=> 'northstream-tone137';
+    material.customProgramCacheKey=()=> 'northstream-tone192';
     material.onBeforeCompile=shader=>{
+     shader.uniforms.flow192=motion172;
+     const dirs=seg173[0],vec192=`vec2(${A192[0].toFixed(6)},${A192[1].toFixed(6)})`,
+      tangent192=`vec2(${dirs.ux.toFixed(7)},${dirs.uz.toFixed(7)})`;
      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 waterP137;').replace('#include <begin_vertex>','#include <begin_vertex>\nwaterP137=position;');
-     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 waterP137;').replace('#include <color_fragment>',`#include <color_fragment>
+     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 waterP137;uniform float flow192;').replace('#include <color_fragment>',`#include <color_fragment>
       vec2 w137=waterP137.xz;
       float sel137=smoothstep(121.0,128.0,w137.x)*(1.0-smoothstep(147.0,152.0,w137.x))*smoothstep(-259.0,-252.0,w137.y)*(1.0-smoothstep(-197.0,-189.0,w137.y));
       float n145=smoothstep(103.,111.,w137.x)*(1.0-smoothstep(128.,137.,w137.x))*smoothstep(-324.,-313.,w137.y)*(1.0-smoothstep(-268.,-258.,w137.y));
@@ -540,6 +567,26 @@ async function run(renderer){
       float rings145=sin(w137.y*43.1+sin(w137.x*19.7+w137.y*.73)*1.8);
       float spark145=pow(max(0., rings145),10.)*.011;
       diffuseColor.rgb+=vec3(.56,.90,.83)*spark145*n145;
+     `).replace('#include <tonemapping_fragment>',`
+      #include <tonemapping_fragment>
+      vec2 delt192=waterP137.xz-${vec192},dir192=${tangent192};
+      float s192=dot(delt192,dir192),op192=dot(delt192,vec2(-dir192.y,dir192.x));
+      float join192=(1.-smoothstep(1.0,33.,-s192))*(1.-smoothstep(1.1,8.0,abs(op192)))*step(s192,.35);
+      if(join192>.001){
+       float t192=clamp(.5+op192/1.90,0.,1.);
+       vec3 look192=normalize(cameraPosition-waterP137);
+       float ph192=flow192*.88;
+       float f192=sin(s192*7.1+t192*5.4-ph192*1.8+.51*sin(t192*16.1+s192*.87));
+       float g192=sin(s192*13.4-t192*5.4-ph192*2.35);
+       float k192=sin(s192*2.2+t192*19.0-ph192*.91);
+       vec3 N192=normalize(vec3(.051*f192+.025*k192,1.,.049*g192-.017*k192));
+       float ref192=pow(1.-clamp(dot(look192,N192),0.,1.),2.45),sp192=pow(max(0.,f192*.52+g192*.31+k192*.17),10.);
+       float m192=.5+.5*sin(s192*.27+t192*2.4);
+       vec3 ink192=mix(mix(vec3(.026,.052,.041),vec3(.051,.081,.061),m192),mix(vec3(.104,.151,.137),vec3(.203,.255,.255),m192),ref192*.87);
+       ink192=mix(ink192,vec3(.11,.104,.063),smoothstep(.72,1.0,abs(t192*2.-1.))*.45);
+       ink192+=vec3(.055,.078,.073)*sp192*(.31+.69*ref192);
+       gl_FragColor=mix(gl_FragColor,vec4(ink192,.91+.045*ref192),join192);
+      }
      `);
     };
    }
@@ -1845,14 +1892,16 @@ async function run(renderer){
   material.customProgramCacheKey=()=> 'bank172-photo-taper';
   material.onBeforeCompile=shader=>{
    shader.uniforms.aerialBank172=aerialEdgeMap168;shader.uniforms.aerialBankOn172=aerialEdgeOn168;
+   shader.uniforms.feldB192=feldPhoto191;shader.uniforms.rectB192=feldRect191;shader.uniforms.onB192=feldOn191;
    shader.vertexShader='attribute vec2 bankCoord173;varying vec2 vBank172;varying vec2 vBank173;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBank172=position.xz;vBank173=bankCoord173;');
-   shader.fragmentShader='varying vec2 vBank172;varying vec2 vBank173;uniform sampler2D aerialBank172;uniform float aerialBankOn172;\n'+
+   shader.fragmentShader='varying vec2 vBank172;varying vec2 vBank173;uniform sampler2D aerialBank172;uniform float aerialBankOn172;uniform sampler2D feldB192;uniform vec4 rectB192;uniform float onB192;\n'+
     shader.fragmentShader.replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>\n'+
      'if(aerialBankOn172>.5){float u172=vBank173.x;float d172=abs(vBank173.y);'+
-     'float adj172=smoothstep(0.,11.5,min(u172,'+len172.toFixed(5)+'-u172));float w172=.95+adj172*(.103*sin(u172*.297)+.059*cos(u172*.91));'+
+     'float t192=u172-'+old192.toFixed(5)+';float adj172=smoothstep(0.,11.5,min(u172,'+len172.toFixed(5)+'-u172));float swell192=smoothstep(0.,11.5,min(abs(t192),min(u172,'+len172.toFixed(5)+'-u172)));float w172=.95+swell192*(.103*sin(t192*.297)+.059*cos(t192*.91));'+
      'float fade172=1.-adj172*(1.-smoothstep(w172*1.14,w172*1.95,d172));'+
      'vec2 uvB172=(vBank172-'+vec172([left,top])+')/'+vec172([right-left,bottom-top])+';uvB172.y=1.-uvB172.y;'+
-     'gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(aerialBank172,uvB172).rgb,fade172);}');
+     'vec3 a192=texture2D(aerialBank172,uvB172).rgb;if(onB192>.5){vec2 q=(vBank172-rectB192.xy)/(rectB192.zw-rectB192.xy);q.y=1.-q.y;if(all(greaterThanEqual(q,vec2(0.)))&&all(lessThanEqual(q,vec2(1.))))a192=mix(a192,texture2D(feldB192,q).rgb,smoothstep(0.,.04,min(min(q.x,1.-q.x),min(q.y,1.-q.y))));}'+
+     'gl_FragColor.rgb=mix(gl_FragColor.rgb,a192,fade172);}');
   };
   // The sediment strip drapes on the same refined triangles as the bank.
   for(const [j,[lo,hi]] of bounds.entries()){
@@ -1881,7 +1930,7 @@ async function run(renderer){
   gg.setAttribute('color',new T.Float32BufferAttribute(col,3));gg.computeVertexNormals();
   const brush=new T.Mesh(gg,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.93}));
   brush.name='Dürnach Waldsaum · Seggen und Uferrandgras';g.add(brush);
-  g.userData.duernach172={length:len172,stations,half172,at172,project172,waveY172,h,rush,strips,line173,nodes173,refinedCells:refined174.size,boxCells:(I172-i172)*(J172-j172),top,ditch174,guard174,station175};
+  g.userData.duernach172={length:len172,stations,half172,at172,project172,waveY172,h,rush,strips,line173,nodes173,refinedCells:refined174.size,boxCells:(I172-i172)*(J172-j172),top,ditch174,guard174,station175,old192,nodes192};
  }
  surface(waterways,hydro,'water',.87);localDuernach172();surface(tracks,railGroup,'rail');
 // Street View August 2023 / DOP20, reconstructed visual dimensions, not surveyed.
@@ -2473,9 +2522,9 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  const meadowTex176={value:streetMaterial('grass_path_2',1.8,.20).map};
  function meadowMask176(x,z){
   const [s,d]=project172(x,z);
-  if(s<3||s>station175-3||d< -15.5||d>4.8)return 0;
+  if(s<old192+3||s>station175-3||d< -15.5||d>4.8)return 0;
   if(Math.abs(d)<half172(s)+.8||h(x,z)<waveY172(s)+.13)return 0;
-  return T.MathUtils.smoothstep(Math.min(s,station175-s),3,14)*
+  return T.MathUtils.smoothstep(Math.min(s-old192,station175-s),3,14)*
    (1-T.MathUtils.smoothstep(d<0?-d:d,d<0?9.5:3.3,d<0?15.5:4.8))*guard174(x,z);
  }
  function installMeadowShade176(mat,hook=()=>{}){
@@ -2595,8 +2644,8 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const pos=[],rgb=[],place=[],meadowColors=[0x63754a,0x697b43,0x58683e,0x778451,0x869255,0x526140].map(c=>new T.Color(c));
   let seed=176038;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   for(let i=0;i<6000;i++){
-   const s=r()*station175,west=r()<.82,d=west?-(1.85+13.65*r()):1.9+r()*2.9;
-   const [x,z]=at172(s,d),w=meadowMask176(x,z),speck=.62+.24*Math.sin(s*.42+Math.sin(d*1.7))+.13*Math.cos(d*.64+s*.12);
+   const s=old192+r()*(station175-old192),west=r()<.82,d=west?-(1.85+13.65*r()):1.9+r()*2.9;
+   const [x,z]=at172(s,d),w=meadowMask176(x,z),speck=.62+.24*Math.sin((s-old192)*.42+Math.sin(d*1.7))+.13*Math.cos(d*.64+(s-old192)*.12);
    if(w*speck<r())continue;
    const y=h(x,z),len=(.077+r()*.13)*(west?.85:1.04)*(Math.abs(d)>4?.76:1.16);
    place.push({x,y,z,s,d});
@@ -25229,6 +25278,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ $('ufergabel192View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const [x,z]=at172(11.6,-4.65),y=h(x,z),[tx,tz]=at172(34.4,0);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+3.1,z);controls.target.set(tx,waveY172(34.4)+.38,tz);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
  $('feldweg191View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=828.5,z=-307.8,y=h(x,z);
@@ -25343,9 +25399,9 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
  };
  $('schiessberg175View').onclick=()=>{
   stopFlight();$('detail').textContent='';
-  const [x,z]=at172(51,-5.7),y=h(x,z),[tx,tz]=at172(76,0);
+  const [x,z]=at172(old192+51,-5.7),y=h(x,z),[tx,tz]=at172(old192+76,0);
   camera.fov=innerWidth<innerHeight?79:64;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
-  camera.position.set(x,y+3.46,z);controls.target.set(tx,waveY172(76)+.75,tz);camera.lookAt(controls.target);
+  camera.position.set(x,y+3.46,z);controls.target.set(tx,waveY172(old192+76)+.75,tz);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg174View').onclick=()=>{

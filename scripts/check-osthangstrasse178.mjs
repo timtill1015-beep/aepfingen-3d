@@ -32,9 +32,9 @@ frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 assert.equal(typeof els.get('schiessberg178View').onclick,'function');
 const g=scene.getObjectByName('Dürnach · Osthangstraße und Parallelweg');
-const [asphalt,path,link,west,east]=g.children;
-const {regions178,lo178,hi178,h,lift,west179,east179}=g.userData.hang178;
-assert.equal(g.children.length,5);
+const [asphalt,path,link,west,east,spur181]=g.children;
+const {regions178,lo178,hi178,h,lift,west179,east179,top181}=g.userData.hang178;
+assert.equal(g.children.length,6);
 assert.ok(asphalt.name.includes('Fahrbahn')&&path.name.includes('Parallelweg')&&link.name.includes('Verbindungsweg'));
 assert.ok(regions178.get(230).length>0);
 const regular=scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
@@ -116,7 +116,53 @@ function seam(line,x0,side){
  }
  assert.fail('seam line missing');
 }
-seam(world(154),west179,1);seam(eastLine,east179,-1);
+seam(world(154),west179,1);
+assert.ok(east179>1066&&east179<1067);
+assert.equal(typeof els.get('schiessberg181View').onclick,'function');
+assert.ok(regions178.get(325).length>=4);
+let run181=0,arm181=0;
+for(let i=1;i<eastLine.length;i++){
+ const a=eastLine[i-1],b=eastLine[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),N=L/.65;
+ for(let j=.337;j<N;j++){
+  const [x,z]=mix(a,b,j/N);
+  if(x<901||x>east179-.025)continue;
+  for(const d of [-.79,.037,.81]){
+   const X=x-d*(b[1]-a[1])/L,Z=z+d*(b[0]-a[0])/L;
+   if(X>=east179-.006)continue;
+   const hit=query(g,X,Z,true);assert.equal(hit.length,1,`east ribbon at ${X},${Z}`);
+   assert.ok(hit[0].object===east);
+   assert.ok(Math.abs(hit[0].point.y-h(X,Z)-lift)<.002);
+   assert.equal(query(regular,X,Z).length,0);
+   run181++;
+  }
+ }
+}
+const arm=world(325);
+for(let i=1;i<arm.length;i++)for(let j=.31;j<20;j++){
+ const [x,z]=mix(arm[i-1],arm[i],j/20);
+ if(z<=top181+.012)continue;
+ const hit=query(g,x,z,true);
+ assert.equal(hit.length,1,`branch missing/stacked at ${x} ${z}`);
+ if(hit[0].object===spur181)arm181++;
+ assert.equal(query(regular,x,z).length,0);
+}
+assert.ok(run181>=730&&arm181>=62);
+for(const m of [east,spur181]){
+ const P=m.geometry.attributes.position;
+ for(let i=0;i<P.count;i++)assert.ok(P.getX(i)<=east179+.001);
+}
+const pEdge=eastLine.findIndex((p,i)=>i>0&&p[0]>=east179&&eastLine[i-1][0]<east179);
+assert.ok(pEdge>0);
+const e0=eastLine[pEdge-1],e1=eastLine[pEdge],nz=x=>mix(e0,e1,(x-e0[0])/(e1[0]-e0[0]))[1];
+assert.equal(query(east,east179-.037,nz(east179-.037)).length,1);
+assert.equal(query(east,east179+.037,nz(east179+.037)).length,0);
+const z0=top181,q0=atZ(arm,z0+.025).C,q1=atZ(arm,z0-.025).C;
+assert.equal(query(spur181,...q0).length,1);
+assert.equal(query(regular,...q1).length,1);
+const saumb=scene.getObjectByName('Dürnach · Saumbäume am östlichen Wirtschaftsweg');
+assert.equal(saumb.userData.hang177.placed.length,11);
+assert.ok(saumb.userData.hang177.placed.every(t=>t.clearance>=.24));
+console.log(`${run181} new road probes, ${arm181} north branch probes, exact map cut and ${saumb.userData.hang177.placed.length} measured tree crowns`);
 console.log(`${westChecks} west approach probes, ${eastChecks} east approach probes; path crossing continuous and no stacked surfaces`);
 assert.equal(els.get('photo').getAttribute('aria-pressed'),'true');
 els.get('photo').onclick();

@@ -270,3 +270,7 @@ Die Fahrbahn mit ihrem separaten Parallelweg führt rund 117 m weiter nach Norde
 ### 1.80 · Nordhof an der Dürnach-Zufahrt
 
 Die knapp 48 m lange Halle (`DEBW_001000c2nyi`) und der kleine Giebelbau (`DEBW_001000c2nFM`) behalten exakt die LoD2-Dachflächen und Giebel. Warmer Dachton am Hauptbau und kühles Grau am kleinen Bau folgen dem DOP20. Dachmaterial, First- und Traufabschlüsse sowie Sockel sind modellierte Näherungen. Fassadentore und Fenster lassen sich vom Luftbild nicht belegen und wurden nicht ergänzt. Der helle Hofstreifen an der Westseite und der breitere Bereich im Norden sind bodennah modelliert, ohne in die Hofzufahrt oder die Hallengrundrisse zu ragen. Der Osten bleibt grün. Die Kronen um den Hof folgen den vorhandenen nDOM-Punkten. Menü: **Dürnach · Giebelhalle und Nordhof**.
+
+### 1.81 · Östlicher Wirtschaftsweg bis an den Modellrand
+
+Vom Nordhof führt die helle Wirtschaftswegspur weitere rund 164 m nach Osten bis zur DGM-Kante. Der im DOP20 und in OSM vorhandene nördliche Abzweig am Ende ist auf seinen ersten rund 37 m modelliert. Beide Wege liegen auf der vorhandenen Geländeoberfläche und treffen am Abzweig ohne Überlappung aufeinander. Die mineralische Oberfläche und der grasige Rand sind angenähert; es gibt keine erfundenen Bordsteine, Bemalung oder zweite Zufahrt zur weiter nördlichen hellen Fläche. Elf weitere Saumkronen verwenden die vorhandenen nDOM-Punkte und bleiben neben dem Weg. Menü: **Dürnach · Östlicher Wirtschaftsweg und Abzweig**.

@@ -903,3 +903,12 @@ Die Torfläche liegt hinter einer echten Öffnung und besteht aus 23
 senkrechten Füllungen. Die Vorplatzfläche folgt DOP20 und schneidet
 Fahrbahn und Gehweg aus. Verdeckt liegende Details bleiben offen;
 Fenster-, Tor- und Antennenmaße sind nicht vermessen.
+
+## 2.22 · Gelbes Giebelhaus an der Kurve
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1527665,9.86651&heading=7&pitch=7)
+zeigt drei Rollläden am Giebel, zwei Fenster an der Längsseite, kleine
+Sockelöffnungen, ein liegendes Dachfenster und einen Metallzaun mit
+Rautenband. Die acht Öffnungen sind geometrisch ausgeschnitten. Zaunstäbe,
+Rauten und der Durchgang sind räumlich ausgeführt. Maße der Öffnungen,
+genaue Lage des Zauns und die Kiesabgrenzung sind visuell angenähert.

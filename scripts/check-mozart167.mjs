@@ -65,7 +65,7 @@ for(const [A,B,sign] of [[tn,wn,-1],[ts,ws,1],[en,fn,-1],[es,fSouth,1]])
   seams+=2;
  }
 for(let x=587.27;x<675;x+=1.02)for(let z=-634.89;z<-567;z+=1.13){
- const model=surfaces167.filter(d=>inside(x,z,d.P));if(!model.length) continue;
+ const model=surfaces167.filter(d=>inside(x,z,d.P)&&!d.cuts?.some(P=>inside(x,z,P)));if(!model.length) continue;
  const hits=samples(ground,x,z);
  assert.equal(model.length,1,`double polygon ${x} ${z}: ${model.map(m=>m.n)}`);
  assert.equal(new Set(hits.map(h=>h.object)).size,1,`surface missing/overlap ${x} ${z}`);

@@ -222,3 +222,9 @@ Elf ausgewählte Bodenflächen am Mozartweg und am östlichen Waldrand übernehm
 ### 1.69 · Waldsaum hinter den Feldwegen
 
 Weitere 19 Kronen am östlichen Waldsaum ersetzen die vereinfachten doppelten Körper. Positionen und Höhen bleiben die im Projekt vorhandenen nDOM1-Werte. Breite, hohe und gestufte Kronen mit unterschiedlich geformten Ästen, Trieben und Blattflächen sind visuell modelliert, keine Bestimmung von Baumarten. Unterholz steht nur außerhalb der drei OSM-Wege und hält auch die schmale, separat kartierte Waldpassage frei. Drei zusammengefasste Meshes für Holz, Kronen und Unterholz. Menü: **Mozartweg · Am Waldrand**.
+
+### 1.70 · Schmaler Waldpfad
+
+Der kartierte Fußpfad im östlichen Wald ist rund 67 m lang und 1,25 m breit. Er bleibt am westlichen Ende unverbunden, im Osten mündet er mit gemeinsamen Kanten in den Wirtschaftsweg. Die Strecke folgt dem vorhandenen Geländemodell statt einer flachen Rampe (Gesamtgefälle rund 12 m). Der Pfaduntergrund ist geschätzte Walderde mit angedeutetem Laub, kleinen Kieseln und Halmen am Rand, keine vermessene Belagsaufnahme. Der frühere Waldboden-Aufleger wurde geometrisch aus dem Pfadprofil ausgeschnitten. Der Fußpfad ist in beiden Luftbildmodi sichtbar. Menü: **Mozartweg · Schmaler Waldpfad**.
+
+Die Krone des nDOM-Punkts 417 bleibt an ihrer Position; der nur geschätzte Stammfuß sitzt daneben am Wegrand, statt den Pfad zu blockieren.

@@ -2483,7 +2483,8 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const photoBoxes=[
    [photoDetail,[9.85495,48.15473,9.85727,48.15565]],
    [photoSouth,[9.8555,48.1539,9.8572,48.15474]],
-   [photoNorth,[9.85625,48.15529,9.85800,48.15625]]
+   [photoNorth,[9.85625,48.15529,9.85800,48.15625]],
+   ['./data/street/lgl-dop20-ackerkante.webp',[9.867621650833392,48.161670676739064,9.868187835771874,48.16200342551374]]
   ];
   const loader=new T.TextureLoader(), prepare=tex=>{
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -2497,7 +2498,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     return {url,tex:{value:tex},rect:{value:boxUv},active:{value:0}};
    });
    img.name='Luftbild · eine einzige Geländeschicht';
-   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-183';
+   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-184';
    installMeadowShade176(img,shader=>{
     const decl=patch.map((p,i)=>{
      shader.uniforms['orthoPatch'+i]=p.tex;shader.uniforms['orthoRect'+i]=p.rect;shader.uniforms['orthoActive'+i]=p.active;
@@ -2526,7 +2527,85 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  }else{photoButton.hidden=true;}
 
  const walls=new T.MeshStandardMaterial({color:0xe9d9bc}),roofs=[0x865647,0x995f50,0x7d746a,0xa7735c,0x6d7068].map(color=>new T.MeshStandardMaterial({color}));const meshes=[];const mozartOsmRoof166=new T.MeshStandardMaterial({color:0x56595b,roughness:.94});let estimated=0;
+ const feld184=(()=>{
+  // OSM contributes the footprint only. This small shell deliberately does
+  // not present an exact ridge, doors or a surveyed height.
+  const source=buildings[8],P=source.points.map(xy),C=P.reduce((p,q)=>p.map((v,k)=>v+q[k]/P.length),[0,0]),
+   U=P[0].map((v,k)=>v-P[3][k]),L=Math.hypot(...U),u=U.map(v=>v/L),v=[-u[1],u[0]],
+   lz=Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1])*.5,lx=L*.5;
+  const floor=Math.min(...P.map(p=>h(...p))),ceiling=Math.max(...P.map(p=>h(...p)))+2.55;
+  function local(x,z){const dx=x-C[0],dz=z-C[1];return [dx*u[0]+dz*u[1],dx*v[0]+dz*v[1]];}
+  function edge(x,z){
+   const [U,V]=local(x,z),dx=Math.abs(U)-lx,dz=Math.abs(V)-lz;
+   const qx=dx>0?Math.sign(U)*dx:0,qz=dz>0?Math.sign(V)*dz:0;
+   if(qx||qz){
+    const L=Math.hypot(qx,qz);
+    return {edge:L,nx:(qx*u[0]+qz*v[0])/L,nz:(qx*u[1]+qz*v[1])/L};
+   }
+   const d=dx>=dz?u:v,sign=(dx>=dz?Math.sign(U):Math.sign(V))||1;
+   return {edge:Math.max(dx,dz),nx:d[0]*sign,nz:d[1]*sign};
+  }
+  return {source,P,C,ceiling,floor,local,edge,lx,lz};
+ })();
+ function feldhaus184(){
+  const {P,C,ceiling,floor,edge}=feld184;
+  const g=new T.Group();g.name='Osthang · Kleinbau am Ackerrand';scene.add(g);
+  const label='Kartierter Kleinbau · OSM-Grundriss; Dachform und Höhe nicht belegt';
+  const base=streetMaterial('plastered_wall',2.45,.31,0x928d7c),body=streetMaterial('plastered_wall',2.45,.39,0xb7b5a6),
+    roof=streetMaterial('asphalt_04',2.45,.26,0x858986),rim=new T.MeshStandardMaterial({color:0x727975,roughness:.82,metalness:.13});
+  function cover(n,Q,mat,roof=false){
+   const A={positions:[],colors:[],owners:[]};
+   if(!addSurface([Q.flat()],A,new T.Color(0xffffff),0))return;
+   const geo=new T.BufferGeometry(),uv=[];
+   for(let i=0;i<A.positions.length;i+=3){
+    const [x,y,z]=A.positions.slice(i,i+3);
+    const [u,v]=feld184.local(x,z);
+    uv.push(roof?u*.58:(u+v)*.44,roof?-v*.58:y*.45);
+   }
+   geo.setAttribute('position',new T.Float32BufferAttribute(A.positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+   const m=new T.Mesh(geo,mat);m.name=n;m.userData.label=label;m.castShadow=m.receiveShadow=true;g.add(m);meshes.push(m);
+  }
+  const cap=ceiling+.066;
+  for(const [i,[x,z]] of P.entries()){
+   const [a,b]=P[(i+1)%P.length],y1=h(x,z),y2=h(a,b),s1=y1+.23,s2=y2+.23;
+   cover('Kleinbau · Bodenkontakt '+i,[[x,y1-.16,z],[a,y2-.16,b],[a,s2,b],[x,s1,z]],base);
+   cover('Kleinbau · Wandfläche ohne Öffnungshypothese '+i,[[x,s1,z],[a,s2,b],[a,ceiling,b],[x,ceiling,z]],body);
+   cover('Kleinbau · schmaler oberer Abschluss '+i,[[x,ceiling,z],[a,ceiling,b],[a,cap,b],[x,cap,z]],rim);
+  }
+  cover('Kleinbau · neutraler provisorischer Dachabschluss',P.map(([x,z])=>[x,cap,z]),roof,true);
+  g.userData.klein184={...feld184,cap,label};
+
+  // The DOP shows dense low green along the southern/eastern side;
+  // add rough planting below the measured canopy, not a fictional driveway.
+  let seed=18428;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const pos=[],rgb=[],plants=[],palette=[0x4a603b,0x556b40,0x697944,0x65774c,0x536d46].map(c=>new T.Color(c));
+  function tip(p,q,s,a,c){
+   const ux=Math.cos(a)*s,uz=Math.sin(a)*s,A=[p[0]-uz,p[1],p[2]+ux],B=[p[0]+uz,p[1],p[2]-ux],
+    peak=[q[0],q[1],q[2]],middle=[(p[0]+q[0])*.5,(p[1]+q[1])*.5+s*.27,(p[2]+q[2])*.5];
+   pos.push(...A,...middle,...B,...A,...peak,...middle,...middle,...peak,...B);
+   for(const light of [.58,.91,.61,.58,1.11,.91,.91,1.11,.61])rgb.push(...c.clone().multiplyScalar(light).toArray());
+  }
+  for(let i=0;i<680;i++){
+   const south=r()<.67,x=south?905.8+r()*18.7:919.15+r()*8.9,z=south?-798.4+r()*8.4:-809.5+r()*13.8;
+   if(edge(x,z).edge<.63||Math.abs(path183.nearest(x,z)[1])<2.1||r()>.79+.15*Math.sin(x*1.52+z*.87))continue;
+   const y=h(x,z),t=.11+r()**1.5*.37,c=palette[(r()*palette.length)|0].clone().multiplyScalar(.75+r()*.42);
+   plants.push({x,y,z});
+   for(let j=0;j<7;j++){
+    const a=r()*6.283,X=x+(r()-.5)*.24,Z=z+(r()-.5)*.24,Y=h(X,Z)-.03,dx=Math.cos(a),dz=Math.sin(a);
+    tip([X,Y,Z],[X+dx*t*.71,Y+t*(.60+r()*.65),Z+dz*t*.71],.018+r()*.032,a,c);
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();geo.computeBoundingSphere();
+  const grass=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.98}));
+  grass.name='Osthang · niedriger Bewuchs am Kleinbau';grass.userData.bewuchs184={plants,edge};
+  scene.add(grass);
+ }
+
+ feldhaus184();estimated++;
  for(const b of buildings){const pts=(b.points??[]).map(xy);if(pts.length<3)continue;
+  if(b===feld184.source)continue;
  if(b===buildings[1]&&b.points?.length===4&&b.points[0][0]===9.8529191)continue;
  const shape=new T.Shape(pts.map(([x,z])=>new T.Vector2(x,-z)));const known=Number.isFinite(b.height)&&b.height>0;if(!known)estimated++;
  const depth=known?b.height:({garage:3,garages:3,shed:3.3,church:12,industrial:8,barn:7}[b.kind]||6.5);
@@ -2780,7 +2859,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  if(trees.length){
   const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'anschluss148'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'allee150'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'auhalden151'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'schiessberg153'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'knick157'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'garten160'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'platz162'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'westpark163'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'mozart164'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'feld167'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'duernach173'))repl102.add(n);
   for(const n of waldsaum169(T,scene,trees,h,xy,roads))repl102.add(n);
-  for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102))repl102.add(n);
+  for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,false,feld184))repl102.add(n);
   for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,true))repl102.add(n);
   for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,181))repl102.add(n);
   // nDOM sample 520 falls inside the mapped house, not an independent tree.
@@ -5238,7 +5317,7 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
 
 // Measured point locations/heights, visually interpreted crown geometry.
 // One bark, one foliage and one undergrowth batch; generic instances removed.
-function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false){
+function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false,feld184=null){
  const group=new T.Group();group.name=nord180===181?'Dürnach · Saumbäume am östlichen Wirtschaftsweg':nord180?'Dürnach · Nordhofbäume':'Dürnach · gestufte Kronen am Osthang';
  const crowns180=new Set([59,68,77,85,96,100,105,107,112,113,115,117,127,133,142,147,151,158]);
  const crowns181=new Set([99,108,118,120,121,126,128,130,132,140,179,180]);
@@ -5281,6 +5360,11 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false){
    if(p.edge>=skirt+.32)break;
    sx+=p.nx*(skirt+.35-p.edge);sz+=p.nz*(skirt+.35-p.edge);
   }
+  const shield184=id===167&&feld184;
+  if(shield184){
+   const b=shield184.edge(sx,sz),target=skirt+.88;
+   if(b.edge<target){sx+=b.nx*(target-b.edge);sz+=b.nz*(target-b.edge);}
+  }
   if(nearRoute(sx,sz).edge<skirt+.23||Math.hypot(sx-x,sz-z)>4.4)continue;
   const y=h(x,z),yg=h(sx,sz),key=Math.floor(x/85)+':'+Math.floor(z/85);
   if(!chunks.has(key))chunks.set(key,{wood:batch(),canopy:batch()});
@@ -5292,7 +5376,7 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false){
    shade=new T.Color((style===2?[0x355039,0x3b5840,0x3f5840]:[0x4d6240,0x556c43,0x45613f])[Math.floor(r()*3)]),
    bark=new T.Color(0x665747).multiplyScalar(.83+r()*.24);
   const axis=f=>{
-   const lock=1-T.MathUtils.smoothstep(f,0,.60);
+   const lock=1-T.MathUtils.smoothstep(f,shield184?.24:0,.60);
    return V(x+(sx-x)*lock+f*f*lean*Math.cos(az),y+H*f+(yg-y-.045)*lock,z+(sz-z)*lock+f*f*lean*Math.sin(az));
   };
   const n0=dst.canopy.p.length/9,n1=dst.wood.p.length/9,r0=H*(style===2?.0155:.0190);
@@ -5350,7 +5434,8 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false){
   }
   crownLobe(axis(.951),rad*.33,H*.047,rad*.28,az,shade.clone().multiplyScalar(1.05),1);
   placed.push({id,x,z,H,y,style,rad,stem:[sx,sz],floor:yg,
-   clearance:nearRoute(sx,sz).edge,extent,leaves:dst.canopy.p.length/9-n0,wood:dst.wood.p.length/9-n1});
+   clearance:nearRoute(sx,sz).edge,extent,leaves:dst.canopy.p.length/9-n0,wood:dst.wood.p.length/9-n1,
+   buildingClearance:shield184?shield184.edge(sx,sz).edge:null,woodStart:n1,leafStart:n0,batch:key});
   ids.add(id);
  }
  const wMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide});
@@ -24612,6 +24697,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg184View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=922.6,z=-791.6,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:62;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+3.1,z);controls.target.set(914.9,h(914.9,-801.35)+1.62,-801.35);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg183View').onclick=()=>{

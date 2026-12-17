@@ -282,3 +282,7 @@ Der nördliche Abzweig ist nun über weitere rund 156 m bis durch die komplette 
 ### 1.83 · Ackerrandweg hinter dem Gehölzsaum
 
 501 m des separaten Wirtschaftswegs um den östlichen Acker sind als geländebündige 3D-Spur ausgearbeitet, vom südlichen Übergang bis zur östlichen Modellkante. Die kartierte Breite von 2 m bleibt unter der Baumreihe durchgängig erhalten. Helle Fahrspuren, ein unregelmäßiger Grasrand und einzelne modellierte Halme geben dem schmalen Weg Tiefe; der Belag wird nach dem DOP20 nicht als Asphalt ausgegeben. Der Wirtschaftsweg vom Nordhof bleibt innerhalb der Geländekante davon getrennt. Ihre gemeinsame kartierte Verbindung liegt weiter östlich außerhalb des Modells. Menü: **Dürnach · Ackerrandweg hinter dem Gehölzsaum**.
+
+### 1.84 · Kleinbau und Baumfreistellung am Ackerrand
+
+Der kleine, im Luftbild größtenteils überschattete Bau am Ackerrand ist ausschließlich als OSM-Grundriss belegt. Der alte rote, zu hohe Platzhalter weicht einer zurückhaltenden grauen Modellhülle auf genau diesem Grundriss. Höhe und Dachform sind nicht vermessen; Türen und Fenster wurden nicht erfunden. Beim überhängenden Baum nDOM 167 bleiben Kronenstützpunkt und Höhe erhalten, der errechnete Stammfuß sitzt nicht mehr an der Wand. Der Hauptbaum wurde auf geometrische Durchdringungen geprüft. Gras und niedriger Bewuchs ergänzen den Rand. Eine weich auslaufende Nahaufnahme des amtlichen DOP20 wird auf dieselbe Geländeschicht gelegt. Datenquelle: LGL, www.lgl-bw.de, dl-de/by-2-0. Menü: **Dürnach · Kleinbau am Ackerrand**.

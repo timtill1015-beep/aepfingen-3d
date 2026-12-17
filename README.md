@@ -180,3 +180,7 @@ Die drei Straßenarme am gemeinsamen OSM-Knoten der Abschnitte 83 und 84 nutzen 
 ### 1.59 – Am Schießberg: getrennte Ortsrandwege
 
 Am östlichen Ende der 5-m-Straße (OSM 84 im Datenexport) trifft ein 1,25 m breiter Weg (136) auf eine getrennte 3 m breite Zufahrt (211). Alle drei Flächen nutzen exakt passende Anschlusskanten am gemeinsamen Knoten; der schmale Weg ist als heller Mineralbelag interpretiert, nicht als zusätzliche Fahrbahn. Die angrenzenden Höfe und Pflanzstreifen folgen DOP20, die dunklen Dachhäuser c21uP/uG und Nebenbauten c21uQ/uH LGL LoD2. Fenster- und Toreinteilungen sind im Luftbild nicht belegbar. `node scripts/check-schiessberg159.mjs` prüft Breiten, Anschlussränder und überlagerungsfreie Bodenflächen.
+
+### 1.60 – Gartenweg bis zur Auhaldenstraße
+
+Der schmale Weg (OSM 136 im Export) endet bündig an der Westkante der Auhaldenstraße. Die letzten Meter öffnen sich trichterförmig; beide Materialien liegen auf den gleichen Geländedreiecken, ohne Überdeckung. Vier weitere Gebäudeteile (c21tX, c21tY, c21sI, c21tW) folgen LGL LoD2, zwei kleine befestigte Flächen und Gartenränder der DOP20-Lesung. Drei einzelne Baumkronen stehen an ihren nDOM-Koordinaten und verwenden die gemessenen Höhen. `node scripts/check-schiessberg160.mjs` prüft Wegende, Gebäudeflächen, Baumlage und mögliche Belagsüberlagerungen.

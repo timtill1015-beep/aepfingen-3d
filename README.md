@@ -444,3 +444,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - [Straßenblick von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1531511,9.8624132&heading=348&pitch=2): fünf räumlich ausgeschnittene Öffnungen mit dunklen Rahmen, hellen Rollläden und Laibungen. Die versetzten Giebelwände und zwei Dachflächen von DEBW_001000c2nBR bleiben aus LoD2 erhalten.
 - Sichtbare Sparren, die linke Terrasse mit modelliertem Rankgitter und unregelmäßigem Laub, sowie der obere Hangzugang bis zum Türpodest sind ergänzt. Die genaue Stufenzahl und Detailmaße sind aus den Bildproportionen geschätzt; nicht sichtbare Fassaden bleiben unverändert.
 - Szenentest: `node scripts/check-giebel209.mjs`.
+
+### 2.10 · Holderweg: Solardach, Vorplatz und Schotterspur
+
+- Das Haus mit dunklem Dach und niedrigem Westanbau ist in diesem Bereich im Luftbild LGL-DOP20 erkennbar, aber im verwendeten LoD2-Bestand nicht vorhanden. Die generischen OSM-Körper werden ersetzt, nicht überlagert. Dachkontur und Solarfeld folgen dem Luftbild; Dachhöhen und Modulteilung geschätzt; verdeckte Fassadenöffnungen werden nicht behauptet.
+- [Street View am Westabzweig, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1530921,9.862291&heading=315&pitch=3) zeigt die zweispurige Schotterzufahrt mit Grünstreifen, dichten Gehölzen und die Straßenleuchte mit Holderweg-Schild. Das auf einer anderen Zufahrt sichtbare Tor wird dem Solardachgrundstück nicht zugeschrieben.
+- Szenentest: `node scripts/check-holder210.mjs`.

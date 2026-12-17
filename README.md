@@ -346,3 +346,15 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Der etwa 100 m lange Fußweg vom Steg bis zum Kreuzweg ist jetzt durchgehend als schmale, stellenweise überwachsene Trittspur auf dem Gelände modelliert. Der zuvor fehlende Detailabschnitt schließt an den vorhandenen Stegweg an. Das Luftbild zeigt keine asphaltierte Trasse.
 - Die Weggabel im Wald verbindet den Wiesenpfad, den Kreuzweg, beide Feldweg-Arme und den Zugang zur kartierten Treppenroute. Die Stufen sind unter dem Blätterdach nicht einzeln erkennbar. Stufenzahl, Geländer und Ausstattung wurden daher nicht ergänzt.
 - Rund 1,2 ha amtliches Nah-Luftbild (20 cm), einzelne Laubkronen nach nDOM und Gräser an den Wegrändern. Szenentest: `node scripts/check-kreuzweg194.mjs`.
+
+### 1.95 · Kreuzweg am Waldhang
+
+- Der Kreuzweg reicht als zusammenhängender Hangpfad von der unteren Waldgabel bis zum kartierten Anschluss am Grotteweg. Eingebunden sind der kurze westliche Fußwegabzweig und die letzten Meter des verbindenden Feldwegs. Der getrennte Weg weiter östlich erhält keine erfundene Verbindung.
+- Rund 2,9 ha LGL-DOP20 (20 cm), eigene Böschungsvegetation und verzweigte Laubkronen nach nDOM. Unter den Baumkronen ist der Belag nicht sicher erkennbar. Dort bleibt die schmale Trittspur in Lage und Breite angenähert; keine erfundenen Treppen oder Geländer.
+- Szenentest: `node scripts/check-kreuzhang195.mjs`.
+
+#### Hausdetail am Grotteweg
+
+- Weißes Giebelhaus DEBW_001000c2nB4: Die beiden amtlichen LoD2-Dachflächen behalten ihre Maße; Anthrazitziegel, First und Rinnen sind eigene 3D-Teile. Bogenfenster auf der Traufseite und die beiden sichtbaren Giebelfenster haben echte Wandöffnungen, Laibungen, Rahmen, Sprossen, Glas und Bänke. Maße der Öffnungen sind visuell geschätzt, nicht vermessen.
+- Sichtbezug: [Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1540483,9.8654461&heading=209&pitch=2). Das Panorama ist keine Textur. Verdeckte Rückseiten bleiben unverifiziert.
+- Drei unterschiedlich geformte Koniferen und ein Gehweg mit einzelnen niedrigen Bordsteinen.

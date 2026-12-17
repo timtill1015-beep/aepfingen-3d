@@ -1668,6 +1668,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
 
  $('water').hidden=!waterways.length;$('water').onclick=()=>{hydro.visible=!hydro.visible;$('water').setAttribute('aria-pressed',String(hydro.visible));};
  // Composite aerial imagery on the actual terrain material, never on a second sheet of triangles.
+ const aerialEdgeMap168={value:null},aerialEdgeOn168={value:0};
  const photoButton=$('photo');
  if(orthophoto){
   const photoBoxes=[
@@ -1679,7 +1680,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   };
   loader.load(orthophoto,tex=>{
-   prepare(tex);
+   prepare(tex);aerialEdgeMap168.value=tex;
    const img=new T.MeshBasicMaterial({map:tex,toneMapped:false,depthTest:true,depthWrite:true});
    const patch=photoBoxes.map(([url,box])=>{
     const [xa,zb]=xy([box[0],box[3]]),[xb,za]=xy([box[2],box[1]]);
@@ -1706,7 +1707,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    for(const p of patch)loader.load(p.url,image=>{prepare(image);p.tex.value=image;p.active.value=1;},undefined,()=>console.warn('Nah-Luftbild nicht geladen: '+p.url));
    let photoOn35=false;
    const apply=enabled=>{
-    photoOn35=enabled;
+    photoOn35=enabled;aerialEdgeOn168.value=enabled?1:0;
     for(const tile of terrainTiles35.children)tile.material=enabled?img:groundMat;
     roadGroup.visible=!enabled;railGroup.visible=!enabled;
     photoButton.setAttribute('aria-pressed',String(enabled));photoButton.textContent=enabled?'▣ Luftbild an':'▧ Luftbild aus';
@@ -23157,6 +23158,51 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    shrubs167.push([638.2,-589.4],[640.4,-588.0],[642.3,-589.2],[647.7,-587.1],
     [651.4,-586.5],[655.5,-586.75],[660.4,-587.34],[664.72,-584.9],[668.8,-581.7]);
   }
+  // Fade only exterior edges into the *same* georeferenced orthophoto
+  // used by the base terrain. No transparency and no extra ground mesh.
+  const blend168=[];
+  const feather168=(surfaces,n,chainStart,chainEnd,width)=>{
+   const d=surfaces.find(v=>v.n===n),o=d&&g.getObjectByName(d.n);if(!o)return;
+   const P=d.P,start=chainStart(P),end=chainEnd(P);
+   if(start<0||end<0||start===end)return;
+   const segments=[];
+   for(let j=start;j!==end;j=(j+1)%P.length)segments.push([P[j],P[(j+1)%P.length]]);
+   const base=o.material,prior=base.onBeforeCompile,key=base.customProgramCacheKey(),material=base.clone();
+   const v=p=>'vec2('+p.map(x=>Number(x).toFixed(5)).join(',')+')';
+   const segCode=segments.map(([a,b])=>'d168=min(d168,segment168(vEdge168,'+v(a)+','+v(b)+'));').join('\n');
+   material.customProgramCacheKey=()=>key+'-aerial-168-'+n;
+   material.onBeforeCompile=(shader,ren)=>{
+    prior.call(material,shader,ren);
+    shader.uniforms.aerialEdgeMap168=aerialEdgeMap168;
+    shader.uniforms.aerialEdgeOn168=aerialEdgeOn168;
+    shader.vertexShader='varying vec2 vEdge168;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nvEdge168=position.xz;');
+    shader.fragmentShader='varying vec2 vEdge168;uniform sampler2D aerialEdgeMap168;uniform float aerialEdgeOn168;\n'+
+     'float segment168(vec2 p,vec2 a,vec2 b){vec2 ab=b-a;return length(p-a-ab*clamp(dot(p-a,ab)/max(.00001,dot(ab,ab)),0.0,1.0));}\n'+
+     shader.fragmentShader.replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>\n'+
+      'if(aerialEdgeOn168>.5){float d168=999.0;\n'+segCode+'\n'+
+      'float ripple168=1.0+.14*sin(vEdge168.x*.77+vEdge168.y*.39)*cos(vEdge168.y*.62-vEdge168.x*.41);\n'+
+      'float t168=smoothstep(.04,'+width.toFixed(2)+'*ripple168,d168);\n'+
+      'if(t168<.9999){vec2 uv168=(vEdge168-'+v([left,top])+')/'+v([right-left,bottom-top])+';uv168.y=1.0-uv168.y;\n'+
+      'gl_FragColor.rgb=mix(texture2D(aerialEdgeMap168,uv168).rgb,gl_FragColor.rgb,t168);}\n}');
+   };
+   o.material=material;
+   blend168.push({n,segments,width});
+  };
+  const nIdx168=i=>P=>i<0?P.length+i:i;
+  const point168=(x,z)=>P=>P.findIndex(([a,b])=>Math.abs(a-x)<.002&&Math.abs(b-z)<.002);
+  const F168=(S,n,a,b,w)=>feather168(S,n,typeof a==='number'?nIdx168(a):a,typeof b==='number'?nIdx168(b):b,w);
+  F168(surfaces167,'Östlicher Feldweg · grüner Saum am Acker',12,13,3.8);
+  F168(surfaces167,'Östlicher Feldweg · Acker mit Bearbeitungsspuren',9,0,9.3);
+  F168(surfaces167,'Östlicher Feldweg · Wiese vor dem Waldrand',-8,-1,7.8);
+  F168(surfaces167,'Östlicher Feldweg · Waldboden entlang des Abzweigs',10,16,8.0);
+  F168(surfaces166,'Mozartweg Ost · Feld auf der Außenseite der Schleife',21,26,7.3);
+  F168(surfaces166,'Mozartweg Ost · Wiesenkeil am schmalen Seitenweg',-6,-1,5.1);
+  F168(surfaces166,'Mozartweg Ost · Nordsaum der Feldkreuzung',12,17,5.0);
+  F168(surfaces165,'Mozartweg Süd · Wiesenstreifen westlich der Straße',15,20,5.2);
+  F168(surfaces165,'Mozartweg Süd · Rasen am westlichen Giebel',1,6,3.6);
+  F168(surfaces164,'Mozartweg · grüner Rand zur Wiese',0,9,5.5);
+  F168(surfaces164,'Mozartweg · Wiese westlich der Einmündung',12,0,4.7);
   const poses=[[225.14,-431.77],[227.73,-431.51],[239.96,-438.83],[241.55,-444.70],[243.48,-449.12],[245.48,-457.07],[262.23,-455.09],[242.78,-453.65],[276.07,-469.49],[276.55,-470.18],[265.41,-456.95],[263.75,-464.98],...plant156,...plant157,...shrubs158,...shrubs159,...shrubs160,...shrubs161,...shrubs162,...shrubs163,...shrubs164,...shrubs165,...shrubs166,...shrubs167];
   let seed=152717;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const leaves=[],colours=[],pal=[0x476637,0x607a42,0x74864a,0x617344,0x829255].map(c=>new T.Color(c));
@@ -23182,6 +23228,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.hof161={surfaces161,built161,shrubs161,aushubEast161,lawn161};
   g.userData.hof162={surfaces162,built162,shrubs162,plazaRoad162,curb66Ribs162,road165Ribs162};
   g.userData.hof163={surfaces163,built163,shrubs163,westFork163};
+  g.userData.hof168={blend168};
   g.userData.hof167={surfaces167,shrubs167,fields167:mozart166.fields};
   g.userData.hof166={surfaces166,shrubs166,mozart166};
   g.userData.hof165={surfaces165,built165,shrubs165,mozartFork165,entries165};

@@ -214,3 +214,7 @@ Der östliche Bogen ist jetzt durchgehend als Asphaltmodell ausgebildet und an b
 ### 1.67 · Wege am östlichen Waldrand
 
 Die östlichen Feldwege folgen den beiden OSM-Achsen vom Mozartweg bis zum Waldrand. Die schmale Abzweigung und der Übergang vom Asphalt zur helleren Wegoberfläche teilen sich die exakt gleichen Querschnitte mit den angrenzenden Meshes. Offener Acker, Grünsaum und Waldboden folgen dem LGL-Luftbild; Bodenbelag und Bearbeitungsspuren sind visuell angenähert, keine Aussage über den exakten Belag. Sieben sichtbare Kronen verwenden die Standorte und Höhen aus dem nDOM, mit individuell modellierten Ästen. Menü: **Mozartweg · Feldwege und Waldrand**.
+
+### 1.68 · Weiche Übergänge zwischen Bodenmodell und Luftbild
+
+Elf ausgewählte Bodenflächen am Mozartweg und am östlichen Waldrand übernehmen an ihren freien Außenkanten über etwa vier bis neun Meter die Farbe des bereits georeferenzierten LGL-Luftbilds. Das bestehende Gelände und die Feldweg- und Straßen-Meshes bleiben unverändert: Es werden keine neuen überlappenden Flächen oder transparenten Schichten angelegt. Gemeinsame Straßen- und Wegkanten sind nicht als Ausblendkanten markiert. Ist das Luftbild ausgeschaltet, werden wieder ausschließlich die Modellmaterialien gezeigt.

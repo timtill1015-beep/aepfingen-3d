@@ -232,3 +232,7 @@ Die Krone des nDOM-Punkts 417 bleibt an ihrer Position; der nur geschätzte Stam
 ### 1.71 · Durchgehender Wirtschaftsweg am Wald
 
 Der Wirtschaftsweg läuft rund 133 m weiter nach Norden und rund 83 m weiter nach Süden auf den kartierten Achsen. Am südlichen Übergang teilen sich beide OSM-Abschnitte denselben Querschnitt. Die zwei äußeren Enden gehen im Luftbildmodus über etwa zwölf Meter ins georeferenzierte Luftbild über; ohne Luftbild bleibt der Anschluss an die übrigen Weg-Meshes geschlossen. Die unebene Erdoberfläche und zwei dezent angedeutete Fahrspuren sind Visualisierungen, keine Belagsvermessung. Fünf weitere Bäume und schmale Grassäume am Wegrand behalten die Kronenpositionen und Höhen aus dem nDOM; geschätzte Stammfüße bleiben außerhalb des Wegprofils. Menü: **Mozartweg · Wirtschaftsweg am Wald**.
+
+### 1.72 · Dürnach am östlichen Waldsaum
+
+Auf rund 133 m ersetzt ein gegliedertes Bachbett das bisherige flache Farbband. Der Verlauf folgt der kartierten Dürnach. Das lokale Geländeraster bildet Ufer, flache nasse Bereiche und ein eingesenktes Bett; die umliegenden Rasterkanten behalten ihre DGM-Höhen. Die Wasseroberfläche hat eine eigene, animierte Strömungsstruktur mit seitlichem Reflexionsverlauf. Abgerundete Ufer und Gräser sind eine visuelle Rekonstruktion; die Gewässerbreite von rund zwei Metern und die Tiefe sind Modellannahmen, nicht vermessen. Menü: **Dürnach · Am östlichen Waldsaum**.

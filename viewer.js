@@ -122,7 +122,47 @@ async function run(renderer){
   return triH(u-i,v-j,vertex138(i,j),vertex138(i,j+1),vertex138(i+1,j+1),vertex138(i+1,j));
  }
 
+ // Refine only coarse cells following this mapped Dürnach reach. All
+ // outer grid vertices still use the same DGM height as adjacent tiles.
+ const duernach172=waterways.find(w=>w.name==='Dürnach'),[A172,B172]=duernach172.points.slice(341,343).map(xy),
+  full172=Math.hypot(B172[0]-A172[0],B172[1]-A172[1]),
+  U172=A172.map((v,i)=>(B172[i]-v)/full172),N172=[-U172[1],U172[0]],s0172=12,s1172=145,len172=s1172-s0172,
+  at172=(s,d=0)=>A172.map((v,i)=>v+U172[i]*(s+s0172)+N172[i]*d),
+  project172=(x,z)=>{const a=x-A172[0],b=z-A172[1];return [a*U172[0]+b*U172[1]-s0172,a*N172[0]+b*N172[1]];},
+  box172=[at172(-1,-5.7),at172(-1,5.7),at172(len172+1,-5.7),at172(len172+1,5.7)],
+  i172=Math.floor((Math.min(...box172.map(p=>p[0]))-left)/gx),
+  I172=Math.ceil((Math.max(...box172.map(p=>p[0]))-left)/gx),
+  j172=Math.floor((Math.min(...box172.map(p=>p[1]))-top)/gz),
+  J172=Math.ceil((Math.max(...box172.map(p=>p[1]))-top)/gz),
+  f172=16,X172=left+i172*gx,Z172=top+j172*gz,
+  sizeX172=(I172-i172)*f172,sizeZ172=(J172-j172)*f172;
+ const cell172=(i,j)=>valid&&i>=i172&&i<I172&&j>=j172&&j<J172;
+ const soften172=s=>T.MathUtils.smoothstep(Math.min(s,len172-s),0,11.50),
+  half172=s=>.95+soften172(s)*(.103*Math.sin(s*.297)+.059*Math.cos(s*.91)),
+  waveY172=s=>{
+   const y=4.59-.00175*s;
+   const nearEnd=T.MathUtils.smoothstep(Math.min(s,len172-s),0,10.5);
+   return T.MathUtils.lerp(coarseTri(...at172(s))+.15,y,nearEnd);
+  };
+ function vertex172(i,j){
+  const x=X172+gx*i/f172,z=Z172+gz*j/f172,old=coarseTri(x,z);
+  if(!i||!j||i===sizeX172||j===sizeZ172)return old;
+  const [s,d]=project172(x,z),g=Math.abs(d);
+  if(s<0||s>len172||g>=4.5)return old;
+  const y=waveY172(s),w=half172(s),low=y-.37+.034*Math.sin(s*1.41+d*3.47);
+  // A low wet shelf gives way to a bank, then returns to native DGM.
+  const ledge=y+.049,upper=y+.54+.11*Math.sin(s*.49+d*.82);
+  const a=T.MathUtils.lerp(low,ledge,T.MathUtils.smoothstep(g,w*.53,w+.28));
+  const b=T.MathUtils.lerp(a,upper,T.MathUtils.smoothstep(g,w+.18,w+1.35));
+  return T.MathUtils.lerp(old,b,soften172(s)*(1-T.MathUtils.smoothstep(g,2.1,4.49)));
+ }
+ function terrain172(x,z){
+  const u=(x-X172)/gx*f172,v=(z-Z172)/gz*f172,
+   i=Math.max(0,Math.min(sizeX172-1,Math.floor(u))),j=Math.max(0,Math.min(sizeZ172-1,Math.floor(v)));
+  return triH(u-i,v-j,vertex172(i,j),vertex172(i,j+1),vertex172(i+1,j+1),vertex172(i+1,j));
+ }
  const terrainHeight=(x,z)=>{
+  if(valid&&x>=X172&&x<=X172+sizeX172*gx/f172&&z>=Z172&&z<=Z172+sizeZ172*gz/f172)return terrain172(x,z);
   if(valid&&brook138.length===2&&x>=bx138&&x<=Bx138&&z>=bz138&&z<=Bz138)return terrain138(x,z);
   if(valid&&wline105.length===4&&x>=xw105&&x<=xe105&&z>=zw105&&z<=ze105)return riverH105(x,z);
   if(valid&&x>=gx0&&x<=gx1&&z>=gz0&&z<=gz1)return garageHeight52(x,z);
@@ -217,7 +257,7 @@ async function run(renderer){
    terrainTiles35.add(tile);
   }
  }
- makeTerrainTiles35({width:gridW35,depth:gridD35,step:32,type:'Ort',inactive:(i,j)=>localCell(i,j)||garageCell52(i,j)||saubachCell105(i,j)||bridgeCell138(i,j),
+ makeTerrainTiles35({width:gridW35,depth:gridD35,step:32,type:'Ort',inactive:(i,j)=>localCell(i,j)||garageCell52(i,j)||saubachCell105(i,j)||bridgeCell138(i,j)||cell172(i,j),
    point:(i,j)=>({x:left+i*gx,y:datum35(i,j),z:top+j*gz,n:getN35(i,j)})});
  if(td){
   const w=td.cols-1,d=td.rows-1;
@@ -249,6 +289,8 @@ async function run(renderer){
    const x=bx138+i*gx/bf138,z=bz138+j*gz/bf138;
    return {x,z,y:vertex138(i,j),n:normal35(x,z)};
  }});
+ if(valid)makeTerrainTiles35({width:sizeX172,depth:sizeZ172,step:64,type:'Dürnach-Waldsaum',
+  point:(i,j)=>{const x=X172+i*gx/f172,z=Z172+j*gz/f172;return{x,z,y:vertex172(i,j),n:normal35(x,z)};}});
  // Clip overlays against the same coarse and fine terrain triangles.
  function terrainCover(points,offset,uvFun,holes=[],cuts=[]){
   const outer=points.map(([x,z])=>new T.Vector2(x,z));
@@ -284,7 +326,7 @@ async function run(renderer){
    const xs=face.map(p=>p.x),zs=face.map(p=>p.y);
    for(let j=Math.max(0,Math.floor((Math.min(...zs)-top)/gz));j<=Math.min(Math.round((bottom-top)/gz)-1,Math.floor((Math.max(...zs)-top)/gz));j++){
     for(let i=Math.max(0,Math.floor((Math.min(...xs)-left)/gx));i<=Math.min(Math.round((right-left)/gx)-1,Math.floor((Math.max(...xs)-left)/gx));i++){
-     const count=saubachCell105(i,j)?sf105:bridgeCell138(i,j)?bf138:localCell(i,j)?td.f:garageCell52(i,j)?gf:1,dx=gx/count,dz=gz/count;
+     const count=saubachCell105(i,j)?sf105:bridgeCell138(i,j)?bf138:cell172(i,j)?f172:localCell(i,j)?td.f:garageCell52(i,j)?gf:1,dx=gx/count,dz=gz/count;
      for(let jj=0;jj<count;jj++)for(let ii=0;ii<count;ii++){
      const x=left+i*gx+ii*dx,z=top+j*gz+jj*dz;
      if(x+dx<Math.min(...xs)||x>Math.max(...xs)||z+dz<Math.min(...zs)||z>Math.max(...zs))continue;
@@ -304,6 +346,7 @@ async function run(renderer){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g;
  }
+ const motion172={value:0};
  const roadGroup=new T.Group(), aerialBridges=new T.Group(), hydro=new T.Group(), railGroup=new T.Group();
  scene.add(roadGroup,hydro,railGroup,aerialBridges);
  const asphalt=new T.Color(0x74746b),gravel=new T.Color(0xab9f84),waterColor=new T.Color(0x426b70),railColor=new T.Color(0x524f4a);
@@ -313,6 +356,9 @@ async function run(renderer){
   for(const item of items){
    const line=(item.points??[]).map(xy),ww=type==='rail'?2.9:item.width??2, w=ww*.5;
    if(line.length<2)continue;
+   if(valid&&type==='water'&&item===duernach172){
+    line.splice(342,0,at172(0),at172(len172));
+   }
    const color=type==='water'?waterColor:type==='rail'?railColor:/track|path|footway/.test(item.kind)?gravel:asphalt;
    const joinedWater=type==='water'&&item.name==='Saubach';
    const tangents=joinedWater?line.map(([x,z],i)=>{
@@ -328,6 +374,7 @@ async function run(renderer){
    const begin=h(...line[0]),end=h(...line.at(-1)), isBridge=item.bridge;
    for(let i=1;i<line.length;i++){
     const [x0,z0]=line[i-1],[x1,z1]=line[i],dx=x1-x0,dz=z1-z0,len=Math.hypot(dx,dz);if(len<.01)continue;
+    if(valid&&type==='water'&&item===duernach172&&i===343){before+=len;continue;}
     if(joinedWater&&item===wm105&&((wline105.length===4&&i>=26&&i<=28)||(i>=36&&i<=38))){before+=len;continue;}
     const nx=-dz/len*w,nz=dx/len*w;const chunks=Math.ceil(len/(joinedWater?1.15:type==='water'?3:5));
     const offset=type==='water'?.15:type==='rail'?.24:.17;
@@ -336,7 +383,10 @@ async function run(renderer){
      if(ring.every(([x,z])=>x<left||x>right||z<top||z>bottom))continue;
      for(const j of [0,2,1,1,2,3]){
       const [x,z]=edge(...ring[j]), t=ring[j][2]/lenall;
-      const yy=joinedWater?ring[j][3]:!isBridge?h(x,z)+offset:Math.max(h(x,z)+.22,begin*(1-t)+end*t+.25+Math.sin(Math.PI*t)*.22);
+      let yy=joinedWater?ring[j][3]:!isBridge?h(x,z)+offset:Math.max(h(x,z)+.22,begin*(1-t)+end*t+.25+Math.sin(Math.PI*t)*.22);
+      if(valid&&type==='water'&&item===duernach172&&(i===342&&n===chunks-1&&j>=2||i===344&&n===0&&j<2)){
+       yy=waveY172(i===342?0:len172);
+      }
       const shade=joinedWater?.89+.10*Math.sin(x*1.41+z*.44)+.05*Math.cos(x*3.1-z*.67):1;
       pos.push(x,yy,z);rgb.push(color.r*shade,color.g*shade,color.b*shade);
      }
@@ -363,6 +413,8 @@ async function run(renderer){
       float n148=smoothstep(83.,90.,w137.x)*(1.0-smoothstep(101.,108.,w137.x))*smoothstep(-381.5,-375.5,w137.y)*(1.0-smoothstep(-361.,-353.,w137.y));
       float rip148=.5+.24*sin(w137.y*25.4+w137.x*5.2+sin(w137.x*6.3)*2.1)+.18*cos(w137.x*18.6+w137.y*14.1);
       diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*vec3(.39,.61,.51)+vec3(.006,.013,.012)*rip148)*(.93+.19*rip148),n148*.77);
+      float east172=smoothstep(710.,730.,w137.x)*smoothstep(-758.,-707.,w137.y)*(1.-smoothstep(-581.,-553.,w137.y));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.063,.093,.076),east172*.92);
       float rings145=sin(w137.y*43.1+sin(w137.x*19.7+w137.y*.73)*1.8);
       float spark145=pow(max(0., rings145),10.)*.011;
       diffuseColor.rgb+=vec3(.56,.90,.83)*spark145*n145;
@@ -1167,7 +1219,102 @@ async function run(renderer){
   return true;
  }
  surface(roads.filter(r=>r.bridge&&r!==roads[255]&&r!==roads[254]&&r!==roads[115]&&r!==roads[100]&&r!==roads[177]&&r!==roads[178]&&!joinedBridge43(r)),aerialBridges,'road');
- surface(waterways,hydro,'water',.87);surface(tracks,railGroup,'rail');
+ // This surface replaces, rather than covers, the original generic ribbon.
+ function localDuernach172(){
+  if(!valid)return;
+  const g=new T.Group();g.name='Dürnach · Waldsaum mit Wasserkante';hydro.add(g);
+  const V=(s,d,y)=>{const [x,z]=at172(s,d);return new T.Vector3(x,y,z);};
+  const p=[],uv=[],n=Math.ceil(len172/.66);
+  const stations=Array.from({length:n+1},(_,i)=>len172*i/n);
+  const ring=s=>[-1,1].map(t=>V(s,t*half172(s),waveY172(s)));
+  for(let i=1;i<=n;i++){
+   const a=ring(stations[i-1]),b=ring(stations[i]);
+   for(const [j,k] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){
+    p.push(...(j?b:a)[k].toArray());uv.push(stations[i-1+j],k);
+   }
+  }
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+  const waterMat=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,opacity:.91,depthWrite:false,
+   uniforms:{clock172:motion172},
+   vertexShader:`
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vLocal172;varying vec3 vWorld172;
+    void main(){vLocal172=uv;vec4 p=modelMatrix*vec4(position,1.);vWorld172=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;
+     #include <logdepthbuf_vertex>
+    }
+   `,
+   fragmentShader:`
+    #include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform float clock172;varying vec2 vLocal172;varying vec3 vWorld172;
+    void main(){
+     float s=vLocal172.x,t=vLocal172.y,edge=abs(t*2.-1.);
+     vec3 look=normalize(cameraPosition-vWorld172);
+     float phase=clock172*.88;
+     float f=sin(s*7.1+t*5.4-phase*1.8+.51*sin(t*16.1+s*.87));
+     float g=sin(s*13.4-t*5.4-phase*2.35);
+     float k=sin(s*2.2+t*19.0-phase*.91);
+     vec3 normal=normalize(vec3(.051*f+.025*k,1.,.049*g-.017*k));
+     float angle=1.-clamp(dot(look,normal),0.,1.);
+     float reflection=pow(angle,2.45),spark=pow(max(0.,f*.52+g*.31+k*.17),10.);
+     float mottled172=.5+.5*sin(s*.27+t*2.4);
+     vec3 deep=mix(vec3(.026,.052,.041),vec3(.051,.081,.061),mottled172);
+     vec3 sky=mix(vec3(.104,.151,.137),vec3(.203,.255,.255),mottled172);
+     vec3 ink=mix(deep,sky,reflection*.87);
+     ink=mix(ink,vec3(.11,.104,.063),smoothstep(.72,1.0,edge)*.45);
+     ink+=vec3(.055,.078,.073)*spark*(.31+.69*reflection);
+     gl_FragColor=vec4(ink,.91+.045*reflection);
+     #include <logdepthbuf_fragment>
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+    }
+   `});
+  const water=new T.Mesh(geo,waterMat);water.name='Dürnach Waldsaum · bewegte Wasseroberfläche';g.add(water);
+  const strips=[],bounds=[[-1,1],[-1.95,-1],[1,1.95]],material=streetMaterial('gravel_58',1.8,.40,0x765f43);
+  // The outer sediment shading returns gently to the actual air photo.
+  // Opaque meshes and shared DGM triangles avoid a second bank surface.
+  const vec172=p=>'vec2('+p.map(x=>Number(x).toFixed(5)).join(',')+')';
+  material.customProgramCacheKey=()=> 'bank172-photo-taper';
+  material.onBeforeCompile=shader=>{
+   shader.uniforms.aerialBank172=aerialEdgeMap168;shader.uniforms.aerialBankOn172=aerialEdgeOn168;
+   shader.vertexShader='varying vec2 vBank172;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBank172=position.xz;');
+   shader.fragmentShader='varying vec2 vBank172;uniform sampler2D aerialBank172;uniform float aerialBankOn172;\n'+
+    shader.fragmentShader.replace('#include <tonemapping_fragment>', '#include <tonemapping_fragment>\n'+
+     'if(aerialBankOn172>.5){vec2 o172=vBank172-'+vec172(at172(0))+';float u172=dot(o172,'+vec172(U172)+');float d172=abs(dot(o172,'+vec172(N172)+'));'+
+     'float adj172=smoothstep(0.,11.5,min(u172,133.-u172));float w172=.95+adj172*(.103*sin(u172*.297)+.059*cos(u172*.91));'+
+     'float fade172=1.-adj172*(1.-smoothstep(w172*1.14,w172*1.95,d172));'+
+     'vec2 uvB172=(vBank172-'+vec172([left,top])+')/'+vec172([right-left,bottom-top])+';uvB172.y=1.-uvB172.y;'+
+     'gl_FragColor.rgb=mix(gl_FragColor.rgb,texture2D(aerialBank172,uvB172).rgb,fade172);}');
+  };
+  // The sediment strip drapes on the same refined triangles as the bank.
+  for(const [j,[lo,hi]] of bounds.entries()){
+   const low=stations.map(s=>at172(s,lo*half172(s))),high=stations.map(s=>at172(s,hi*half172(s))).reverse(),P=[...low,...high];
+   const q=new T.Mesh(terrainCover(P,.010,(x,z)=>[x*.63,-z*.63]),material);
+   q.name=j?'Dürnach Waldsaum · feuchte Böschung '+j:'Dürnach Waldsaum · mineralisches Bachbett';q.receiveShadow=true;g.add(q);strips.push(q.name);
+  }
+  let seed=17283;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const blades=[],col=[],foliage=[0x697847,0x778452,0x52683f,0x7d824e].map(c=>new T.Color(c)),rush=[];
+  for(let i=0;i<1480;i++){
+   const s=6+rand()*(len172-12),side=i%3===0?-1:1,span=half172(s)+.30+rand()*1.08,d=side*span;
+   if(rand()>.54+.33*Math.sin(s*.44+.66*side))continue;
+   const [x,z]=at172(s,d),y=h(x,z),H=.14+rand()**1.45*.61;
+   if(y<waveY172(s)+.06)continue;
+   rush.push({x,z,s,d});
+   for(let j=0;j<4;j++){
+    const a=rand()*6.283,e=.020+rand()*.035,b=Math.cos(a)*e,c=Math.sin(a)*e,k=H*(.4+rand()*.6);
+    blades.push(x-b,y+.018,z-c,x+b,y+.016,z+c,x+b*4.2,y+k,z+c*3.5);
+    const t=foliage[(i+j)%4];for(let q=0;q<3;q++)col.push(...t.clone().multiplyScalar(.69+q*.17).toArray());
+   }
+  }
+  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(blades,3));
+  gg.setAttribute('color',new T.Float32BufferAttribute(col,3));gg.computeVertexNormals();
+  const brush=new T.Mesh(gg,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness:.93}));
+  brush.name='Dürnach Waldsaum · Seggen und Uferrandgras';g.add(brush);
+  g.userData.duernach172={length:len172,stations,half172,at172,project172,waveY172,h,rush,strips};
+ }
+ surface(waterways,hydro,'water',.87);localDuernach172();surface(tracks,railGroup,'rail');
 // Street View August 2023 / DOP20, reconstructed visual dimensions, not surveyed.
 function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  const group=new T.Group();group.name='Bachstraße · Geländer und Geranienkästen';scene.add(group);
@@ -23607,6 +23754,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
+ $('schiessberg172View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const [x,z]=at172(57,4.45),y=h(x,z),[tx,tz]=at172(75,0);
+  camera.fov=innerWidth<innerHeight?79:63;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.01,z);controls.target.set(tx,waveY172(75)+.40,tz);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
  $('schiessberg171View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=694.55,z=-648.65,y=h(x,z);
@@ -24721,6 +24875,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
  reset();
  let last=performance.now(),frame=0;
  renderer.setAnimationLoop(now=>{
+  motion172.value=now*.001;
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   camera.getWorldDirection(f);f.y=0;f.normalize();r.crossVectors(f,up).normalize();
   if(flight){

@@ -881,3 +881,14 @@ Knoten an die Äpfinger Straße an. Der sichtbare Einlauf hat eine echte
 Aussparung und elf getrennte Gitterstäbe neben dem runden Schachtdeckel.
 Die genauen Einbaupositionen sind visuell angenähert. Keine parkenden
 Fahrzeuge oder Straßenmarkierungen aus dem Foto übernommen.
+
+## 2.20 · Holzgiebel am Grotteweg
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1528639,9.8662891&heading=17&pitch=7)
+zeigt dunkle senkrechte Bretter und zwei schmale obere Fenster, weißen
+Putz unten, zwei unterschiedlich gefärbte Ziegeldachabschnitte,
+geneigtes Dachglas, zwei Kamine, einen Lattenzaun und geschnittenen
+Bewuchs. Die Bretter sind einzelne Geometrien und unterbrechen sich
+an den Fensteröffnungen. Die Dachkonturen stammen aus LoD2; Öffnungsmaße,
+Dachglas-Aufteilung und genaue Zubehörpositionen sind angenähert.
+Für das Dachglas ist aus dem Panorama keine Nutzung bestimmt worden.

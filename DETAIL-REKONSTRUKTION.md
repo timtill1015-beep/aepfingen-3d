@@ -861,3 +861,13 @@ Rollladen, Laibungen und Fensterbänke sind räumlich ausgeführt. Genaue
 Öffnungsmaße und Materialfarben sind visuell angenähert. Der Straßenbelag
 setzt am östlichen Abschnitt an und wurde am schmalen Giebelabschnitt mit
 dem DOP20 abgeglichen; Kleinsteinpflaster liegt außerhalb der Fahrbahn.
+
+## 2.18 · Graues Nachbarhaus mit Schleppgaube
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1528948,9.8661621&heading=315&pitch=6)
+zeigt eine breite Schleppgaube mit drei Fenstern, darunter drei geschlossene
+Rollläden und ein liegendes Kellerfenster. Das LoD2-Straßendach wurde
+unter der Gaube geöffnet und die Traufe neu modelliert; der LoD2-First
+bleibt erhalten. Blechwangen, Falze, Sparrenköpfe, Rinne und Fallrohr
+sind Geometrie. Pflaster und einzelne Randsteine folgen der Kurve.
+Öffnungsmaße und Traufhöhe sind rekonstruiert, nicht vermessen.

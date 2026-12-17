@@ -160,3 +160,7 @@ Ergänzt das dunkle Giebelhaus c21ur mit 19 Wand- und zwei Dachflächen aus dem 
 ### 1.54 – Am Schießberg: hinterer Hof
 
 Verlängert den befestigten Hof vom vorhandenen Stichwegabschluss rund 23 m bis zum Doppelbau c21uj/c21um und ergänzt den kleineren Bau c21un. Gelände folgt DGM; Grundrisse, Flachdach-Höhen und Versatz des Doppelbaus folgen LGL LoD2, Bodenaufteilung folgt DOP20. Rinnen, Fallrohre und flache Dachblenden sind getrennte 3D-Teile. Die genaue Tor- und Türteilung ist aus dem Luftbild nicht belegbar und bleibt offen. Der Hof ist kein zusätzlicher OSM-Straßenabschnitt. `node scripts/check-schiessberg154.mjs` prüft den gemeinsam genutzten Anschlussrand, Modellflächen und mögliche Überlagerungen.
+
+### 1.55 – Am Schießberg: zwei Giebel und Hanggärten
+
+Amtliche LGL-LoD2-Geometrie der Wohnhäuser c21ul und c21uB und des Gartenbaus i6yCf ersetzt einfache Modellflächen: 22 Wandflächen, sechs Dachflächen, profilierte Firste, Rinnen, Fallrohre und geländeangepasste Sockel. DOP20 zeigt einen begrünten diagonalen Grundstücksrand und eine schmale helle Fläche an der Westwand von c21ul. Die Hecke folgt diesem Verlauf mit einzeln modellierten Ästen und Blättern. Kein neuer Straßenzug, keine erfundenen Fenster, Dachfenster oder Solarpaneele. `node scripts/check-schiessberg155.mjs` prüft die Übergänge und Überlagerungen.

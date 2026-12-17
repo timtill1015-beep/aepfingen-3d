@@ -871,3 +871,13 @@ unter der Gaube geöffnet und die Traufe neu modelliert; der LoD2-First
 bleibt erhalten. Blechwangen, Falze, Sparrenköpfe, Rinne und Fallrohr
 sind Geometrie. Pflaster und einzelne Randsteine folgen der Kurve.
 Öffnungsmaße und Traufhöhe sind rekonstruiert, nicht vermessen.
+
+## 2.19 · Einmündung Grotteweg
+
+Die abgerundete Pflasterecke, der gegenüberliegende Saum und die
+Entwässerung folgen der [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1528639,9.8662891&heading=352&pitch=-4)
+und dem amtlichen DOP20. Der Grotteweg schließt an seinem gemeinsamen
+Knoten an die Äpfinger Straße an. Der sichtbare Einlauf hat eine echte
+Aussparung und elf getrennte Gitterstäbe neben dem runden Schachtdeckel.
+Die genauen Einbaupositionen sind visuell angenähert. Keine parkenden
+Fahrzeuge oder Straßenmarkierungen aus dem Foto übernommen.

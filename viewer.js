@@ -1172,6 +1172,8 @@ async function run(renderer){
   return kreuzFork195(C,[[161,xy(roads[161].points[1]),2.64,.77],[186,A[0],3.7,1.33],[187,A[2],2.20,1.34]]);
  })();
  const hangPolys195=new Map([161,162,186].map(id=>[id,[]])),masks195=[],cornerMasks198=[],laneMasks199=[],southernMasks200=[],laneMasks202=[],bergMasks203=[],bergMasks204=[],bergMasks205=[],bergMasks206=[],bergMasks210=[],bergMasks211=[],bergMasks212=[],bergMasks213=[],bergMasks214=[];
+ const drainCenter219=[797.91,192.53],drainPoly219=[[-.321,-.231],[.321,-.231],[.321,.231],[-.321,.231]].map(([u,d])=>[drainCenter219[0]+u*.863-d*.505,drainCenter219[1]+u*.505+d*.863]);
+ const keepRoad219=[],roadBox219=[[777,148],[814,148],[814,199],[777,199]];
  const keepRoad217=[],roadBox217=[[721.47,165],[815,165],[815,217],[721.47,217]];
  const keepRoad215={main:[],lane:[],walk:[]},roadBox215=[[602,158],[724,158],[724,218],[602,218]];
  const keepRoad214=[],roadBox214=[[568,177],[602,177],[602,202],[568,202]];
@@ -1783,6 +1785,13 @@ async function run(renderer){
       for(const q of in217)if(q.length>=3)keepRoad217.push(q);
      }
      footprint64=footprint64.flatMap(Q=>outside67(Q,roadBox217));
+    }
+    if(item===roads[27]&&hitWest82(boundsWest82([a,b,c,d]),[777,814,148,199])){
+     for(const tri of footprint64){
+      const in219=cutZ178(tri,777,1,0).flatMap(Q=>cutZ178(Q,814,-1,0)).flatMap(Q=>cutZ178(Q,148,1,1)).flatMap(Q=>cutZ178(Q,199,-1,1));
+      for(const q of in219)if(q.length>=3)keepRoad219.push(q);
+     }
+     footprint64=footprint64.flatMap(Q=>outside67(Q,roadBox219));
     }
     for(const tri of footprint64){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
@@ -6326,7 +6335,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   fascia([770.1,21.25,183.03],[770.38,25.53,179.45]);fascia([770.38,25.53,179.45],[770.70,20.96,175.59]);fascia([770.18,21.23,183.06],[778.69,21.23,183.75]);
   const cuts=[];
   for(const r of keepRoad217){
-   const geom=terrainCover(r,.035,(x,z)=>[x*.62,z*.62],[],cuts);
+   const geom=terrainCover(r,.035,(x,z)=>[x*.62,z*.62],[],[...cuts,drainPoly219]);
    if(!geom.attributes.position.count){geom.dispose();continue;}
    const m=new T.Mesh(geom,asphalt);m.name='Äpfinger Straße · lückenlose Textur bis hinter den Straßengiebel';m.receiveShadow=true;g.add(m);stats.road.push(m);cuts.push(r);
   }
@@ -6436,7 +6445,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   for(const [A,B] of [[P(-.12,eave-.024,.27),P(L+.20,eave-.024,.27)],[P(L+.05,eave-.08,.13),P(L-.11,eave-.42,.085)],
    [P(L-.11,eave-.42,.085),P(L-.11,Math.max(15.96,h(...[P(L,0)[0],P(L,0)[2]]))+.20,.085)]])
    stats.gutters.push(pipe('Traufrinne und Fallrohr',A,B,.056,zinc));
-  const paved=[[780.80,184.04],[786.21,184.49],[789.02,185.85],[792.90,188.51],[792.43,189.41],[789.28,187.54],[786.06,185.70],[781.13,185.10]];
+  const paved=[[780.80,184.04],[786.21,184.49],[787.30,185.015],[787.30,186.41],[786.06,185.70],[781.13,185.10]];
   const G=terrainCover(paved,.037,(x,z)=>[x*.67,z*.67],[],keepRoad217);
   const m=new T.Mesh(G,pavers);m.name='Kleinsteinpflaster bis zur Kurve';m.receiveShadow=true;g.add(m);stats.paving=m;
   // Short kerb segments rather than a curb drawn across the road.
@@ -6453,13 +6462,84 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    const [a,b]=[trail[i-1],trail[i]],L2=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L2/.68),dx=(b[0]-a[0])/L2,dz=(b[1]-a[1])/L2;
    for(let j=0;j<n;j++){
     const t=(j+.50)/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
-    if(occupied(x,z)||occupied(x+dz*.06,z-dx*.06)||occupied(x-dz*.06,z+dx*.06))continue;
+    if(x>=787.26||occupied(x,z)||occupied(x+dz*.06,z-dx*.06)||occupied(x-dz*.06,z+dx*.06))continue;
     const k=new T.Mesh(new T.BoxGeometry(L2/n-.008,.065,.114),curb);k.name='Einzelner Randstein am gepflasterten Saum';k.position.set(x,h(x,z)+.041,z);k.rotation.y=-Math.atan2(dz,dx);k.receiveShadow=true;g.add(k);stats.curbs.push(k);
    }
   }
   g.userData.grotte218=stats;return id;
  }
  const dormId218=schleppgaube218();
+ function grotteknoten219(){
+  const g=new T.Group();g.name='Einmündung Grotteweg · Pflasterbogen und Entwässerung';scene.add(g);
+  const roadM=streetMaterial('asphalt_04',2.25,.42,0xa9a49a),
+   walkM=streetMaterial('setts_61',1.64,.42,0xbfb5a7),plainM=streetMaterial('concrete_pavers',1.78,.41,0xaaa79d);
+  const M=(color,r=.82,m=0)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,side:T.DoubleSide});
+  const concrete=M(0xb4b0a1),black=M(0x232521,.95),iron=M(0x41403a,.67,.35),rust=M(0x77705e,.73,.31),metal=M(0x6a6b60,.63,.36);
+  const stats={road:[],walk:[],curbs:[],drain:{parts:[],q:drainPoly219},manhole:null,h},
+   triang=q=>T.ShapeUtils.triangulateShape(q.map(a=>new T.Vector2(...a)),[]).map(t=>t.map(i=>q[i]));
+  const rdCuts=[...keepRoad217,drainPoly219],newCuts=[];
+  function ground(name,q,mt,cuts,offset=.035){
+   const geo=terrainCover(q,offset,(x,z)=>[x*.62,z*.62],[],cuts);
+   if(!geo.attributes.position.count){geo.dispose();return;}
+   const m=new T.Mesh(geo,mt);m.name=name;m.receiveShadow=true;g.add(m);return m;
+  }
+  const hub=[[789.63,184.04],[791.23,182.72],[794.98,183.17],[797.82,184.75],[800.83,186.83],
+   [801.49,189.31],[803.17,191.99],[803.77,196.88],[800.57,197.08],[794.38,195.33],[789.47,192.41],[790.34,190.00]];
+  for(const q of [...keepRoad219,...triang(hub)]){
+   const m=ground('Grotteweg · durchgehende asphaltierte Einmündung',q,roadM,[...rdCuts,...newCuts]);
+   if(m){stats.road.push(m);newCuts.push(q);}
+  }
+  const previousPavers=[[780.80,184.04],[786.21,184.49],[787.30,185.015],[787.30,186.41],[786.06,185.70],[781.13,185.10]];
+  const pavement=[
+   ['Kleinsteinpflaster · gerundete Westecke',[[784.87,184.39],[786.22,184.55],[786.95,180.44],[787.43,177.90],[788.44,178.06],[789.45,180.67],[790.94,182.74],[792.76,184.41],[793.51,185.64],[793.59,186.93],[794.17,189.53],[792.0,191.0],[789.97,189.97],[787.50,188.91],[784.94,187.09]],walkM],
+   ['Gehweg · östlicher Rand der Einmündung',[[796.31,179.75],[798.05,179.24],[799.36,180.52],[800.37,182.36],[801.01,184.30],[802.67,186.31],[804.34,188.61],[807.88,190.83],[810.23,192.54],[809.65,193.50],[806.63,192.03],[803.52,190.43],[801.41,188.67],[799.73,185.82],[797.94,183.14]],plainM]
+  ];
+  for(const [name,q,mt] of pavement){
+   const m=ground(name,q,mt,[...rdCuts,...newCuts,...triang(previousPavers)],.036);
+   if(m)stats.walk.push(m);
+  }
+  const roadAt=(x,z)=>[...keepRoad217,...keepRoad219,hub].some(q=>{
+   let inside=false;
+   for(let j=0,k=q.length-1;j<q.length;k=j++){
+    const [xa,za]=q[j],[xb,zb]=q[k];if((za>z)!==(zb>z)&&x<(xb-xa)*(z-za)/(zb-za)+xa)inside=!inside;
+   }
+   return inside;
+  });
+  const lines=[
+   [[788.4,178.20],[789.00,180.14],[789.85,181.63],[790.98,182.94],[791.81,184.16],[792.35,185.36],[792.58,186.55],[792.41,187.76],[791.82,188.75],[790.81,189.26],[789.61,188.97],[787.75,188.34]],
+   [[798.31,179.91],[799.46,181.23],[800.18,182.85],[801.54,185.32],[802.78,187.20],[804.99,189.17],[807.21,190.81],[809.36,192.36]]
+  ];
+  for(const line of lines)for(let i=1;i<line.length;i++){
+   const [a,b]=[line[i-1],line[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,n=Math.ceil(L/.42);
+   for(let j=0;j<n;j++){
+    const ts=(j+.50)/n,x=a[0]+(b[0]-a[0])*ts,z=a[1]+(b[1]-a[1])*ts;
+    if(roadAt(x,z)||roadAt(x+dz*.06,z-dx*.06)||roadAt(x-dz*.06,z+dx*.06))continue;
+    const m=new T.Mesh(new T.BoxGeometry(L/n-.007,.060,.094),concrete);
+    m.name='Einzeln gesetzter Randstein am Grotteweg';m.position.set(x,h(x,z)+.043,z);m.rotation.y=-Math.atan2(dz,dx);m.receiveShadow=true;g.add(m);stats.curbs.push(m);
+   }
+  }
+  const [x,z]=drainCenter219,dy=h(x,z);
+  const S=(u,d)=>[x+u*.863-d*.505,z+u*.505+d*.863],metals=[];
+  function bx(name,u,d,w,l,t,y,mt){
+   const [X,Z]=S(u,d),m=new T.Mesh(new T.BoxGeometry(w,t,l),mt);m.name=name;
+   m.position.set(X,y,Z);m.rotation.y=-Math.atan2(.505,.863);m.receiveShadow=true;g.add(m);return m;
+  }
+  stats.drain.bottom=bx('Einlauf · dunkel versenkter Schachtboden',0,0,.62,.44,.037,dy-.11,black);
+  for(const u of [-.293,.293])stats.drain.parts.push(bx('Einlauf · Gussrahmen',u,0,.027,.432,.048,dy+.021,rust));
+  for(const d of [-.202,.202])stats.drain.parts.push(bx('Einlauf · Gussrahmen',0,d,.61,.039,.048,dy+.021,rust));
+  for(let j=-5;j<=5;j++)stats.drain.parts.push(bx('Einlauf · einzelner Gitterstab',j*.047,0,.018,.387,.030,dy+.030,iron));
+  const X=797.29,Z=191.47,Y=h(X,Z);
+  const ring=(r1,r2,color,height)=>{const m=new T.Mesh(new T.RingGeometry(r1,r2,40),color);m.rotation.x=-Math.PI/2;m.position.set(X,Y+height,Z);m.receiveShadow=true;g.add(m);return m;};
+  stats.manhole=ring(.24,.33,rust,.060);stats.manhole.name='Gusseiserner Revisionsdeckel · Außenring';
+  ring(0,.248,iron,.064);
+  for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++){
+   if(j*j+k*k>11)continue;
+   const o=new T.Mesh(new T.BoxGeometry(.035,.007,.012),metal);o.name='Revisionsdeckel · Riffelung';o.position.set(X+j*.067,Y+.070,Z+k*.067);o.rotation.y=.72;g.add(o);
+  }
+  g.userData.knoten219=stats;
+ }
+ grotteknoten219();
+
 
 
 
@@ -28766,6 +28846,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=711.5,z=58.6,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(719.72,26.80,49.60);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('grotte219View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=795.92,z=197.75,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:61;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.63,z);controls.target.set(794.70,h(794.70,185.55)+1.62,185.55);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('gaube218View').onclick=()=>{

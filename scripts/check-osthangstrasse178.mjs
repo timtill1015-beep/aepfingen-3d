@@ -32,9 +32,9 @@ frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 assert.equal(typeof els.get('schiessberg178View').onclick,'function');
 const g=scene.getObjectByName('Dürnach · Osthangstraße und Parallelweg');
-const [asphalt,path,link,west,east,spur181]=g.children;
-const {regions178,lo178,hi178,h,lift,west179,east179,top181,loop182}=g.userData.hang178;
-assert.equal(g.children.length,6);
+const [asphalt,path,link,west,east,spur181,field183]=g.children;
+const {regions178,lo178,hi178,h,lift,west179,east179,top181,loop182,cap183,path183}=g.userData.hang178;
+assert.equal(g.children.length,7);
 assert.ok(asphalt.name.includes('Fahrbahn')&&path.name.includes('Parallelweg')&&link.name.includes('Verbindungsweg'));
 assert.ok(regions178.get(230).length>0);
 const regular=scene.getObjectByName('Straßen · an Geländedreiecke angepasst');
@@ -207,3 +207,41 @@ for(const [id,m] of [[95,asphalt],[228,path]]){
  assert.equal(query(regular,...q).length,0,`duplicate standard geometry in schematic mode ${id}`);
 }
 console.log(`${count} draped surface probes, 8 exact cap checks, ${linkHits} connector probes, grass separator clear, no duplicate standard routes`);
+
+assert.equal(typeof els.get('schiessberg183View').onclick,'function');
+assert.equal(field183.geometry.attributes.tread183.count,field183.geometry.attributes.position.count);
+assert.ok(path183.b-path183.a>420&&path183.b-path183.a<540,`${path183.b-path183.a}`);
+let fieldProbes=0,maxY=0;
+for(let s=path183.a+1.613;s<path183.b-.82;s+=.947){
+ for(const d of [-.61,.043,.66]){
+  const [x,z]=path183.at(s,d);
+  if(x>=east179-.02||z>=cap183-.02)continue;
+  const hit=query(g,x,z,true);
+  assert.equal(hit.length,1,`field-track coverage at ${s} ${d}`);
+  assert.ok(hit[0].object===field183);
+  assert.equal(query(regular,x,z).length,0);
+  maxY=Math.max(maxY,Math.abs(hit[0].point.y-h(x,z)-lift));
+  fieldProbes++;
+ }
+}
+assert.ok(fieldProbes>1300&&maxY<.002);
+const F=world(14),qa=atZ(F,cap183-.034).C,qb=atZ(F,cap183+.034).C;
+assert.equal(query(field183,...qa).length,1);
+assert.equal(query(regular,...qa).length,0);
+assert.equal(query(field183,...qb).length,0);
+assert.equal(query(regular,...qb).length,1);
+assert.equal(query(field183,...path183.at(path183.b-.035)).length,1);
+assert.equal(query(field183,...path183.at(path183.b+.035)).length,0);
+for(let x=941.31;x<1065;x+=1.17){
+ const [s,d]=path183.nearest(x,-797.12);
+ const [tx,tz]=path183.at(s,-5.7);
+ assert.equal(query(field183,tx,tz).length,0);
+}
+const grass183=scene.getObjectByName('Osthang · Gras und Kräuter am Ackerrain').userData.rain183.plants;
+assert.ok(grass183.length>=800&&grass183.length<2900);
+for(let i=0;i<grass183.length;i+=4){
+ const {x,y,z,d}=grass183[i];
+ assert.ok(Math.abs(d)>=1.17&&y===h(x,z));
+ assert.equal(query(field183,x,z).length,0);
+}
+console.log(`${(path183.b-path183.a).toFixed(1)} m, ${fieldProbes} route/height probes, ${grass183.length} clear verge plants, exact boundary joins`);

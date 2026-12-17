@@ -278,3 +278,7 @@ Vom Nordhof führt die helle Wirtschaftswegspur weitere rund 164 m nach Osten bi
 ### 1.82 · Wegschleife und Grüninsel am östlichen Modellrand
 
 Der nördliche Abzweig ist nun über weitere rund 156 m bis durch die komplette knapp 123 m lange Schleife als 3D-Oberfläche ausgearbeitet. Die Breite folgt dem sichtbaren Luftbild: enger am Nordbogen, breiter auf dem südlichen Querstück. Drei gerundete Arme treffen am gemeinsamen OSM-Knoten auf exakt denselben Geländerippen. Die üppigere Grüninsel und die zweite begrünte Mulde bleiben frei vom Wegbelag; bodennaher Bewuchs und weiche Erdpartien sind modelliert, nicht einzeln kartiert. Die sichtbaren, aber nicht belegten Spuren außerhalb des Wegs wurden nicht als weitere Straße ausgegeben. Menü: **Dürnach · Wegschleife und Grüninsel**.
+
+### 1.83 · Ackerrandweg hinter dem Gehölzsaum
+
+501 m des separaten Wirtschaftswegs um den östlichen Acker sind als geländebündige 3D-Spur ausgearbeitet, vom südlichen Übergang bis zur östlichen Modellkante. Die kartierte Breite von 2 m bleibt unter der Baumreihe durchgängig erhalten. Helle Fahrspuren, ein unregelmäßiger Grasrand und einzelne modellierte Halme geben dem schmalen Weg Tiefe; der Belag wird nach dem DOP20 nicht als Asphalt ausgegeben. Der Wirtschaftsweg vom Nordhof bleibt innerhalb der Geländekante davon getrennt. Ihre gemeinsame kartierte Verbindung liegt weiter östlich außerhalb des Modells. Menü: **Dürnach · Ackerrandweg hinter dem Gehölzsaum**.

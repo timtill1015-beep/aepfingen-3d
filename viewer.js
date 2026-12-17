@@ -1152,7 +1152,8 @@ async function run(renderer){
  const grotte195=(()=>{const A=roads[186].points.slice(-3).map(xy),C=A[1];
   return kreuzFork195(C,[[161,xy(roads[161].points[1]),2.64,.77],[186,A[0],3.7,1.33],[187,A[2],2.20,1.34]]);
  })();
- const hangPolys195=new Map([161,162,186].map(id=>[id,[]])),masks195=[],cornerMasks198=[],laneMasks199=[],southernMasks200=[],laneMasks202=[],bergMasks203=[],bergMasks204=[],bergMasks205=[],bergMasks206=[],bergMasks210=[],bergMasks211=[],bergMasks212=[];
+ const hangPolys195=new Map([161,162,186].map(id=>[id,[]])),masks195=[],cornerMasks198=[],laneMasks199=[],southernMasks200=[],laneMasks202=[],bergMasks203=[],bergMasks204=[],bergMasks205=[],bergMasks206=[],bergMasks210=[],bergMasks211=[],bergMasks212=[],bergMasks213=[];
+ const keepRoad213=[],roadBox213=[[519,203],[549,203],[549,246],[519,246]];
  const keepRoad212=[],roadBox212=[[477,180.7],[514,180.7],[514,209.6],[477,209.6]];
 
 
@@ -1711,12 +1712,20 @@ async function run(renderer){
     if([a,c,d,b].some(([x,z])=>x>439&&x<503&&z>149&&z<172))bergMasks210.push([a,c,d,b]);
     if([a,c,d,b].some(([x,z])=>x>428&&x<483&&z>163&&z<213))bergMasks211.push([a,c,d,b]);
     if([a,c,d,b].some(([x,z])=>x>475&&x<511&&z>182&&z<211))bergMasks212.push([a,c,d,b]);
+    if([a,c,d,b].some(([x,z])=>x>502&&x<550&&z>192&&z<246))bergMasks213.push([a,c,d,b]);
     if([roads[147],roads[72],roads[187],roads[197],roads[25],roads[23]].includes(item)&&hitWest82(boundsWest82([a,b,c,d]),[477,514,180.7,209.6])){
      for(const tri of footprint64){
       const in212=cutZ178(tri,477,1,0).flatMap(Q=>cutZ178(Q,514,-1,0)).flatMap(Q=>cutZ178(Q,180.7,1,1)).flatMap(Q=>cutZ178(Q,209.6,-1,1));
       for(const Q of in212)if(Q.length>=3)keepRoad212.push({Q,walk:item===roads[197]||item===roads[25]});
      }
      footprint64=footprint64.flatMap(Q=>outside67(Q,roadBox212));
+    }
+    if(item===roads[182]&&hitWest82(boundsWest82([a,b,c,d]),[519,549,203,246])){
+     for(const tri of footprint64){
+      const in213=cutZ178(tri,519,1,0).flatMap(Q=>cutZ178(Q,549,-1,0)).flatMap(Q=>cutZ178(Q,203,1,1)).flatMap(Q=>cutZ178(Q,246,-1,1));
+      for(const Q of in213)if(Q.length>=3)keepRoad213.push(Q);
+     }
+     footprint64=footprint64.flatMap(Q=>outside67(Q,roadBox213));
     }
     for(const tri of footprint64){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
@@ -5882,6 +5891,92 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   g.userData.knoten212=stat;
  }
  suedknoten212();
+ function hofL266213(){
+  const ids=['DEBW_001000iiBCG','DEBW_001000c2nAV','DEBW_001000c2nAU','DEBW_001000c2nST'],houses=ids.map(id=>city.find(b=>b[0]===id));if(houses.some(b=>!b))return new Set();
+  const g=new T.Group();g.name='L266 Süd · mehrteilige Dachgruppe und Zufahrt';scene.add(g);
+  const W=streetMaterial('plastered_wall',2.45,.19,0xe4ddcc),low=streetMaterial('plastered_wall',2.45,.23,0xd1c2a8),roof=streetMaterial('roof_tiles_14',1.80,.44,0xffffff),
+   court=streetMaterial('concrete_pavers',1.70,.47,0xd0c8b7),soil=streetMaterial('gravel_58',1.77,.41,0xbeb39b),grass=streetMaterial('grass_path_2',2.31,.45,0x899957);
+  roof.customProgramCacheKey=()=> 'l266-sued213-tonziegel';
+  roof.onBeforeCompile=sh=>sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   float rr213=dot(diffuseColor.rgb,vec3(.29,.55,.16));diffuseColor.rgb=mix(vec3(.123,.047,.028),vec3(.63,.291,.156),pow(clamp(rr213*1.52,0.,1.),.86));`);
+  const M=(color,r=.79,m=0)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m,side:T.DoubleSide});
+  const dark=M(0x47483f,.71,.18),pvM=[0x3e5260,0x344c59,0x426371].map(x=>M(x,.38,.27));
+  const stats={roofs:[],wall:[],patio:[],pv:[],hedge:null,h},v=q=>new T.Vector3(...q),
+   pts=r=>Array.from({length:r.length/3},(_,j)=>r.slice(3*j,3*j+3));
+  const tr=Q=>T.ShapeUtils.triangulateShape(Q.map(t=>new T.Vector2(...t)),[]).map(t=>t.map(i=>Q[i]));
+  function face(name,r,mat,U=([x,y,z])=>[(x*.89-z*.46)*.61,y*.66]){
+   const b={positions:[],colors:[],owners:[]};if(!addSurface(r.map(p=>p.flat()),b,new T.Color(0xffffff),0))return;
+   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(b.positions,3));G.setAttribute('uv',new T.Float32BufferAttribute(b.positions.flatMap((_,i)=>i%3?[]:U(b.positions.slice(i,i+3))),2));G.computeVertexNormals();
+   const m=new T.Mesh(G,mat);m.name=name;m.castShadow=true;m.receiveShadow=true;g.add(m);return m;
+  }
+  for(const [house,B] of houses.entries())for(const [i,[k,r]] of B[3].entries()){
+   const P=pts(r[0]);if(k===1){
+    const m=face('LoD2 · verputzte Wand; verdeckte Details bleiben offen',r.map(pts),house===0||house===3?low:W);if(m)stats.wall.push(m);
+    // Couple each free bottom edge to the hillside using the same wall plane.
+    const bottom=Math.min(...P.map(q=>q[1])),l=P.filter(q=>Math.abs(q[1]-bottom)<.001);
+    if(l.length===2&&bottom<32){
+     const [a,b]=l,len=Math.hypot(a[0]-b[0],a[2]-b[2]),n=Math.ceil(len/.61),skirt=[a,b];
+     for(let q=n;q>=0;q--){const t=q/n,x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;skirt.push([x,Math.min(bottom-.012,h(x,z)-.13),z]);}
+     if(len>.1)face('Gebäudesockel · bis zum Hang geschlossen',[skirt],house===0||house===3?low:W);
+    }continue;
+   }
+   const o=v(P[0]),u=v(P[1]).sub(o).normalize(),w=P.slice(2).map(p=>v(p).sub(o).cross(u)).sort((a,b)=>b.lengthSq()-a.lengthSq())[0].normalize().cross(u);
+   const tex=P=>{const d=v(P).sub(o);return [d.dot(u)*.61,d.dot(w)*.61];};
+   const m=face(house===0?'Niedriger Anbau · beibehaltenes Pultdach':house===3?'Seitlicher Flügel · einseitige Dachneigung':'Hofgruppe · rote Dachziegel nach DOP20',r.map(pts),roof,tex);stats.roofs.push({i,m,P,house});
+  }
+  const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+  const sample=(x,z,M)=>{ray.set(new T.Vector3(x,52,z),down);return ray.intersectObject(M,false)[0]?.point.y;};
+  for(const [k,[i,x,z,nx,ny,w,d]] of [[16,524.30,234.05,4,4,.83,.97],[17,530.20,232.10,4,4,.84,.91],[16,529.57,242.66,3,3,.72,.69]].entries()){
+   const R=stats.roofs.find(q=>q.house===2&&q.i===i).m;R.updateMatrixWorld(true);
+   const p=(s,t)=>[x+.908*s+.419*t,z-.419*s+.908*t];
+   for(let j=0;j<ny;j++)for(let a=0;a<nx;a++){
+    const u=a*w,t=j*d,shape=[[u,t],[u+w-.035,t],[u+w-.035,t+d-.044],[u,t+d-.044]],P=shape.map(([s,t])=>p(s,t)).map(([x,z])=>[x,sample(x,z,R),z]);
+    if(!P.every(q=>Number.isFinite(q[1])))continue;
+    const c=T.MathUtils.clamp((k+a+j)%3,0,2);
+    const frame=face('DOP20 · flacher Modulrahmen',[P.map(([x,y,z])=>[x,y+.065,z])],dark),
+     cell=face('DOP20 · separat modelliertes Solarmodul',[P.map(([x,y,z],i)=>[T.MathUtils.lerp(x,P[(i+2)%4][0],.026),y+.078,T.MathUtils.lerp(z,P[(i+2)%4][2],.026)])],pvM[c]);
+    if(frame&&cell)stats.pv.push({frame,cell,R,k});
+   }
+  }
+  const zones=[
+   ['DOP20 · Hof vor dem niedrigen Anbau',[[524.09,213.32],[531.85,212.84],[535.69,222.89],[536.88,228.63],[534.39,230.45],[531.35,229.38],[525.86,222.90],[522.45,220.3]],court],
+   ['DOP20 · befestigter Ansatz der Zufahrt',[[529.31,211.45],[533.15,211.65],[536.02,219.22],[535.61,222.73],[533.76,221.34]],soil],
+   ['L266 · Grünsaum vor der geschnittenen Hecke',[[505.03,207.89],[512.21,205.81],[522.57,203.20],[535.08,200.16],[541.69,197.91],[543.00,204.15],[533.08,207.67],[527.31,211.29],[514.04,215.18],[506.64,215.19]],grass]
+  ];
+  const feet=stats.roofs.flatMap(({P})=>tr(P.map(([x,,z])=>[x,z])));
+  const service213=streetMaterial('asphalt_04',2.45,.39,0xa7a29a);
+  stats.service=[];
+  for(const Q of keepRoad213){
+   const G=terrainCover(Q,.035,(x,z)=>[x*.66,z*.66],[],feet);if(G.attributes.position.count===0){G.dispose();continue;}
+   const m=new T.Mesh(G,service213);m.name='Hofgruppe · durchgehende östliche Zufahrtsstraße';m.receiveShadow=true;g.add(m);stats.service.push(m);
+  }
+
+  for(const [i,[name,Q,mat]] of zones.entries()){
+   const m=new T.Mesh(terrainCover(Q,.035,(x,z)=>[x*.66,z*.66],[],[...bergMasks213,...feet,...zones.slice(0,i).flatMap(([,q])=>tr(q))]),mat);m.name=name;m.receiveShadow=true;g.add(m);stats.patio.push(m);
+  }
+  const line=[[505.5,209.08],[511.79,207.55],[519.64,205.98],[526.65,204.37],[532.66,203.14]],
+   pal=[0x39502b,0x465b31,0x526737,0x657742,0x79894d].map(x=>new T.Color(x)),leaf=[],color=[];
+  let seed=2130731;const rn=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  for(let i=1;i<line.length;i++){
+   const [a,b]=[line[i-1],line[i]],L=Math.hypot(a[0]-b[0],a[1]-b[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
+   for(let s=.07;s<L;s+=.102){
+    const X=a[0]+s*dx,Z=a[1]+s*dz,base=h(X,Z);
+    for(let n=0;n<56;n++){
+     const rr=rn(),d=(rn()-.50)*1.13,l=.037+rn()*.093,k=rn()*6.283,
+      y=base+.05+rr*(1.71+.12*Math.sin(X*.11));const P=[X-dz*d+(rn()-.5)*.216,y,Z+dx*d+(rn()-.5)*.216],
+      u=[Math.cos(k)*l,.018+rn()*.038,Math.sin(k)*l],w=[-Math.sin(k)*l*.65,.024,Math.cos(k)*l*.65],
+      q=(a,b)=>P.map((p,j)=>p+a*u[j]+b*w[j]),c=pal[n%5],tone=.73+rn()*.42;
+     leaf.push(...q(-.78,0),...q(.01,-.64),...q(.95,.03),...q(-.78,0),...q(.95,.03),...q(.02,.63));
+     for(let j=0;j<6;j++)color.push(c.r*tone,c.g*tone,c.b*tone);
+    }
+   }
+  }
+  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(leaf,3));G.setAttribute('color',new T.Float32BufferAttribute(color,3));G.computeVertexNormals();
+  const hedge=new T.Mesh(G,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.99}));hedge.name='L266 · dichtes Laub am geschnittenen Heckenrand';hedge.castShadow=true;hedge.receiveShadow=true;g.add(hedge);stats.hedge={m:hedge,line};
+  g.userData.hof213=stats;return new Set(ids);
+ }
+ const hofIds213=hofL266213();
+
 
 
 
@@ -6133,6 +6228,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   if(id===eckId198){roofFaces+=3;continue;}
   if(id===rundId201){roofFaces+=2;continue;}
   if(bergMauerIds205.has(id)){roofFaces+=parts.filter(([t])=>t===2).length;continue;}
+  if(hofIds213.has(id)){roofFaces+=parts.filter(([t])=>t===2).length;continue;}
   if(id===suedhofId211){roofFaces+=parts.filter(([t])=>t===2).length;continue;}
   if(sattelIds206.has(id)){roofFaces+=parts.filter(([t])=>t===2).length;continue;}
   if(id===bergCarportId204){roofFaces+=4;continue;}
@@ -28178,6 +28274,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=711.5,z=58.6,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+1.79,z);controls.target.set(719.72,26.80,49.60);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('hof213View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=525.59,z=200.19,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+2.25,z);controls.target.set(526.2,32.96,222.36);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('suedknoten212View').onclick=()=>{

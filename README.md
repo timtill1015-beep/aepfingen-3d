@@ -463,3 +463,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Die kleine gepflanzte Verkehrsinsel liegt im ankommenden Äpfinger Berg, nicht auf der L266. Ihre Lage und der sich weitende Asphalttrichter sind mit dem LGL-Luftbild abgeglichen. Der [Straßenblick von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1530921,9.862291&heading=180&pitch=3) zeigt Bord, Pflanzung, Leuchte, Rechts-vorbei und Vorfahrt gewähren.
 - Zwei Asphaltflanken schließen ohne Überlappungen an den Kartenbestand an. Der westliche Gehwegbogen und der grüne Zwickel bleiben getrennt. An der L266 sind nur Randstriche ergänzt, kein unbelegter Fußgängerüberweg.
 - Szenentest: `node scripts/check-suedknoten212.mjs`.
+
+### 2.13 · Hofgruppe hinter der Hecke südlich der L266
+
+- Die acht Dachflächen der vier zusammenhängenden Teile iiBCG, c2nAV, c2nAU und c2nST behalten ihre LoD2-Form. LGL-DOP20 zeigt rote Dächer, drei Solarfelder und den hellen Hof an der östlichen Zufahrt. Die Modulteilungen sind geschätzt.
+- Die [Straßenaufnahme von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1528344,9.862654&heading=185&pitch=5) zeigt den geschnittenen Heckenrand und Giebel darüber. Die Hecke hat räumlich modellierte Blätter, und die Zufahrt ist ans Gelände angepasst. Verdeckte Fenster und Türen sind nicht ergänzt.
+- Szenentest: `node scripts/check-hofL266-213.mjs`.

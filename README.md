@@ -266,3 +266,7 @@ Rund 270 m der Straße vom östlichen Hang und des getrennten Parallelwegs folge
 ### 1.79 · Nordanschlüsse und Hofzufahrt am Osthang
 
 Die Fahrbahn mit ihrem separaten Parallelweg führt rund 117 m weiter nach Norden. Auf der Westseite schließt der Feldweg an, auf der Ostseite quert die Hofzufahrt den Parallelweg und läuft bis in den nächsten kartierten Wegabschnitt. Die zwei kurzen Zufahrtsmündungen weiten sich nach dem Luftbild auf, außerhalb bleiben die kartierten Wege schmal. Keine Bordsteine, Schilder oder Querungsmarkierungen erfunden. Schwache Randstriche am nördlichen Straßenstück sind nach dem DOP20 angenähert. Ein durchgehender Höhenanschluss und verschnittfreie Flächen sind im Modell getestet. Menü: **Dürnach · Nordanschlüsse und Hofzufahrt**.
+
+### 1.80 · Nordhof an der Dürnach-Zufahrt
+
+Die knapp 48 m lange Halle (`DEBW_001000c2nyi`) und der kleine Giebelbau (`DEBW_001000c2nFM`) behalten exakt die LoD2-Dachflächen und Giebel. Warmer Dachton am Hauptbau und kühles Grau am kleinen Bau folgen dem DOP20. Dachmaterial, First- und Traufabschlüsse sowie Sockel sind modellierte Näherungen. Fassadentore und Fenster lassen sich vom Luftbild nicht belegen und wurden nicht ergänzt. Der helle Hofstreifen an der Westseite und der breitere Bereich im Norden sind bodennah modelliert, ohne in die Hofzufahrt oder die Hallengrundrisse zu ragen. Der Osten bleibt grün. Die Kronen um den Hof folgen den vorhandenen nDOM-Punkten. Menü: **Dürnach · Giebelhalle und Nordhof**.

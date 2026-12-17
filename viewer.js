@@ -2348,11 +2348,117 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     bucket.owners.push(owner);
    }return tris.length;
  }
+ function nordhof180(){
+  const target=[['DEBW_001000c2nyi',0x9d776f,0xd3cbb9],['DEBW_001000c2nFM',0x778484,0xb7b9b1]];
+  const root=new T.Group();root.name='Dürnach · Nordhof mit zwei LoD2-Gebäuden';scene.add(root);
+  const roofs180=[],shells180=[],V=(p)=>new T.Vector3(...p);
+  const caps=new T.MeshStandardMaterial({color:0x797470,metalness:.20,roughness:.72});
+  const dark=new T.MeshStandardMaterial({color:0x6a6661,metalness:.22,roughness:.77});
+  const p=(a,b,t)=>a.map((v,k)=>T.MathUtils.lerp(v,b[k],t));
+  const arr=r=>Array.from({length:r.length/3},(_,i)=>r.slice(i*3,i*3+3));
+  function iron(a,b,r,mat,g,n){
+   const A=V(a),B=V(b),dir=B.clone().sub(A);
+   const item=new T.Mesh(new T.CylinderGeometry(r,r,dir.length(),8),mat);
+   item.position.copy(A).addScaledVector(dir,.5);item.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
+   item.name=n;item.castShadow=item.receiveShadow=true;g.add(item);
+  }
+  function panel(R,mat,g,n,along){
+   const B={positions:[],colors:[],owners:[]};
+   if(!addSurface(R.map(v=>v.flat()),B,new T.Color(0xffffff),0))return;
+   const geo=new T.BufferGeometry(),uv=[];
+   for(let i=0;i<B.positions.length;i+=3){
+    const [x,y,z]=B.positions.slice(i,i+3);
+    const u=along?(x-along.x)*along.u+(z-along.z)*along.v:x*.79+z*.37;
+    const v=along?(x-along.x)*-along.v+(z-along.z)*along.u:y;
+    uv.push(u*.43,v*.43);
+   }
+   geo.setAttribute('position',new T.Float32BufferAttribute(B.positions,3));
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals();
+   const m=new T.Mesh(geo,mat);m.name=n;m.castShadow=m.receiveShadow=true;
+   m.userData.label=g.userData.label;g.add(m);meshes.push(m);
+   return m;
+  }
+  for(const [id,color,wallColor] of target){
+   const found=city.find(b=>b[0]===id&&b[3].length===8);
+   if(!found)continue;
+   const main=id.endsWith('c2nyi'),all=found[3],g=new T.Group();
+   g.name=main?'Nordhof · Giebelhalle':'Nordhof · kleiner Giebelbau am Wirtschaftsweg';
+   g.userData.label=g.name+' · LGL LoD2';
+   root.add(g);
+   const roof=streetMaterial(main?'roof_tiles_14':'asphalt_04',2.45,main?.40:.17,color);
+   const facade=streetMaterial('plastered_wall',2.45,.42,wallColor),base=streetMaterial('plastered_wall',2.45,.57,main?0x9d988a:0x8e938f);
+   const G=arr(all[6][1][0]),H=arr(all[7][1][0]),[A,B,C,D]=G,len=Math.hypot(D[0]-C[0],D[2]-C[2]),
+    along={x:C[0],z:C[2],u:(D[0]-C[0])/len,v:(D[2]-C[2])/len};
+   const plan=all.slice(0,4).map(face=>{const [a]=arr(face[1][0]);return [a[0],a[2]];});
+   // Preserve the measured wall/eave/ridge geometry. Separate the lower
+   // wall finishes on their common edge, not by painting a second layer.
+   for(const [i,[kind,rs]] of all.entries()){
+    if(kind===2){panel(rs.map(arr),roof,g,i===6?'LoD2 · erste Dachfläche':'LoD2 · zweite Dachfläche',along);continue;}
+    const r=arr(rs[0]);
+    if(i>3){panel([r],facade,g,'LoD2 · Giebeldreieck '+i);continue;}
+    const [a,b,c0,d0]=r;
+    const c=[c0[0],Math.min(c0[1],h(c0[0],c0[2])-.15),c0[2]],d=[d0[0],Math.min(d0[1],h(d0[0],d0[2])-.15),d0[2]];
+    const k=main?.50:.31,ba=[d[0],Math.min(a[1]-.1,Math.max(d[1],h(d[0],d[2]))+k),d[2]],
+     bb=[c[0],Math.min(b[1]-.1,Math.max(c[1],h(c[0],c[2]))+k),c[2]];
+    panel([[a,b,bb,ba]],facade,g,'LoD2 · Wand über dem Sockel '+i);
+    panel([[ba,bb,c,d]],base,g,'LoD2 · bodenschlüssiger Sockel '+i);
+   }
+   // Only small customary trim: exact drain outlets and openings are
+   // deliberately absent without an eye-level reference.
+   const lifted=P=>[P[0],P[1]+(main?.052:.036),P[2]];
+   iron(lifted(C),lifted(D),main?.075:.044,caps,g,'Modellierte Firstabdeckung');
+   for(const [[a,b],out] of [[[A,B],-1],[[H[0],H[1]],1]]){
+    const shift=Q=>[Q[0]-along.v*out*.044,Q[1]-.062,Q[2]+along.u*out*.044];
+    iron(shift(a),shift(b),main?.092:.059,dark,g,'Modellierter Traufabschluss');
+   }
+   roofs180.push({id,len,ridge:[C,D],height:C[1]});
+   shells180.push({id,plan,g});
+  }
+  const main=shells180.find(b=>b.id.endsWith('c2nyi'));
+  if(!main){root.userData.nordhof180={roofs180,shells180};return;}
+  // Visible pale strip along the west eave; the green strip on the east
+  // is deliberately not turned into paving.
+  const west180=[[862.0,-839.1],[861.65,-846.1],[857.2,-853.1],[852.3,-865.8],[847.3,-876.5],
+   [844.7,-887.6],[842.55,-898.6],[842.65,-912.7],[845.55,-923.35],[857.7,-925.0],[872.4,-921.8],
+   [878.90,-910.0],[874.34,-906.45],[851.52,-898.09],[867.91,-852.96],[871.18,-848.25],
+   [877.8,-844.26],[887.1,-843.15],[887.1,-838.10],[877.45,-836.0],[870.6,-839.26]];
+  const bx=d=>[Math.min(...d.map(q=>q[0])),Math.max(...d.map(q=>q[0])),Math.min(...d.map(q=>q[1])),Math.max(...d.map(q=>q[1]))];
+  const B=bx(west180),cuts180=[...regions178.get(95),...regions178.get(228),...regions178.get(229),
+   ...shells180.map(s=>s.plan)].filter(P=>{const Q=bx(P);return Q[0]<B[1]&&Q[1]>B[0]&&Q[2]<B[3]&&Q[3]>B[2];});
+  const geo=terrainCover(west180,roadLift35,(x,z)=>[x*.55,-z*.55],[],cuts180),mat=streetMaterial('gravel_58',1.8,.34,0xd4cdb9);
+  mat.customProgramCacheKey=()=> 'nordhof180-court';
+  mat.onBeforeCompile=shader=>{
+   const v=p=>'vec2('+p.map(x=>Number(x).toFixed(5)).join(',')+')';
+   shader.uniforms.aerial180=aerialEdgeMap168;shader.uniforms.photo180=aerialEdgeOn168;
+   shader.vertexShader='varying vec2 hof180;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nhof180=position.xz;');
+   const e=west180.map((a,j)=>'e180=min(e180,dist180(hof180,'+v(a)+','+v(west180[(j+1)%west180.length])+'));').join('\n');
+   shader.fragmentShader='varying vec2 hof180;uniform sampler2D aerial180;uniform float photo180;\nfloat dist180(vec2 P,vec2 a,vec2 b){vec2 D=b-a;return length(P-a-D*clamp(dot(P-a,D)/dot(D,D),0.,1.));}\n'+
+    shader.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     vec2 huv180=(hof180-${v([left,top])})/${v([right-left,bottom-top])};huv180.y=1.-huv180.y;
+     vec3 under180=texture2D(aerial180,huv180).rgb;
+     if(photo180>.5)diffuseColor.rgb*=mix(.53,1.08,smoothstep(.04,.44,dot(under180,vec3(.31,.56,.13))));
+     diffuseColor.rgb*=.88+.12*sin(hof180.x*.68+hof180.y*.68)*cos(hof180.x*.44-hof180.y*.36);
+    `).replace('#include <tonemapping_fragment>',`
+     #include <tonemapping_fragment>
+     if(photo180>.5){
+      float e180=99.;${e}
+      float edge180=smoothstep(.03,1.45,e180);
+      gl_FragColor.rgb=mix(under180,gl_FragColor.rgb,.96*edge180+.04);
+     }
+    `);
+  };
+  const court=new T.Mesh(geo,mat);court.name='Nordhof · mineralischer Vorplatz und westliche Hofspur';court.receiveShadow=true;root.add(court);
+  root.userData.nordhof180={roofs180,shells180,west180,cuts180,h,lift:roadLift35};
+ }
+
+ nordhof180();
  // These two LoD2 solids represent the same bridge decks, not adjacent
  // buildings. Leaving their roof faces visible blocks the rebuilt carriageway.
  const lodBridge43={'DEBW_B010000BSbt':'Bachstraße','DEBW_B010000BQBf':'Hintere Straße','DEBW_B010000BQzu':'Ulmer Straße'};
  for(const [id,height,name,parts] of city){
   if(modeledBridges43.has(lodBridge43[id])||id==='DEBW_B010000BQMu'||id==='DEBW_B010000BQqp'||id==='DEBW_001000c21pp'||id==='DEBW_001000c21pg'||id==='DEBW_001000rZDcX')continue;
+  if((id==='DEBW_001000c2nyi'||id==='DEBW_001000c2nFM')&&parts.length===8){roofFaces+=2;continue;}
   let hash=0;for(let i=0;i<id.length;i++)hash=(Math.imul(31,hash)+id.charCodeAt(i))>>>0;
   let sx=0,sz=0,sc=0;
   const owner=labels.push((name||'Gebäude')+' · LGL LoD2'+(height>0?' · '+height.toLocaleString('de-DE',{maximumFractionDigits:1})+' m':''))-1;
@@ -2463,6 +2569,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'anschluss148'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'allee150'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'auhalden151'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'schiessberg153'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'knick157'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'garten160'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'platz162'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'westpark163'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'mozart164'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'feld167'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'duernach173'))repl102.add(n);
   for(const n of waldsaum169(T,scene,trees,h,xy,roads))repl102.add(n);
   for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102))repl102.add(n);
+  for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102,true))repl102.add(n);
   // nDOM sample 520 falls inside the mapped house, not an independent tree.
   const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i)||(i===520&&Math.hypot(...xy([lon,lat]).map((v,j)=>v-[571.61,-539.57][j]))<.10)||(i===653&&Math.abs(lon-9.8534)<.002))return false;const [x,z]=xy([lon,lat]);if(x<left||x>right||z<top||z>bottom)return false;return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
@@ -4918,8 +5025,9 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
 
 // Measured point locations/heights, visually interpreted crown geometry.
 // One bark, one foliage and one undergrowth batch; generic instances removed.
-function duernachHang177(T,scene,trees,h,xy,roads,excluded){
- const group=new T.Group();group.name='Dürnach · gestufte Kronen am Osthang';
+function duernachHang177(T,scene,trees,h,xy,roads,excluded,nord180=false){
+ const group=new T.Group();group.name=nord180?'Dürnach · Nordhofbäume':'Dürnach · gestufte Kronen am Osthang';
+ const crowns180=new Set([59,68,77,85,96,100,105,107,112,113,115,117,127,133,142,147,151,158]);
  const terrainPaths=[14,95,153,154,228,229,230,231].flatMap(id=>{
   const r=roads[id],q=r.points.map(xy);return q.slice(1).map((b,j)=>[q[j],b,r.width*.5]);
  });
@@ -4951,7 +5059,7 @@ function duernachHang177(T,scene,trees,h,xy,roads,excluded){
  for(const [id,t] of trees.entries()){
   if(excluded.has(id))continue;
   const [x,z]=xy(t),H=t[2];
-  if(x<862||x>1037||z<-806||z>-491||H<5)continue;
+  if(H<5||(nord180?!crowns180.has(id):x<862||x>1037||z<-806||z>-491))continue;
   let sx=x,sz=z;
   const skirt=Math.min(.60,H*.019);
   for(let j=0;j<5;j++){
@@ -24290,6 +24398,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg180View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=861.25,z=-840.9,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:59;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+3.15,z);controls.target.set(871.7,h(871.7,-867.4)+3.36,-867.4);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg179View').onclick=()=>{

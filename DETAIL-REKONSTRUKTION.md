@@ -923,3 +923,14 @@ Torbretter sind räumlich ausgeführt; die Ziegeloberfläche ist nach dem
 Straßenbild generiert. DOP20 diente als Lagevorlage für Hof, Gehweg und
 den Anschluss der L266 an die Bahnhofstraße. Material, Öffnungsmaße
 und genaue Hofkanten sind rekonstruiert, nicht vermessen.
+
+## 2.24 · Wohnhof mit Holzläden an der L266
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.152564,9.867393&heading=354&pitch=6)
+zeigt zwei unterschiedlich gefärbte Holztore, Fenster mit geöffneten
+Holzläden, zwei liegende Dachfenster, ein kleines rotes Vordach, Lattenzaun,
+Gabione und hohe Koniferen. Die sieben sichtbaren Fassadenöffnungen und
+beide Dachfenster sind ausgeschnitten und vertieft. Die vermessene LoD2-
+Dachkontur bleibt; genaue Öffnungsmaße, Zubehör, Pflanzen und Zaunführung
+sind visuell rekonstruiert. Die Rückseite wird nicht als vollständig
+fotografisch überprüft dargestellt.

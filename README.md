@@ -358,3 +358,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Weißes Giebelhaus DEBW_001000c2nB4: Die beiden amtlichen LoD2-Dachflächen behalten ihre Maße; Anthrazitziegel, First und Rinnen sind eigene 3D-Teile. Bogenfenster auf der Traufseite und die beiden sichtbaren Giebelfenster haben echte Wandöffnungen, Laibungen, Rahmen, Sprossen, Glas und Bänke. Maße der Öffnungen sind visuell geschätzt, nicht vermessen.
 - Sichtbezug: [Street View, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1540483,9.8654461&heading=209&pitch=2). Das Panorama ist keine Textur. Verdeckte Rückseiten bleiben unverifiziert.
 - Drei unterschiedlich geformte Koniferen und ein Gehweg mit einzelnen niedrigen Bordsteinen.
+
+### 1.96 · Walmdachhaus und Hofgebäude am Grotteweg
+
+- Zwei benachbarte Bauten, DEBW_001000c2nBo und DEBW_001000iiBC3, behalten amtliche LGL-LoD2-Konturen und neun individuelle Dachflächen. Das dunkle Walmdach hat texturierte Flächen, räumliche Traufen und Grate; der helle Nebenbau eine schlanke dunkle Dachblende. Die Sockel schließen bei Bedarf an das DGM an.
+- Hof, Hauszugang, Grünfläche und gebogene 3D-Hecke folgen dem [LGL-DOP20](https://www.lgl-bw.de/). Die genaue Pflasterart und Dachdetails sind angenähert; ohne bestätigten Straßenblick keine neuen Fenster oder Tore. Die Luftaufnahme wird nicht auf Hauswände projiziert.
+- Szenentest: `node scripts/check-grottehof196.mjs`.

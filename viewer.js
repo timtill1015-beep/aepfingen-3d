@@ -19843,8 +19843,11 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const cornerRoad=corner.inner.slice().reverse();
   const completeRight=[...rightEdge,...cornerRoad.slice(1)];
   const innerR=completeRight.map((a,i)=>i===0?old.innerNorth.at(-1):offsets(completeRight,i,.58+.044*Math.sin(i*.39),1));
-  const outerR=completeRight.map((a,i)=>i===0?old.northFeet.at(-1):offsets(completeRight,i,1.80+.19*Math.sin(i*.27),1));
-  const cornerWide=outerR.map((p,i)=>i<rightEdge.length?null:offsets(completeRight,i,3.98+.23*Math.sin(i*.36),1)).filter(Boolean);
+  // A fixed-width inward offset folds over itself at this tight corner.
+  // Widen the outer walking edge with an independent, non-crossing return.
+  const outerR=[old.northFeet.at(-1),offsets(completeRight,1,1.85,1),offsets(completeRight,2,1.89,1),
+   [59.55,-377.50],[59.13,-377.99],[59.16,-378.50],[59.55,-379.08],[60.20,-379.78],[62.39,-381.21]];
+  const cornerWide=[[62.60,-376.68],[63.63,-378.51],[64.48,-381.83]];
   function dist(x,z,line){
    let best=Infinity;
    for(let i=1;i<line.length;i++){
@@ -19874,7 +19877,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    const p=dr(0,s*.135);grateBox('Einlauf · schmaler Randholm',grateMat,p[0],p[1],.017,.466,.025);
   }
   layers.push(surf('Ulmer Einmündung · bündiger Gehweg um die rechte Ecke',innerR,outerR,walk,pathGrade(innerR,.081)));
-  const cornerB=outerR.slice(-cornerWide.length);
+  const cornerB=outerR.slice(3);
   layers.push(surf('Ulmer Einmündung · heller Kiesvorplatz am Knick',cornerB,cornerWide,grit,(x,z)=>.081-.024*T.MathUtils.smoothstep(dist(x,z,cornerB),0,1.32)));
   const completeLeft=roadEdge(1,old.w.at(-1),E.rib[0]);
   const F=leftCorner.inner,b=F[1],a=F[0],s=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -19883,15 +19886,16 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const outerL=completeLeft.map((p,i)=>i===0?old.wo.at(-1):i===completeLeft.length-1?oldLeft:offsets(completeLeft,i,1.64,-1));
   layers.push(surf('Ulmer Einmündung · Pflasterung am linken Zufahrtsrand',completeLeft,innerL,settled,.035));
   layers.push(surf('Ulmer Einmündung · linker Gehweganschluss',innerL,outerL,walk,pathGrade(innerL,.067)));
-  const lip=outerR.slice(Math.max(0,rightEdge.length-4));
-  const vergeR=lip.map((_,i)=>offsets(completeRight,i+completeRight.length-lip.length,2.52,1));
+  const lip=outerR.slice(0,3);
+  const vergeR=lip.map((_,i)=>offsets(completeRight,i,2.52,1));
   // A short green pocket is visible only alongside the approaching arm.
   // Stop it before the contrasting gravel forecourt begins.
   const k=Math.min(3,lip.length-1);
   surf('Ulmer Einmündung · kurzer grüner Straßenwinkel',lip.slice(0,k+1),vergeR.slice(0,k+1),green,.055);
+  surf('Ulmer Einmündung · Rasenzwickel am Kies',outerR.slice(2,4),[vergeR[2],cornerWide[0]],green,.055);
   const metal=new T.MeshStandardMaterial({color:0xa2a6a2,roughness:.72,metalness:.40});
   const ruby=new T.MeshStandardMaterial({color:0xb32028,roughness:.79,side:T.DoubleSide});
-  const white=new T.MeshStandardMaterial({color:0xf0f0e5,roughness:.84,side:T.DoubleSide});
+  const white=new T.MeshBasicMaterial({color:0xf4f3e8,side:T.DoubleSide});
   const backing=new T.MeshStandardMaterial({color:0x788281,roughness:.81,metalness:.21});
   function part(name,geo,m,p,x,y,z){
    const o=new T.Mesh(geo,m);o.name=name;o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;
@@ -19907,7 +19911,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   part('Schild · eingelegte rote Vorderseite',new T.ShapeGeometry(new T.Shape(poly(.326))),ruby,sign,0,2.288,.060);
   for(const [i,ch] of [...'STOP'].entries())for(const [a,b,c,d] of glyphs[ch]){
    const X=-.257+i*.134+a*.102,Y=2.197+b*.187,x=-.257+i*.134+c*.102,y=2.197+d*.187;
-   const o=part('Schild · weiße Schrift '+ch,new T.BoxGeometry(Math.hypot(x-X,y-Y)+.010,.016,.005),white,sign,(x+X)/2,(y+Y)/2,.056);o.rotation.z=Math.atan2(y-Y,x-X);
+   const o=part('Schild · weiße Schrift '+ch,new T.BoxGeometry(Math.hypot(x-X,y-Y)+.010,.020,.005),white,sign,(x+X)/2,(y+Y)/2,.072);o.rotation.z=Math.atan2(y-Y,x-X);o.castShadow=false;o.receiveShadow=false;
   }
   for(const y of [2.193,2.373]){
    const band=part('Schild · rückseitige Mastklemme',new T.TorusGeometry(.041,.009,5,16),metal,sign,0,y,-.004);band.rotation.x=Math.PI*.5;

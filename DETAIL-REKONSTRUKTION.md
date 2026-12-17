@@ -892,3 +892,14 @@ Bewuchs. Die Bretter sind einzelne Geometrien und unterbrechen sich
 an den Fensteröffnungen. Die Dachkonturen stammen aus LoD2; Öffnungsmaße,
 Dachglas-Aufteilung und genaue Zubehörpositionen sind angenähert.
 Für das Dachglas ist aus dem Panorama keine Nutzung bestimmt worden.
+
+## 2.21 · Garagenhaus in der Kurve
+
+Die [Ostansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1527665,9.86651&heading=7&pitch=7)
+und die [Schrägansicht von der Einmündung](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1528639,9.8662891&heading=17&pitch=7)
+zeigen olivgrauen Putz entlang der Straße, einen helleren Giebel, ein
+breites dunkles Garagentor, eine Stabantenne und eine helle Schüssel.
+Die Torfläche liegt hinter einer echten Öffnung und besteht aus 23
+senkrechten Füllungen. Die Vorplatzfläche folgt DOP20 und schneidet
+Fahrbahn und Gehweg aus. Verdeckt liegende Details bleiben offen;
+Fenster-, Tor- und Antennenmaße sind nicht vermessen.

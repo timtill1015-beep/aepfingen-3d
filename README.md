@@ -236,3 +236,9 @@ Der Wirtschaftsweg läuft rund 133 m weiter nach Norden und rund 83 m weiter nac
 ### 1.72 · Dürnach am östlichen Waldsaum
 
 Auf rund 133 m ersetzt ein gegliedertes Bachbett das bisherige flache Farbband. Der Verlauf folgt der kartierten Dürnach. Das lokale Geländeraster bildet Ufer, flache nasse Bereiche und ein eingesenktes Bett; die umliegenden Rasterkanten behalten ihre DGM-Höhen. Die Wasseroberfläche hat eine eigene, animierte Strömungsstruktur mit seitlichem Reflexionsverlauf. Abgerundete Ufer und Gräser sind eine visuelle Rekonstruktion; die Gewässerbreite von rund zwei Metern und die Tiefe sind Modellannahmen, nicht vermessen. Menü: **Dürnach · Am östlichen Waldsaum**.
+
+### 1.73 · Dürnach-Biegung am Wiesenrand
+
+Das detaillierte Bachbett reicht über die alte Endkante hinaus in den nächsten nördlichen Bogen. Die kartierten Stützpunkte bleiben die Grundlage; kurze Rundungen von wenigen Metern mildern harte Polygonknicke. Bachbett, Uferfarbe und animiertes Wasser laufen als ein zusammenhängender Abschnitt weiter. Das nasse Sediment und Ufergras wurden durch den Bogen mitgeführt. Keine Querung oder bauliches Hindernis modelliert. Menü: **Dürnach · Biegung am Wiesenrand**.
+
+Sechs Uferkronen mit nDOM-Position und modellierten Ästen ersetzen einfache Platzhalter. Wo eine senkrechte Stammachse im Wasser gelandet wäre, sitzt nur der geschätzte Stammfuß am Ufer; die Kronenposition bleibt erhalten.

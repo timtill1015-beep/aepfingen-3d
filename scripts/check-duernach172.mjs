@@ -30,14 +30,16 @@ await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 assert.equal(typeof frame,'function',els.get('status')?.textContent);
 frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
-const channel=scene.getObjectByName('Dürnach · Waldsaum mit Wasserkante'),{at172,h,length,half172,stations,waveY172,rush}=channel.userData.duernach172;
+const channel=scene.getObjectByName('Dürnach · Waldsaum mit Wasserkante'),{at172,h,length,half172,stations,waveY172,rush,line173,nodes173,project172}=channel.userData.duernach172;
 const water=channel.getObjectByName('Dürnach Waldsaum · bewegte Wasseroberfläche'),
  terrain=scene.getObjectByName('Gelände · nahtlose Kacheln');
 assert.equal(typeof els.get('schiessberg172View').onclick,'function');
-assert.equal(length,133);
+assert.ok(length>224&&length<245);
 assert.ok(water.material.vertexShader.includes('#include <logdepthbuf_vertex>'));
 assert.ok(water.material.fragmentShader.includes('#include <logdepthbuf_fragment>'));
-assert.ok(stations.length>190);
+assert.ok(stations.length>340);
+assert.ok(line173.length>42&&nodes173.length===7);
+assert.equal(typeof els.get('schiessberg173View').onclick,'function');
 assert.ok(rush.length>410);
 assert.ok(terrain.children.some(m=>m.userData.grid==='Dürnach-Waldsaum'));
 const ray=new lib.Raycaster(),down=new lib.Vector3(0,-1,0);
@@ -67,6 +69,16 @@ for(const s of [-.18,.18,length-.18,length+.18]){
 for(const s of [13,40,67,103]){
  const [x,z]=at172(s,half172(s)+.8);
  assert.equal(sample(water,x,z).length,0);
+}
+// The two roughly 70° mapped bends are visibly modeled, not a straight extension.
+const [xA,zA]=at172(187),[xB,zB]=at172(201),[xC,zC]=at172(221);
+const L1=Math.hypot(xB-xA,zB-zA),L2=Math.hypot(xC-xB,zC-zB);
+assert.ok(((xB-xA)*(xC-xB)+(zB-zA)*(zC-zB))/(L1*L2)<.84);
+const crowns=scene.getObjectByName('Dürnach · Uferkronen im Bogen').userData.trees102;
+assert.equal(crowns.length,6);
+for(const t of crowns){
+ const [p,d]=project172(t.x,t.z),[m,k]=project172(...t.stem);
+ if(p>0&&p<length&&Math.abs(d)<1.81)assert.ok(Math.abs(k)>=1.77,`stem blocks the modeled channel (${t.id},${m})`);
 }
 const oldClock=water.material.uniforms.clock172.value;
 frame((oldClock+0.93)*1000);

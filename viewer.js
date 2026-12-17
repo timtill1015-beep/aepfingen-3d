@@ -344,6 +344,9 @@ async function run(renderer){
       float n147=smoothstep(95.,102.,w137.x)*(1.0-smoothstep(116.,121.,w137.x))*smoothstep(-367.,-357.,w137.y)*(1.0-smoothstep(-322.,-316.,w137.y));
       float rip147=.54+.21*sin(w137.y*20.8+w137.x*7.7+sin(w137.x*8.92)*2.3)+.19*sin(w137.y*32.1+w137.x*15.3+cos(w137.y*5.4));
       diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*vec3(.50,.73,.60)+vec3(.015,.016,.010)*rip147)*(.87+.25*rip147),n147*.71);
+      float n148=smoothstep(83.,90.,w137.x)*(1.0-smoothstep(101.,108.,w137.x))*smoothstep(-381.5,-375.5,w137.y)*(1.0-smoothstep(-361.,-353.,w137.y));
+      float rip148=.5+.24*sin(w137.y*25.4+w137.x*5.2+sin(w137.x*6.3)*2.1)+.18*cos(w137.x*18.6+w137.y*14.1);
+      diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*vec3(.39,.61,.51)+vec3(.006,.013,.012)*rip148)*(.93+.19*rip148),n148*.77);
       float rings145=sin(w137.y*43.1+sin(w137.x*19.7+w137.y*.73)*1.8);
       float spark145=pow(max(0., rings145),10.)*.011;
       diffuseColor.rgb+=vec3(.56,.90,.83)*spark145*n145;
@@ -1203,6 +1206,28 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   }
   const ripples=new T.DataTexture(pixel,64,64);ripples.wrapS=ripples.wrapT=T.RepeatWrapping;ripples.magFilter=T.LinearFilter;ripples.minFilter=T.LinearFilter;ripples.needsUpdate=true;
   const wm=new T.MeshStandardMaterial({color:0xffffff,roughness:.27,metalness:.21,side:T.DoubleSide,vertexColors:true,normalMap:ripples,normalScale:new T.Vector2(.29,.29)});
+  // Match the rough, darker upstream water as the detailed Ulmer reach
+  // begins. Fade the normal-map specular response over the first metres.
+  wm.customProgramCacheKey=()=> 'saubach-wasseruebergang-148';
+  wm.onBeforeCompile=shader=>{
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying float aepLink148;')
+    .replace('#include <uv_vertex>','#include <uv_vertex>\naepLink148=uv.x;');
+   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying float aepLink148;')
+    .replace('#include <color_fragment>',`
+     #include <color_fragment>
+     float waterBlend148=smoothstep(.03,5.05,aepLink148);
+     diffuseColor.rgb=mix(vec3(.048,.116,.130),diffuseColor.rgb,waterBlend148);
+    `).replace('#include <roughnessmap_fragment>',`
+     #include <roughnessmap_fragment>
+     roughnessFactor=mix(.92,roughnessFactor,waterBlend148);
+    `).replace('#include <metalnessmap_fragment>',`
+     #include <metalnessmap_fragment>
+     metalnessFactor*=waterBlend148;
+    `).replace('#include <normal_fragment_maps>',`
+     #include <normal_fragment_maps>
+     normal=normalize(mix(nonPerturbedNormal,normal,waterBlend148));
+    `);
+  };
   const channel=g('Saubach · schmaler Wasserspiegel mit Längswellen',water,wm,pos,uv,col);
   const earth=streetMaterial('gravel_58',1.33,.54,0x89755c),herb=streetMaterial('grass_path_2',1.64,.42,0x758647);
   const at=(s,d,dy=.018)=>{const a=loc(s,d,0);a.y=h(a.x,a.z)+dy;return a;};
@@ -1439,7 +1464,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const m=new T.Mesh(g,material);if([2,3,4,5].some(i=>cityBatches[i]===batch))m.castShadow=m.receiveShadow=true;m.userData.owners=batch.owners;scene.add(m);meshes.push(m);
  }
  if(trees.length){
-  const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);
+  const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'anschluss148'))repl102.add(n);
   const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i)||(i===653&&Math.abs(lon-9.8534)<.002))return false;const [x,z]=xy([lon,lat]);return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
   const canopy=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.94}),simplifiedTrees.length*2);
@@ -3892,19 +3917,19 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
 }
 
 function adlerBaeume102(T,scene,trees,h,xy,zone){
- const isNorth=zone==='nordsaubach',isBrook=isNorth||zone==='saubach';
- const profiles=isNorth?{1030:[2.02,1.66,.25,.18,0x456331],1046:[2.69,2.38,.29,.45,0x496b39],1087:[2.50,2.66,.21,.53,0x54743b]}:isBrook?{730:[3.55,3.98,.33,.72,0x526c39],756:[4.33,3.99,.41,.42,0x4c6434],775:[4.28,3.62,.35,.68,0x5d7540]}:{
+ const isNorth=zone==='nordsaubach',isLink=zone==='anschluss148',isBrook=isNorth||isLink||zone==='saubach';
+ const profiles=isLink?{804:[3.57,3.11,.29,.49,0x547139],829:[2.38,1.91,.24,.31,0x5d7940]}:isNorth?{1030:[2.02,1.66,.25,.18,0x456331],1046:[2.69,2.38,.29,.45,0x496b39],1087:[2.50,2.66,.21,.53,0x54743b]}:isBrook?{730:[3.55,3.98,.33,.72,0x526c39],756:[4.33,3.99,.41,.42,0x4c6434],775:[4.28,3.62,.35,.68,0x5d7540]}:{
   772:[1.55,1.31,.45,.10,0x546a38],865:[1.78,1.56,.20,.28,0x566d35],
   878:[2.02,1.73,.30,.16,0x465b2a],919:[2.22,1.93,.36,.19,0x5c7238],
   926:[2.67,2.28,.45,.23,0x536e3d],934:[1.97,1.62,.31,.17,0x677348],
   959:[2.23,1.99,.40,.25,0x4a6139],969:[2.91,2.55,.47,.21,0x486136]
  };
- const root=new T.Group();root.name=isNorth?'Saubach Nord · drei Uferbäume mit Einzelblättern':isBrook?'Saubach · drei differenzierte Uferbäume':'Adler-Hof · acht individuelle Baumkronen';scene.add(root);
+ const root=new T.Group();root.name=isLink?'Ulmer Anschluss · zwei Uferbäume aus nDOM':isNorth?'Saubach Nord · drei Uferbäume mit Einzelblättern':isBrook?'Saubach · drei differenzierte Uferbäume':'Adler-Hof · acht individuelle Baumkronen';scene.add(root);
  const V=(x,y,z)=>new T.Vector3(x,y,z),up=V(0,1,0),point=(a,b,t)=>a.clone().lerp(b,t);
  const branchPos=[],branchColor=[],leafPos=[],leafColor=[],replaced=new Set(),details=[];
  for(const raw of Object.keys(profiles)){
   const id=+raw,[lon,lat,H]=trees[id]??[],[rx,rz,clear,bend,tint]=profiles[id], [x,z]=Number.isFinite(lon)?xy([lon,lat]):[0,0];
-  if(!Number.isFinite(H)||(isNorth?(x<131||x>145||z<-255||z>-218):isBrook?(x<61||x>106||z<-422||z>-382):(x<-8||x>55||z>-280||z<-390)))continue;
+  if(!Number.isFinite(H)||(isLink?(x<95||x>110||z<-375||z>-346):isNorth?(x<131||x>145||z<-255||z>-218):isBrook?(x<61||x>106||z<-422||z>-382):(x<-8||x>55||z>-280||z<-390)))continue;
   const Y=h(x,z),g=V(x,Y-.05,z),q=V(x+bend,Y+H*.61,z-bend*.38);
   let seed=id*8191+5851;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
   const az=r()*6.283,clr=new T.Color(tint);const startB=branchPos.length,startL=leafPos.length;
@@ -20880,6 +20905,109 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.bank147={names,samples,seq,inner,stems:particles,clusters:clusters.length,centers:seq.map(z=>[xAt(z),z])};
  }
  rankengiebelUfer147();
+ function saubachAnschluss148(){
+  const p=wm105?.points.slice(24,28).map(xy)??[],old=scene.getObjectByName('Saubach · Bachbogen hinter dem Rankengiebel')?.userData.bank147;
+  if(p.length!==4||!old)return;
+  const g=new T.Group();g.name='Saubach · Wiesenanschluss zur Ulmer Straße';scene.add(g);
+  const V=(x,y,z)=>new T.Vector3(x,y,z),lerp=T.MathUtils.lerp,sm=T.MathUtils.smoothstep;
+  const start=old.seq.at(-1),end=-385.65;
+  const segment=(z)=>p.findIndex((a,i)=>i<p.length-1&&z<=a[1]&&z>=p[i+1][1]);
+  function xAt(z){
+   const i=Math.max(0,segment(z)),[a,b]=[p[i],p[i+1]];
+   return lerp(a[0],b[0],T.MathUtils.clamp((z-a[1])/(b[1]-a[1]),0,1));
+  }
+  const zs=[start,...p.filter(a=>a[1]<start&&a[1]>end).map(a=>a[1]),end],stations=[];
+  for(let i=1;i<zs.length;i++){
+   const n=Math.ceil((zs[i-1]-zs[i])/.57);
+   for(let j=0;j<n;j++)stations.push(lerp(zs[i-1],zs[i],j/n));
+  }
+  stations.push(end);
+  const m=(c,r=.92,m=0,more={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,...more});
+  const stone=streetMaterial('rock_wall_02',.91,.73,0x897e68),moss=streetMaterial('grass_path_2',1.72,.61,0x78844c),lawn=streetMaterial('grass_path_2',1.86,.52,0x829252),
+   meadow=streetMaterial('grass_path_2',2.45,.49,0x8c9a63),dirt=streetMaterial('gravel_58',1.67,.62,0xa69b85),yard=streetMaterial('concrete_pavers',1.82,.38,0xc0baaf);
+  function put(n,geo,m,shadow=false){
+   const o=new T.Mesh(geo,m);o.name=n;o.receiveShadow=true;o.castShadow=shadow;g.add(o);return o;
+  }
+  function poly(n,points,m,grade){
+   return put(n,terrainCover(points,grade,(x,z)=>[x*.67,-z*.67]),m);
+  }
+  const banks={},height=(x,z)=>.026+.008*sm(Math.abs(x-xAt(z)),1.45,3.10);
+  for(const sign of [-1,1]){
+   const link=old.inner[sign],side=sign===1?'Ost':'West',b={};
+   for(const [j,key] of ['a','b','c','d'].entries()){
+    const origin=link[key].at(-1),base=Math.abs(origin[0]-xAt(start));
+    b[key]=stations.map((z,i)=>{
+     if(i===0)return [...origin];
+     const t=-z,fade=sm(t,371.6,385.65),front=sm(t,364.25,369.25),shiver=(.074*Math.sin(z*.82)+.037*Math.sin(z*1.72))*front;
+     const dest=[.94,1.30,1.84,2.85][j]+(j===3&&sign===1?.35:0),mid=[1.11,1.69,2.31,sign===1?6.48:4.83][j]+shiver*(j===3?4:1);
+     return [xAt(z)+sign*lerp(lerp(base,mid,front),dest,fade),z];
+    });
+   }
+   for(const [i,name] of ['Steine am Wasser','Moosböschung','bewachsener Uferstreifen'].entries()){
+    const a=Object.values(b)[i],c=Object.values(b)[i+1];
+    poly('Ulmer Anschluss '+side+' · '+name,[...a,...c.slice().reverse()],[stone,moss,lawn][i],height);
+   }
+   banks[sign]=b;
+  }
+  // The orthophoto shows a meadow east of the stream and a hard court to
+  // the west. No fence or property line is inferred from this imagery.
+  const sunny=banks[1].d;
+  const fringe=sunny.map(([x,z])=>[x+Math.max(1.05,7.3+2.18*Math.sin(z*.157))*(1-.63*sm(-z,380.5,385.65)),z]);
+  poly('Ulmer Anschluss · strukturierter Wiesenrand',[...sunny,...fringe.slice().reverse()],meadow,(x,z)=>.018+.016*(1-sm(x-xAt(z),4.3,9.3)));
+  const toBridge=Array.from({length:17},(_,i)=>lerp(end,-393.84,i/16));
+  const tail=toBridge.map((z,i)=>i===0?sunny.at(-1):[xAt(z)+lerp(3.20,2.24,sm(i,0,9)),z]);
+  const farTail=toBridge.map((z,i)=>i===0?fringe.at(-1):[xAt(z)+lerp(fringe.at(-1)[0]-xAt(end),9.57,sm(i,0,15)),z]);
+  poly('Ulmer Anschluss · Wiese bis zur Brückenzufahrt',[...tail,...farTail.slice().reverse()],meadow,.022);
+  const W=banks[-1].d;
+  const path=W.map(([x,z])=>[x-.58-.12*Math.sin(z*.47),z]);
+  poly('Ulmer Anschluss · kiesiger Saum an der befestigten Hoffläche',[...W,...path.slice().reverse()],dirt,.034);
+  const limb=[...path,[path.at(-1)[0]-4.6,-384.60],[path.at(-1)[0]-8.65,-380.92],[path[0][0]-14.61,-371.91],[path[0][0]-11.82,-366.12],[path[0][0]-7.19,-363.55]];
+  poly('Ulmer Anschluss · befestigte Hoffläche nach Luftbild',limb,yard,(x,z)=>.034+.006*sm(xAt(z)-x,4,8));
+  let seed=148795;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const reeds=[],rgb=[],swatches=[0x658047,0x7d8b53,0x617141,0x84935b,0x979c68].map(c=>new T.Color(c)),stalk=[],flower=[],dom=[];
+  for(let i=0;i<730;i++){
+   const z=lerp(start-.088,end+.25,rnd()),s=i%3===0?-1:1,dist=1.38+rnd()**1.95*(s===1?4.8:2.6),x=xAt(z)+s*dist,y=h(x,z)+.026,H=.11+.54*rnd()**1.70;
+   for(let j=0;j<4;j++){
+    const a=j*2.39+rnd(),w=.011+.017*rnd(),dx=Math.cos(a)*w,dz=Math.sin(a)*w,b=.036+.12*rnd();
+    reeds.push(x-dx,y,z-dz,x+dx,y,z+dz,x+b*Math.sin(a),y+H*(.51+.49*rnd()),z-b*Math.cos(a));
+    const col=swatches[(i+j)%swatches.length];for(const k of [.63,.70,1.07])rgb.push(k*col.r,k*col.g,k*col.b);
+   }
+   if(s===1&&dist>2.65&&i%7===0){
+    dom.push([x,z]);const W=.014,B=y+H*.87,theta=rnd()*Math.PI*2;
+    stalk.push(x-W,y,z,x+W,y,z,x+.018,B,z+.013,x,y,z-W,x,y,z+W,x+.018,B,z+.013);
+    for(let k=0;k<5;k++){
+     const a=theta+k*Math.PI*.4,b=a+Math.PI*.2,D=.037+.014*rnd();
+     const center=[x+.018,B,z+.013],pt=(r,a)=>[center[0]+r*Math.cos(a),B+.012,center[2]+r*Math.sin(a)];
+     flower.push(...center,...pt(D,a),...pt(D,b),...center,...pt(D,b),...pt(D,a+Math.PI*.4));
+    }
+   }
+  }
+  function geom(p,c=null){
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));if(c)geo.setAttribute('color',new T.Float32BufferAttribute(c,3));
+   geo.computeVertexNormals();return geo;
+  }
+  put('Ulmer Anschluss · feine Ufergräser und Wiesenhalme',geom(reeds,rgb),m(0xffffff,.98,0,{side:T.DoubleSide,vertexColors:true}));
+  put('Ulmer Anschluss · einzelne Blütenstiele',geom(stalk),m(0x63814b,.94,0,{side:T.DoubleSide}));
+  put('Ulmer Anschluss · kleine helle Wiesenblüten',geom(flower),m(0xdddcca,.93,0,{side:T.DoubleSide}));
+  const geomPebble=new T.IcosahedronGeometry(1,1),rocks=new T.InstancedMesh(geomPebble,m(0xffffff,.92),96),
+   temp=new T.Object3D(),color=new T.Color();
+  for(let i=0;i<96;i++){
+   const z=lerp(start-.15,end+.27,rnd()),s=i%2?1:-1,x=xAt(z)+s*(1.15+rnd()*.44),y=h(x,z),r=.037+.162*rnd()**1.7;
+   temp.position.set(x,y+.008,z);temp.rotation.set(rnd()*1.7,rnd()*Math.PI,rnd());temp.scale.set(r*(.8+.79*rnd()),r*.56,r*(.80+.42*rnd()));temp.updateMatrix();
+   rocks.setMatrixAt(i,temp.matrix);rocks.setColorAt(i,color.setHex([0x8c826d,0x746e60,0xa0967b,0x7f8566][i%4]));
+  }
+  rocks.name='Ulmer Anschluss · 96 Uferkiesel im Gelände';rocks.receiveShadow=true;rocks.computeBoundingSphere();g.add(rocks);
+  g.userData.connect148={banks,stations,flowers:dom,rocks:rocks.name,link:old.seq.at(-1),end,paving:limb,fringe,centers:stations.map(z=>[xAt(z),z])};
+ }
+ saubachAnschluss148();
+ $('saubachanschluss148View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=103.82,z=-369.10,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+3.26,z);controls.target.set(93.7,y-.30,-383.1);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+
  $('bachbogen147View').onclick=()=>{
   stopFlight();$('detail').textContent='';
   const x=114.1,z=-345.43,y=h(x,z);

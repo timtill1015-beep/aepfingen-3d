@@ -30,11 +30,11 @@ await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 assert.equal(typeof frame,'function',els.get('status')?.textContent);
 frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
-const channel=scene.getObjectByName('Dürnach · Waldsaum mit Wasserkante'),{at172,h,length,half172,stations,waveY172,rush,line173,nodes173,project172,refinedCells,boxCells,top,ditch174,guard174,station175,old192,nodes192}=channel.userData.duernach172;
+const channel=scene.getObjectByName('Dürnach · Waldsaum mit Wasserkante'),{at172,h,length,half172,stations,waveY172,rush,line173,nodes173,project172,refinedCells,boxCells,top,ditch174,guard174,station175,old192,nodes192,legacy193}=channel.userData.duernach172;
 const water=channel.getObjectByName('Dürnach Waldsaum · bewegte Wasseroberfläche'),
  terrain=scene.getObjectByName('Gelände · nahtlose Kacheln');
 assert.equal(typeof els.get('schiessberg172View').onclick,'function');
-assert.ok(length>687&&length<709);
+assert.ok(length>866&&length<888);
 assert.ok(refinedCells>70&&refinedCells<boxCells*.47);
 assert.ok(ditch174&&ditch174.w===.375);
 assert.ok(Math.abs(at172(length)[1]-top-1.05)<.01);
@@ -121,12 +121,12 @@ els.get('water').onclick();assert.equal(channel.parent.visible,true);
 console.log(`${n} open-water/bed samples, ${sideSamples} ditch samples, both ribbon seams, banks, animation and water toggle; ${length.toFixed(1)} m`);
 assert.equal(typeof els.get('ufergabel192View').onclick,'function');
 assert.equal(nodes192.length,7);
-assert.ok(old192>190&&old192<205);
+assert.ok(old192-legacy193>190&&old192-legacy193<205);
 const fork=scene.getObjectByName('Dürnach · Laubbäume an der Feldgabel');
 for(const {stem:[x,z]} of fork.userData.hang177.placed)
  assert.equal(sample(water,x,z).length,0);
 const centerAtFork=project172(781.249,-292.599);
-assert.ok(centerAtFork[0]>18&&centerAtFork[0]<27);
+assert.ok(centerAtFork[0]-legacy193>18&&centerAtFork[0]-legacy193<27);
 assert.ok(Math.abs(centerAtFork[1])>8.5);
 for(const id of [155,158,159]){
  const P=data.roads[id].points.map(([x,z])=>[(x-lo)*111195*Math.cos(la*Math.PI/180),(la-z)*111195]);
@@ -137,4 +137,4 @@ for(const id of [155,158,159]){
   assert.equal(sample(water,...p).length,0);
  }
 }
-console.log(`${old192.toFixed(1)} m new bed; upstream water joins original bank tracks without flooding them.`);
+console.log(`${(old192-legacy193).toFixed(1)} m new bed; upstream water joins original bank tracks without flooding them.`);

@@ -332,3 +332,11 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Der vertiefte 3D-Bachlauf setzt sich rund 195 m flussaufwärts bis über die Feldweg-Gabel hinaus fort. Die einfache blaue Fläche wird dort durch ein Bachbett, modellierte feuchte Böschungen, Seggen und bewegtes Wasser ersetzt. Rundungen entlang der OSM-Achse, nicht als neue Seitenarme; keine Brücke ergänzt.
 - Nur die fürs Ufer nötigen Geländekacheln werden feiner unterteilt. Die äußeren Kanten, Uferweg-Höhen und der bestehende Detailabschnitt im Norden schließen unverändert an. Wasserstand, Böschungshöhe und Fließprofil sind aus dem Relief angenähert, nicht vor Ort vermessen.
 - Szenentest: `node scripts/check-duernach172.mjs`.
+
+### 1.93 · Fußgängerquerung über die Dürnach
+
+- Der östliche Uferweg führt jetzt bis zum in OpenStreetMap markierten Fußgängersteg. Westlicher Fußweg, schmale Gehfläche, beide Rampen und die östliche Weggabel sind als eigene 3D-Oberflächen aneinandergeführt, statt eines über die gesamte Querung schwebenden Standardstreifens.
+- OSM belegt die Querung; im LGL-DOP20 liegt die Querung unter Baumkronen. Spannweite, Gehflächenprofil und Material sind daher angenähert. Keine unbelegten Geländer oder Stufen. Die Wegebreiten folgen den vorhandenen Modelldaten.
+- Rund 2,2 ha amtliches Nah-Luftbild (20 cm) und verzweigte nDOM-Kronen am Uferweg.
+- Rund 180 m mehr modelliertes Bachbett ersetzen den flachen Wasserstreifen unter dem Steg. Der Wasserstand bleibt eine Schätzung, keine Pegelmessung.
+- Szenentests: `node scripts/check-steg193.mjs` und `node scripts/check-duernach172.mjs`.

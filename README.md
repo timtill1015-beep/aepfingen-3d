@@ -254,3 +254,7 @@ Das animierte Bachbett läuft jetzt vom östlichen Waldsaum bis an die nördlich
 ### 1.76 · Dürnach-Wiesensaum in Bodennähe
 
 Am oberen Dürnachabschnitt ergänzt eine fein wiederholte Grastextur die Farben der vorhandenen DOP20-Wiese. Sie wird direkt auf demselben Geländematerial berechnet und blendet mit der Entfernung aus. Grasbüschel bestehen aus Gelände-verankerten, geknickten Halmen. Wasserbett, Sedimentstreifen und kartierter Wirtschaftsweg bleiben frei. Die Dürnach-Uferbäume haben zusätzlich eine gerichtete Rindenstruktur. Die feinen Materialdetails sind modelliert, nicht einzeln kartiert; DGM, Luftbild und Wasserlauf bleiben unverändert. Menü: **Dürnach · Wiesensaum auf Fußhöhe**.
+
+### 1.77 · Gehölzsaum am östlichen Hang
+
+Der vom Dürnach-Ufer sichtbare Gehölzsaum hat unregelmäßige, unterschiedlich breite 3D-Kronen, eigene Astgabeln und gestaffelte Höhen statt der bisherigen Kugel-Platzhalter. Jede Krone folgt dem nDOM-Punkt und der dort geschätzten Höhe. Baumarten und genaue Stammfüße lassen sich aus dem DOP20 nicht sicher bestimmen. Wo ein aus dem Kronenpunkt abgeleiteter Stamm in einen kartierten Weg geraten würde, wird nur der Stammfuß versetzt. Tests prüfen Geländeanschluss, Straßenfreiheit der Stämme und Ausschluss doppelter Baum-Instanzen. Menü: **Dürnach · Baumkronen am Osthang**.

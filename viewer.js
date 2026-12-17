@@ -2310,6 +2310,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
  if(trees.length){
   const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'anschluss148'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'allee150'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'auhalden151'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'schiessberg153'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'knick157'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'garten160'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'platz162'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'westpark163'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'mozart164'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'feld167'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'duernach173'))repl102.add(n);
   for(const n of waldsaum169(T,scene,trees,h,xy,roads))repl102.add(n);
+  for(const n of duernachHang177(T,scene,trees,h,xy,roads,repl102))repl102.add(n);
   // nDOM sample 520 falls inside the mapped house, not an independent tree.
   const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i)||(i===520&&Math.hypot(...xy([lon,lat]).map((v,j)=>v-[571.61,-539.57][j]))<.10)||(i===653&&Math.abs(lon-9.8534)<.002))return false;const [x,z]=xy([lon,lat]);if(x<left||x>right||z<top||z>bottom)return false;return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
@@ -2320,6 +2321,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    ta.position.set(x,Y+H*.23,z);ta.scale.set(.65+H*.03,H*.47,.65+H*.03);ta.rotation.set(0,i*1.7,0);ta.updateMatrix();bark.setMatrixAt(i,ta.matrix);
    for(let j=0;j<2;j++){ta.position.set(x+(j-.5)*R*.48,Y+H*(.72+j*.075),z+Math.cos(i)*R*j*.4);ta.scale.set(R*(1-j*.26),H*(.3-j*.04),R*(.91-j*.11));ta.rotation.y=i*2.39+j;ta.updateMatrix();canopy.setMatrixAt(i*2+j,ta.matrix);canopy.setColorAt(i*2+j,colors[(i+j)%colors.length]);}
   }
+  bark.name='Standardbäume · Stämme';canopy.name='Standardbäume · Kronen';
   scene.add(bark,canopy);
  }
  const fmt=x=>x.toLocaleString('de-DE');
@@ -4764,6 +4766,141 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
 
 // Measured point locations/heights, visually interpreted crown geometry.
 // One bark, one foliage and one undergrowth batch; generic instances removed.
+function duernachHang177(T,scene,trees,h,xy,roads,excluded){
+ const group=new T.Group();group.name='Dürnach · gestufte Kronen am Osthang';
+ const terrainPaths=[14,95,153,154,228,229,230,231].flatMap(id=>{
+  const r=roads[id],q=r.points.map(xy);return q.slice(1).map((b,j)=>[q[j],b,r.width*.5]);
+ });
+ function nearRoute(x,z){
+  let best={edge:Infinity,nx:0,nz:0};
+  for(const [[a,b],[c,d],w] of terrainPaths){
+   const u=c-a,v=d-b,l=u*u+v*v;
+   if(l<1e-8)continue;
+   const t=T.MathUtils.clamp(((x-a)*u+(z-b)*v)/l,0,1),dx=x-a-u*t,dz=z-b-v*t,dd=Math.hypot(dx,dz),edge=dd-w;
+   if(edge<best.edge)best={edge,nx:dd>.00001?dx/dd:-v/Math.sqrt(l),nz:dd>.00001?dz/dd:u/Math.sqrt(l)};
+  }
+  return best;
+ }
+ const V=(x,y,z)=>new T.Vector3(x,y,z);
+ const batch=()=>({p:[],rgb:[]});
+ const chunks=new Map(),placed=[],ids=new Set();
+ const emit=(dst,a,b,c,k)=>{
+  for(const p of [a,b,c]){dst.p.push(p.x,p.y,p.z);dst.rgb.push(k.r,k.g,k.b);}
+ };
+ function limb(dst,a,b,r0,r1,color){
+  const axis=b.clone().sub(a).normalize(),u=V(.8,.21,.56).cross(axis).normalize(),v=axis.clone().cross(u);
+  const at=(p,ring,r)=>p.clone().addScaledVector(u,r*Math.cos(ring)).addScaledVector(v,r*Math.sin(ring));
+  for(let k=0;k<6;k++){
+   const j=k*Math.PI/3,n=(k+1)*Math.PI/3,A=at(a,j,r0),B=at(a,n,r0),C=at(b,j,r1),D=at(b,n,r1);
+   const tint=color.clone().multiplyScalar(.79+.23*Math.cos(j+.8));
+   emit(dst,A,B,C,tint);emit(dst,C,B,D,tint);
+  }
+ }
+ for(const [id,t] of trees.entries()){
+  if(excluded.has(id))continue;
+  const [x,z]=xy(t),H=t[2];
+  if(x<862||x>1037||z<-806||z>-491||H<5)continue;
+  let sx=x,sz=z;
+  const skirt=Math.min(.60,H*.019);
+  for(let j=0;j<5;j++){
+   const p=nearRoute(sx,sz);
+   if(p.edge>=skirt+.32)break;
+   sx+=p.nx*(skirt+.35-p.edge);sz+=p.nz*(skirt+.35-p.edge);
+  }
+  if(nearRoute(sx,sz).edge<skirt+.23||Math.hypot(sx-x,sz-z)>4.4)continue;
+  const y=h(x,z),yg=h(sx,sz),key=Math.floor(x/85)+':'+Math.floor(z/85);
+  if(!chunks.has(key))chunks.set(key,{wood:batch(),canopy:batch()});
+  const dst=chunks.get(key);
+  let seed=id*15121+771837;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const style=id%11<3?2:id%11<7?0:1,az=r()*Math.PI*2,
+   rad=H*(style===2?.126:style===0?.207:.169)*(.87+.25*r()),
+   from=.30+.15*r(),lean=rad*(.09+.18*r()),ratio=.78+.38*r(),
+   shade=new T.Color((style===2?[0x355039,0x3b5840,0x3f5840]:[0x4d6240,0x556c43,0x45613f])[Math.floor(r()*3)]),
+   bark=new T.Color(0x665747).multiplyScalar(.83+r()*.24);
+  const axis=f=>{
+   const lock=1-T.MathUtils.smoothstep(f,0,.60);
+   return V(x+(sx-x)*lock+f*f*lean*Math.cos(az),y+H*f+(yg-y-.045)*lock,z+(sz-z)*lock+f*f*lean*Math.sin(az));
+  };
+  const n0=dst.canopy.p.length/9,n1=dst.wood.p.length/9,r0=H*(style===2?.0155:.0190);
+  for(let j=0;j<7;j++){
+   const f=j/7,n=Math.min(.995,(j+1)/7);
+   limb(dst.wood,axis(f),axis(n),r0*(1-f)**.75,Math.max(.009,r0*(1-n)**.82),bark);
+  }
+  // Individually seeded irregular lobes with varied length, lift, azimuth,
+  // porosity and hue. Use folded foliage surfaces, not repeated spheres.
+  const extent=[];
+  function crownLobe(P,X,Y,Z,angle,tone,m){
+   const upper=[],lower=[],ceiling=y+H*1.003,
+    top=P.clone().add(V(X*.13,Y*.73,-Z*.07)),bottom=P.clone().add(V(-X*.08,-Y*.60,Z*.06));
+   top.y=Math.min(ceiling,top.y);
+   for(let j=0;j<7;j++){
+    const a=angle+j*Math.PI*2/7,R=.68+.41*r();
+    upper.push(P.clone().add(V(Math.cos(a)*X*R*.83,Y*(.17+r()*.29),Math.sin(a)*Z*R*.83)));
+    lower.push(P.clone().add(V(Math.cos(a+.12)*X*R,Y*(-.22+r()*.29),Math.sin(a+.12)*Z*R)));
+   }
+   for(let j=0;j<7;j++){
+    const B=upper[j],C=upper[(j+1)%7],D=lower[j],E=lower[(j+1)%7];
+    const c=tone.clone().multiplyScalar(.69+r()*.31+.12*(m>.38));
+    emit(dst.canopy,top,B,C,c.clone().multiplyScalar(1.13));
+    emit(dst.canopy,B,D,E,c);emit(dst.canopy,B,E,C,c.clone().multiplyScalar(.94));
+    emit(dst.canopy,bottom,E,D,c.clone().multiplyScalar(.78));
+    for(let k=0;k<4;k++){
+     const x=r(),s=r(),Q=B.clone().lerp(C,x).lerp(D,(s-.42)*.83).lerp(P,-.09);
+     const u=r()*6.283,L=H*(.011+.018*r()),A=V(Math.cos(u)*L,0,Math.sin(u)*L),B1=V(-A.z*.68,L*.14,A.x*.68);
+     const sn=Q.clone().add(V(0,L*.31,0)),l=Q.clone().sub(A),n=Q.clone().add(A),j=Q.clone().add(B1),q=Q.clone().sub(B1);
+     const c1=tone.clone().multiplyScalar(.68+r()*.56);
+     emit(dst.canopy,l,j,sn,c1);emit(dst.canopy,j,n,sn,c1);emit(dst.canopy,n,q,sn,c1);emit(dst.canopy,q,l,sn,c1);
+    }
+   }
+  }
+  for(let j=0;j<16;j++){
+   const f=j/15,a=az+j*2.399963+(r()-.5)*.51,u=from+(1-from)*(.06+.86*f),
+    w=(style===2?.13+(.93-f)*.94:style===0?.43+.57*Math.sin(.43+f*2.52):.30+.68*Math.sin(.27+f*2.67))*(.81+.34*r()),
+    origin=axis(Math.max(.23,u-.10)),
+    tip=axis(u).add(V(Math.cos(a)*rad*w,0,Math.sin(a)*rad*w*ratio)),
+    bend=origin.clone().lerp(tip,.57).add(V(0,-H*.032,0));
+   limb(dst.wood,origin,bend,r0*(.52-.31*f),r0*.19,bark);
+   limb(dst.wood,bend,tip,r0*.21,.007,bark);
+   const k=rad*(.51+.16*r())*(1-f*.35),m=Math.min((.070+.030*r())*H*(style===2?.79:1),y+H*1.018-tip.y);
+   crownLobe(tip,k,m,k*(.84+.21*r()),a,shade.clone().multiplyScalar(.84+.29*r()),f);
+   if(j%2===0){
+    const inner=bend.clone().lerp(tip,.38).add(V(Math.cos(a+.90)*k*.37,m*.40,Math.sin(a+.90)*k*.37));
+    crownLobe(inner,k*1.04,m*.83,k*1.07,a+.30,shade,f);
+   }
+   extent.push([tip.x,tip.y,tip.z,k,m]);
+  }
+  for(let j=0;j<6;j++){
+   const t0=.47+j*.068,P=axis(t0),k0=rad*(.55-.041*j)*(style===2?.76:1);
+   P.x+=Math.cos(az+j*2.39)*k0*.51;P.z+=Math.sin(az+j*2.39)*k0*.51;
+   crownLobe(P,k0,H*.077,k0*.85,az+j*2.39,shade,.63);
+  }
+  crownLobe(axis(.951),rad*.33,H*.047,rad*.28,az,shade.clone().multiplyScalar(1.05),1);
+  placed.push({id,x,z,H,y,style,rad,stem:[sx,sz],floor:yg,
+   clearance:nearRoute(sx,sz).edge,extent,leaves:dst.canopy.p.length/9-n0,wood:dst.wood.p.length/9-n1});
+  ids.add(id);
+ }
+ const wMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide});
+ wMat.customProgramCacheKey=()=> 'hang177-bark';
+ wMat.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 hangW177;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\nhangW177=position;');
+  shader.fragmentShader='varying vec3 hangW177;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+   '#include <color_fragment>\nfloat b177=sin(39.*hangW177.x+27.*hangW177.z+1.6*sin(hangW177.y*2.3));\ndiffuseColor.rgb*=mix(1.,.89+.18*b177,1.-smoothstep(20.,80.,distance(cameraPosition,hangW177)));');
+ };
+ const fMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.94,side:T.DoubleSide});
+ // Spatial batches are culled individually; do not shadow-render offscreen
+ // crowns for this mid-distance vista.
+ for(const [key,chunk] of chunks)for(const mode of ['wood','canopy']){
+  const b=chunk[mode],geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(b.rgb,3));
+  geo.computeVertexNormals();geo.computeBoundingSphere();
+  const mesh=new T.Mesh(geo,mode==='wood'?wMat:fMat);mesh.name=mode+' '+key;mesh.receiveShadow=true;group.add(mesh);
+ }
+ group.userData.hang177={placed,terrainPaths,clearance:(x,z)=>nearRoute(x,z).edge,chunks:chunks.size};
+ scene.add(group);return ids;
+}
+
 function waldsaum169(T,scene,trees,h,xy,roads){
  const names=['breit','hoch','gestuft'],models=[
   [303,2,.157,.29,0x354e36],[324,0,.196,.38,0x466345],[334,1,.186,.33,0x4a603b],
@@ -24001,6 +24138,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg177View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=851.8,z=-639.5,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:64;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+6.65,z);controls.target.set(910.3,h(910.3,-678.5)+10.5,-678.5);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg176View').onclick=()=>{

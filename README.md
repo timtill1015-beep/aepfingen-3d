@@ -196,3 +196,7 @@ Das Gerätehaus c21sG, das Zunftheim c21sH und der östliche Unterstand i6yzd fo
 ### 1.63 – Westliche Einmündung und Baumgarten
 
 Die drei Arme am gemeinsamen Auhaldenstraßen-Knoten (OSM 66/165 im Export) besitzen jetzt eine einzige abgerundete Verbindungsfläche. Die Fahrbahn westwärts und zum Feuerwehrplatz wird auch im Luftbildmodus durchgängig gerendert. Ein grüner Rand schließt den verbleibenden Keil am Vorplatz. Im Umfeld wurden ein Ziegelhaus und drei kleine Flachdachbauten nach LoD2, zwei helle Bodenflächen nach DOP20 sowie vier einzelne Bäume mit nDOM-Position und -Höhe ergänzt. `node scripts/check-schiessberg163.mjs` prüft alle drei Fahrbahnanschlüsse und die angrenzenden Flächen.
+
+### 1.64 – Mozartweg und Feldrand
+
+Der Mozartweg ist ab der Auhaldenstraße durchgängig texturiert. An der Einmündung der beiden OSM-Segmente 293 und 294 verwenden die drei Arme nun eine gemeinsame abgerundete Fahrbahnfläche. DOP20 unterscheidet den grünen Straßenrand, die große helle Fläche nördlich davon und die offenen Felder im Süden. Der graue Belag ist ohne erfundene Parkplatzmarkierungen dargestellt. Einzelne Grashalme und niederfrequente Materialschattierung brechen großflächige Wiederholungen; ein zusätzlicher Baum steht auf seiner nDOM-Position mit gemessener Höhe. `node scripts/check-schiessberg164.mjs` prüft Flächen, Grüntrennung und Straßenanschlüsse.

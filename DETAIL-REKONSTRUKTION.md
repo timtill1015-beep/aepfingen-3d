@@ -946,3 +946,13 @@ Fensterlaibungen; Teile der unteren Front sind im Foto verdeckt.
 Der geschotterte Vorplatz, die separate gepflasterte Zufahrt und der
 durchgehende Anschluss des Dürnachwegs folgen der sichtbaren Lage.
 Keine Fahrzeuge auf dem Hof als permanenter Bestandteil übernommen.
+
+## 2.26 · Gegenhof südlich der L266
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.1525323,9.8678043&heading=180&pitch=6)
+zeigt einen roten Backsteingiebel mit vier Öffnungen und einem hellen
+Konsolband, ein weißes Wohnhaus mit drei Dachfenstern, Eingangstreppe
+und Geländern sowie eine niedrige Betonfassung vor dem Backsteinbau.
+Dachkonturen stammen aus LoD2, die Hoffläche aus DOP20. Öffnungsmaße,
+Zubehör und die genaue Betonabgrenzung sind visuell angenähert; der
+Betonfassung wird keine Funktion zugeschrieben.

@@ -210,3 +210,7 @@ Die zwei bereits vorhandenen OSM-Gebäude auf der hellen Stelle haben in diesem 
 ### 1.66 · Östlicher Straßenbogen am Mozartweg
 
 Der östliche Bogen ist jetzt durchgehend als Asphaltmodell ausgebildet und an beiden Knoten mit gemeinsamen Querschnitten ans bestehende Modell angeschlossen. An der inneren Kurve folgt der schmale Seitenweg seiner eigenen Achse und Breite. Wiesen, dunkelgrüner Saum und heller Boden folgen dem LGL-DOP20; Bordsteine, Schilder und Markierungen wurden nicht ergänzt. Die DOP-dunklen Dächer der zwei kartierten OSM-Grundrisse bleiben in Höhe und Form Platzhalter. nDOM-Punkt 520 liegt innerhalb des nördlich angrenzenden OSM-Grundrisses und wird hier nicht als Baum auf dem Dach interpretiert. Menü: **Mozartweg · Östlicher Straßenbogen**.
+
+### 1.67 · Wege am östlichen Waldrand
+
+Die östlichen Feldwege folgen den beiden OSM-Achsen vom Mozartweg bis zum Waldrand. Die schmale Abzweigung und der Übergang vom Asphalt zur helleren Wegoberfläche teilen sich die exakt gleichen Querschnitte mit den angrenzenden Meshes. Offener Acker, Grünsaum und Waldboden folgen dem LGL-Luftbild; Bodenbelag und Bearbeitungsspuren sind visuell angenähert, keine Aussage über den exakten Belag. Sieben sichtbare Kronen verwenden die Standorte und Höhen aus dem nDOM, mit individuell modellierten Ästen. Menü: **Mozartweg · Feldwege und Waldrand**.

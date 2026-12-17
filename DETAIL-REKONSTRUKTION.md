@@ -989,3 +989,19 @@ Am Übergang über die Dürnach teilen sich Brücke und Straßen die Querschnitt
 Gehwege, Bordkanten und Gittergeländer sind räumlich gebaut. Längen, Höhen und
 Abstände der Geländer sind angenähert; Schrift, Fahrzeuge und Pflanzenkästen
 sind nicht als historischer oder dauerhafter Bestand rekonstruiert.
+
+## 2.30 · Sulminger Brückenkopf und flüssigere Darstellung
+
+Die [Straßenansicht von August 2023](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=48.15299,9.86939&heading=65&pitch=6)
+zeigt den hellen Sockel mit Segmentbogenfenster, dunkle Holzschalung, Lüftung,
+Laterne und Wegweiser. Die Dachformen und Grundrisse sind LoD2, Öffnungen und
+Bretter sind 3D-Geometrie. Die beiden Gehwege übernehmen die vorhandenen
+Brückenquerschnitte; die Bordsteine sind mit dem Geländemesh verbunden.
+Entfernungszahlen auf dem Wegweiser wurden nicht geschätzt.
+
+Der Modus **Grafik: Flüssig** zeigt zuerst eine einfache 3D-Übersicht.
+In der Vogelperspektive ersetzen zwei zusammengefasste Gebäudemeshes die
+Einzelmodelle. Am Boden bleiben die Details sichtbar, der ferne Bereich ist
+begrenzt; dynamische Schatten werden im flüssigen Modus ausgelassen.
+Im Stillstand werden weniger Frames gezeichnet. **Grafik: Detail** in
+den Optionen stellt weite Sicht, dynamische Schatten und die höhere Auflösung wieder her.

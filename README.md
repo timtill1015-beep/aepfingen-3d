@@ -192,3 +192,7 @@ Auf der Ostseite der Auhaldenstraße bleiben die zwei hellen Zufahrten getrennt.
 ### 1.62 – Feuerwehrhaus und Zunftheim an der Auhaldenstraße
 
 Das Gerätehaus c21sG, das Zunftheim c21sH und der östliche Unterstand i6yzd folgen ihren amtlichen LoD2-Hüllen. Die Ortszuordnung ist im [Gutachten der Gemeinde zum Schießberg Nord](https://www.maselheim.de/fileadmin/Dateien/Gutachten_BPlan_Am_Schiessberg_Nord_-_AEpfingen_9-IV-19_Aktualisiert.pdf#page=18) beschrieben. Die Fläche zwischen den beiden Straßenseiten, schmaler Belag hinter dem Zunftheim und der östliche Feldrain sind am DOP20-Luftbild ausgerichtet. Keine unbelegten Tor- oder Fensteranordnungen. Drei Bäume nördlich des Vorplatzes folgen den nDOM-Positionen und -Höhen. `node scripts/check-schiessberg162.mjs` prüft die Flächen und beide Übergänge zur Straße.
+
+### 1.63 – Westliche Einmündung und Baumgarten
+
+Die drei Arme am gemeinsamen Auhaldenstraßen-Knoten (OSM 66/165 im Export) besitzen jetzt eine einzige abgerundete Verbindungsfläche. Die Fahrbahn westwärts und zum Feuerwehrplatz wird auch im Luftbildmodus durchgängig gerendert. Ein grüner Rand schließt den verbleibenden Keil am Vorplatz. Im Umfeld wurden ein Ziegelhaus und drei kleine Flachdachbauten nach LoD2, zwei helle Bodenflächen nach DOP20 sowie vier einzelne Bäume mit nDOM-Position und -Höhe ergänzt. `node scripts/check-schiessberg163.mjs` prüft alle drei Fahrbahnanschlüsse und die angrenzenden Flächen.

@@ -504,6 +504,30 @@ async function run(renderer){
  let road84Ribs158=null;
  let paths159={walk:[],spur:[]};
  let aushub160=[],aushubEast161=[],curb66Ribs162=[],road165Ribs162=[];
+ let road66Ribs163=[];
+ const westFork163=(()=>{
+  const A=roads[66].points.map(xy),B=roads[165].points.map(xy),C=A[9];
+  const cut=(end,L,w,reverse=false)=>{
+   const dx=end[0]-C[0],dz=end[1]-C[1],d=Math.hypot(dx,dz),u=[dx/d,dz/d],
+    center=[C[0]+u[0]*L,C[1]+u[1]*L];
+   const rib=[1,-1].map(t=>[center[0]-t*u[1]*w*.5,center[1]+t*u[0]*w*.5]);
+   return {center,u,rib:reverse?rib.reverse():rib};
+  };
+  const west=cut(A[8],4.08,4.5,true),east=cut(A[10],4.11,4.5),north=cut(B[1],4.35,5,true);
+  const corners=[west,east,north].flatMap((a,id)=>a.rib.map(p=>({p,id})))
+   .sort((a,b)=>Math.atan2(a.p[1]-C[1],a.p[0]-C[0])-Math.atan2(b.p[1]-C[1],b.p[0]-C[0]));
+  const P=[],arcs=[];
+  for(const [i,a] of corners.entries()){
+   const b=corners[(i+1)%corners.length];P.push(a.p);
+   if(a.id===b.id)continue;
+   const H=a.p.map((p,j)=>.77*(p+b.p[j])*.5+.23*C[j]),A=[a.p];
+   for(let j=1;j<7;j++){
+    const t=j/7,u=1-t,Q=a.p.map((p,k)=>u*u*p+2*u*t*H[k]+t*t*b.p[k]);P.push(Q);A.push(Q);
+   }
+   A.push(b.p);arcs.push(A);
+  }
+  return {C,west,east,north,P,arcs};
+ })();
  function clipSigned160(P,dist){
   const Q=[];
   for(const [i,p] of P.entries()){
@@ -624,7 +648,8 @@ async function run(renderer){
    if(item===roads[66]){
     aushub160=crossSections.slice(13,16).map(r=>r.slice().sort((a,b)=>a[0]-b[0])[0]);
     aushubEast161=crossSections.slice(11,17).map(r=>r.slice().sort((a,b)=>b[0]-a[0])[0]);
-    curb66Ribs162=crossSections.slice(9,15).map(r=>r.slice().sort((a,b)=>b[0]-a[0])[0]);
+    road66Ribs163=crossSections;
+    curb66Ribs162=[westFork163.east.rib,...crossSections.slice(10,15)].map(r=>r.slice().sort((a,b)=>b[0]-a[0])[0]);
    }
    if(item===roads[136])paths159.walk=[endFork159.walk.rib,...crossSections.slice(1)];
    if(item===roads[211])paths159.spur=[endFork159.spur.rib,...crossSections.slice(1)];
@@ -702,6 +727,9 @@ async function run(renderer){
     if(item===roads[84]&&i===line.length-1)after=endFork159.main.rib;
     if(item===roads[136]&&i===1)before=endFork159.walk.rib;
     if(item===roads[294]&&i===line.length-1&&road165Ribs162.length)after=road165Ribs162[0];
+    if(item===roads[66]&&i===9)after=westFork163.west.rib;
+    if(item===roads[66]&&i===10)before=westFork163.east.rib;
+    if(item===roads[165]&&i===line.length-1)after=westFork163.north.rib;
     if(item===roads[211]&&i===1)before=endFork159.spur.rib;
     const [a,b]=before,[c,d]=after;
     // This reach is drawn once by the photo-aligned Saubachkurve mesh.
@@ -745,9 +773,9 @@ async function run(renderer){
      const g=terrainCover(tri,roadLift35,()=>[0,0]),p=g.attributes.position.array;
      if((item===roads[81]&&i>=line.length-5)||(item===roads[6]&&i>=line.length-3)){for(const v of p)haupt107Pos.push(v);}
      else if(item===roads[136]){for(const v of p)schiessbergWalk159.push(v);}
-     else if(item===roads[66]&&i>=10&&i<=16){for(const v of p)aushubRoad160.push(v);}
+     else if(item===roads[66]&&i>=6&&i<=16){for(const v of p)aushubRoad160.push(v);}
      else if(item===roads[211]){for(const v of p)schiessbergSpur159.push(v);}
-     else if(item===roads[165]&&i===1||item===roads[294]&&i===line.length-1){for(const v of p)auhaldenNorth162.push(v);}
+     else if(item===roads[165]||item===roads[294]&&i===line.length-1){for(const v of p)auhaldenNorth162.push(v);}
      else if(item===roads[83]||item===roads[84]){for(const v of p)schiessberg156Road.push(v);}
      else if(is85){for(const v of p)approach85.push(v);}
      else if(item===roads[223]&&i>=1&&i<=5){for(const v of p)ulmer98.push(v);}
@@ -777,6 +805,9 @@ async function run(renderer){
   const bendSurface=terrainCover(bendArms158.P,roadLift35,()=>[0,0]);
   for(const v of bendSurface.getAttribute('position').array)schiessberg156Road.push(v);
   bendSurface.dispose();
+  const hub163=terrainCover(westFork163.P,roadLift35,()=>[0,0]);
+  for(const v of hub163.getAttribute('position').array)aushubRoad160.push(v);
+  hub163.dispose();
   const hub159=terrainCover(endFork159.P,roadLift35,()=>[0,0]);
   for(const v of hub159.getAttribute('position').array)schiessberg156Road.push(v);
   hub159.dispose();
@@ -1617,7 +1648,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
    if((id==='DEBW_001000c21vk'&&parts.length===10)||(['DEBW_001000c21vl','DEBW_001000c21vt'].includes(id)&&parts.length===5)){if(kind===2)roofFaces++;continue;}
    if((id==='DEBW_001000c21oB'&&parts.length===12)||(id==='DEBW_001000c21oD'&&parts.length===8)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oN'&&parts.length===16&&[7,11,14].includes(face)){if(kind===2)roofFaces++;continue;}
-   if(['DEBW_001000c21uf','DEBW_001000c21ug','DEBW_001000c21uh','DEBW_001000c21ui','DEBW_001000c21uk','DEBW_001000c21ur','DEBW_001000c21un','DEBW_001000c21uj','DEBW_001000c21um','DEBW_001000c21ul','DEBW_001000c21uB','DEBW_001000i6yCf','DEBW_001000c21uo','DEBW_001000c21up','DEBW_001000c21uz','DEBW_001000c21uA','DEBW_001000c21uC','DEBW_001000c21uD','DEBW_001000i6yA6','DEBW_001000c21v2','DEBW_001000c21uI','DEBW_001000c21uJ','DEBW_001000c21uP','DEBW_001000c21uQ','DEBW_001000c21uG','DEBW_001000c21uH','DEBW_001000c21tX','DEBW_001000c21tY','DEBW_001000c21sI','DEBW_001000c21tW','DEBW_001000rZDd4','DEBW_001000rZDd5','DEBW_001000rZDde','DEBW_001000rZDd6','DEBW_001000rZDd7','DEBW_001000rZDd8','DEBW_001000rZDd9','DEBW_001000c21sG','DEBW_001000c21sH','DEBW_001000i6yzd'].includes(id)){if(kind===2)roofFaces++;continue;}
+   if(['DEBW_001000c21uf','DEBW_001000c21ug','DEBW_001000c21uh','DEBW_001000c21ui','DEBW_001000c21uk','DEBW_001000c21ur','DEBW_001000c21un','DEBW_001000c21uj','DEBW_001000c21um','DEBW_001000c21ul','DEBW_001000c21uB','DEBW_001000i6yCf','DEBW_001000c21uo','DEBW_001000c21up','DEBW_001000c21uz','DEBW_001000c21uA','DEBW_001000c21uC','DEBW_001000c21uD','DEBW_001000i6yA6','DEBW_001000c21v2','DEBW_001000c21uI','DEBW_001000c21uJ','DEBW_001000c21uP','DEBW_001000c21uQ','DEBW_001000c21uG','DEBW_001000c21uH','DEBW_001000c21tX','DEBW_001000c21tY','DEBW_001000c21sI','DEBW_001000c21tW','DEBW_001000rZDd4','DEBW_001000rZDd5','DEBW_001000rZDde','DEBW_001000rZDd6','DEBW_001000rZDd7','DEBW_001000rZDd8','DEBW_001000rZDd9','DEBW_001000c21sG','DEBW_001000c21sH','DEBW_001000i6yzd','DEBW_001000c21sE','DEBW_001000c21sF','DEBW_001000c21tZ','DEBW_001000c21u0'].includes(id)){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oK'&&parts.length===9){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oL'&&parts.length===8){if(kind===2)roofFaces++;continue;}
    if(id==='DEBW_001000c21oW'&&parts.length===8&&[0,3,5].includes(face))continue;
@@ -1688,7 +1719,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   const m=new T.Mesh(g,material);if([2,3,4,5].some(i=>cityBatches[i]===batch))m.castShadow=m.receiveShadow=true;m.userData.owners=batch.owners;scene.add(m);meshes.push(m);
  }
  if(trees.length){
-  const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'anschluss148'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'allee150'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'auhalden151'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'schiessberg153'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'knick157'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'garten160'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'platz162'))repl102.add(n);
+  const repl102=adlerBaeume102(T,scene,trees,h,xy);for(const n of adlerBaeume102(T,scene,trees,h,xy,'saubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'nordsaubach'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'anschluss148'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'allee150'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'auhalden151'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'schiessberg153'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'knick157'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'garten160'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'platz162'))repl102.add(n);for(const n of adlerBaeume102(T,scene,trees,h,xy,'westpark163'))repl102.add(n);
   const simplifiedTrees=trees.filter(([lon,lat],i)=>{if(repl102.has(i)||(i===653&&Math.abs(lon-9.8534)<.002))return false;const [x,z]=xy([lon,lat]);return !(Math.hypot(x-309.7638,z+137.348)<.70||loci['St. Blasius']&&[[43.8,-77.3],[62.8,-85.1],[79.9,-100.9],[92.8,-93.7],[92.69,-98.72],[93.4,-52.7]].some(([u,v])=>Math.hypot(u-x,v-z)<.7)||loci['St. Blasius']&&[[76.5,-27.86,2.1],[75.54,-21.04,1.8],[86.95,-77.7,.95],[89.73,-83.3,1.0],[90.18,-87.12,.85],[34.5,67.0,1.3],[39.86,60.65,2.1],[12.95,50.50,2.4]].some(([u,v,r])=>Math.hypot(u-x,v-z)<r));});
   const bark=new T.InstancedMesh(new T.CylinderGeometry(.13,.21,1,6),new T.MeshStandardMaterial({color:0x735640}),simplifiedTrees.length);
   const canopy=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.94}),simplifiedTrees.length*2);
@@ -4141,19 +4172,19 @@ function ulmerRoterGasthof99({T,scene,city,roadEdge,h,terrainCover,streetMateria
 }
 
 function adlerBaeume102(T,scene,trees,h,xy,zone){
- const isNorth=zone==='nordsaubach',isLink=zone==='anschluss148',isAvenue=zone==='allee150',isAuhalden=zone==='auhalden151',isSchiess=zone==='schiessberg153',isKnick=zone==='knick157',isGarten=zone==='garten160',isPlatz=zone==='platz162',isBrook=isPlatz||isGarten||isKnick||isSchiess||isNorth||isLink||isAvenue||isAuhalden||zone==='saubach';
- const profiles=isPlatz?{479:[3.9,3.8,.26,.56,0x415e36],465:[4.35,4.19,.28,.46,0x546d3d],458:[3.62,3.83,.24,.31,0x536945]}:isGarten?{571:[3.03,3.65,.34,.44,0x4c6a37],577:[3.75,3.25,.25,.58,0x547542],548:[2.42,2.25,.28,.32,0x5b7144]}:isKnick?{619:[3.03,3.35,.34,.44,0x4f6338]}:isSchiess?{720:[2.55,2.38,.34,.52,0x546c3e]}:isAuhalden?{639:[3.18,3.54,.34,.48,0x53713e],654:[2.98,2.52,.38,.42,0x597847],665:[3.26,3.42,.34,.39,0x56723e]}:isAvenue?{683:[4.11,4.52,.40,.65,0x59723c],699:[4.65,4.08,.32,.61,0x55713b],728:[3.92,4.01,.36,.91,0x4f693a],733:[4.47,3.55,.38,.53,0x64784b]}:isLink?{804:[3.57,3.11,.29,.49,0x547139],829:[2.38,1.91,.24,.31,0x5d7940]}:isNorth?{1030:[2.02,1.66,.25,.18,0x456331],1046:[2.69,2.38,.29,.45,0x496b39],1087:[2.50,2.66,.21,.53,0x54743b]}:isBrook?{730:[3.55,3.98,.33,.72,0x526c39],756:[4.33,3.99,.41,.42,0x4c6434],775:[4.28,3.62,.35,.68,0x5d7540]}:{
+ const isNorth=zone==='nordsaubach',isLink=zone==='anschluss148',isAvenue=zone==='allee150',isAuhalden=zone==='auhalden151',isSchiess=zone==='schiessberg153',isKnick=zone==='knick157',isGarten=zone==='garten160',isPlatz=zone==='platz162',isPark=zone==='westpark163',isBrook=isPark||isPlatz||isGarten||isKnick||isSchiess||isNorth||isLink||isAvenue||isAuhalden||zone==='saubach';
+ const profiles=isPark?{468:[4.33,4.19,.28,.59,0x527543],480:[5.58,5.25,.25,.83,0x4e6d3b],481:[3.92,4.25,.25,.69,0x5a7246],485:[5.13,4.96,.28,.62,0x4d693d]}:isPlatz?{479:[3.9,3.8,.26,.56,0x415e36],465:[4.35,4.19,.28,.46,0x546d3d],458:[3.62,3.83,.24,.31,0x536945]}:isGarten?{571:[3.03,3.65,.34,.44,0x4c6a37],577:[3.75,3.25,.25,.58,0x547542],548:[2.42,2.25,.28,.32,0x5b7144]}:isKnick?{619:[3.03,3.35,.34,.44,0x4f6338]}:isSchiess?{720:[2.55,2.38,.34,.52,0x546c3e]}:isAuhalden?{639:[3.18,3.54,.34,.48,0x53713e],654:[2.98,2.52,.38,.42,0x597847],665:[3.26,3.42,.34,.39,0x56723e]}:isAvenue?{683:[4.11,4.52,.40,.65,0x59723c],699:[4.65,4.08,.32,.61,0x55713b],728:[3.92,4.01,.36,.91,0x4f693a],733:[4.47,3.55,.38,.53,0x64784b]}:isLink?{804:[3.57,3.11,.29,.49,0x547139],829:[2.38,1.91,.24,.31,0x5d7940]}:isNorth?{1030:[2.02,1.66,.25,.18,0x456331],1046:[2.69,2.38,.29,.45,0x496b39],1087:[2.50,2.66,.21,.53,0x54743b]}:isBrook?{730:[3.55,3.98,.33,.72,0x526c39],756:[4.33,3.99,.41,.42,0x4c6434],775:[4.28,3.62,.35,.68,0x5d7540]}:{
   772:[1.55,1.31,.45,.10,0x546a38],865:[1.78,1.56,.20,.28,0x566d35],
   878:[2.02,1.73,.30,.16,0x465b2a],919:[2.22,1.93,.36,.19,0x5c7238],
   926:[2.67,2.28,.45,.23,0x536e3d],934:[1.97,1.62,.31,.17,0x677348],
   959:[2.23,1.99,.40,.25,0x4a6139],969:[2.91,2.55,.47,.21,0x486136]
  };
- const root=new T.Group();root.name=isPlatz?'Auhaldenstraße · Baumkronen nördlich des Vorplatzes':isGarten?'Gartenweg · drei Baumkronen nach nDOM':isKnick?'Schießberg · Laubbaum am Straßenknick':isSchiess?'Schießberg · Einzelbaum an der Ulmer Straße':isAuhalden?'Schießberg · drei Bäume nach nDOM':isAvenue?'Ulmer Ortsausgang · vier Bäume am Fußweg':isLink?'Ulmer Anschluss · zwei Uferbäume aus nDOM':isNorth?'Saubach Nord · drei Uferbäume mit Einzelblättern':isBrook?'Saubach · drei differenzierte Uferbäume':'Adler-Hof · acht individuelle Baumkronen';scene.add(root);
+ const root=new T.Group();root.name=isPark?'Auhaldenstraße · Baumgruppe westlich vom Feuerwehrplatz':isPlatz?'Auhaldenstraße · Baumkronen nördlich des Vorplatzes':isGarten?'Gartenweg · drei Baumkronen nach nDOM':isKnick?'Schießberg · Laubbaum am Straßenknick':isSchiess?'Schießberg · Einzelbaum an der Ulmer Straße':isAuhalden?'Schießberg · drei Bäume nach nDOM':isAvenue?'Ulmer Ortsausgang · vier Bäume am Fußweg':isLink?'Ulmer Anschluss · zwei Uferbäume aus nDOM':isNorth?'Saubach Nord · drei Uferbäume mit Einzelblättern':isBrook?'Saubach · drei differenzierte Uferbäume':'Adler-Hof · acht individuelle Baumkronen';scene.add(root);
  const V=(x,y,z)=>new T.Vector3(x,y,z),up=V(0,1,0),point=(a,b,t)=>a.clone().lerp(b,t);
  const branchPos=[],branchColor=[],leafPos=[],leafColor=[],replaced=new Set(),details=[];
  for(const raw of Object.keys(profiles)){
   const id=+raw,[lon,lat,H]=trees[id]??[],[rx,rz,clear,bend,tint]=profiles[id], [x,z]=Number.isFinite(lon)?xy([lon,lat]):[0,0];
-  if(!Number.isFinite(H)||(isPlatz?(x<435||x>481||z<-586||z>-570):isGarten?(x<401||x>420||z<-525||z>-500):isKnick?(x<335||x>340||z<-478||z>-475):isSchiess?(x<267||x>273||z<-422||z>-418):isAuhalden?(x<191||x>211||z<-470||z>-450):isAvenue?(x<114||x>159||z<-446||z>-406):isLink?(x<95||x>110||z<-375||z>-346):isNorth?(x<131||x>145||z<-255||z>-218):isBrook?(x<61||x>106||z<-422||z>-382):(x<-8||x>55||z>-280||z<-390)))continue;
+  if(!Number.isFinite(H)||(isPark?(x<396||x>433||z<-580||z>-565):isPlatz?(x<435||x>481||z<-586||z>-570):isGarten?(x<401||x>420||z<-525||z>-500):isKnick?(x<335||x>340||z<-478||z>-475):isSchiess?(x<267||x>273||z<-422||z>-418):isAuhalden?(x<191||x>211||z<-470||z>-450):isAvenue?(x<114||x>159||z<-446||z>-406):isLink?(x<95||x>110||z<-375||z>-346):isNorth?(x<131||x>145||z<-255||z>-218):isBrook?(x<61||x>106||z<-422||z>-382):(x<-8||x>55||z>-280||z<-390)))continue;
   const Y=h(x,z),g=V(x,Y-.05,z),q=V(x+bend,Y+H*.61,z-bend*.38);
   let seed=id*8191+5851;const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
   const az=r()*6.283,clr=new T.Color(tint);const startB=branchPos.length,startL=leafPos.length;
@@ -22585,7 +22616,86 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
     built162.push({id,n,W,R});
    }
   }
-  const poses=[[225.14,-431.77],[227.73,-431.51],[239.96,-438.83],[241.55,-444.70],[243.48,-449.12],[245.48,-457.07],[262.23,-455.09],[242.78,-453.65],[276.07,-469.49],[276.55,-470.18],[265.41,-456.95],[263.75,-464.98],...plant156,...plant157,...shrubs158,...shrubs159,...shrubs160,...shrubs161,...shrubs162];
+  const surfaces163=[],built163=[],shrubs163=[];
+  if(road66Ribs163.length>=10&&road165Ribs162.length){
+   const {west,east,north,arcs}=westFork163;
+   const ord=(P,i,dir=1)=>P.slice().sort((a,b)=>dir*(a[i]-b[i]));
+   const [wN,wS]=ord(west.rib,1),[eW,eE]=ord(east.rib,0),[nN,nS]=ord(north.rib,1);
+   const from=(A,B)=>{const a=arcs.find(r=>r.includes(A)&&r.includes(B));return a[0]===A?a:a.slice().reverse();};
+   const R=road66Ribs163.slice(5,9),northR=R.map(p=>ord(p,1)[0]),southR=R.map(p=>ord(p,1)[1]),
+    reverseNorth=road165Ribs162.slice(0,2).reverse().map(p=>ord(p,1)[0]),nearWest=ord(road66Ribs163[10],0)[0];
+   const grass163=streetMaterial('grass_path_2',1.57,.58,0x809058),
+    mineral163=streetMaterial('gravel_58',1.43,.57,0xbab5a5),courtyard=streetMaterial('concrete_pavers',1.35,.49,0xcac1b2);
+   function paint(n,P,M,y,holes=[]){
+    const o=put(n,terrainCover(P,y,(x,z)=>[x*.66,-z*.66],holes),M);surfaces163.push({n:o.name,P,holes});
+   }
+   const park=[...northR,...from(wN,nN),reverseNorth[0],[434.27,-567.1],[434.38,-576.47],[429.63,-581.37],
+    [421.24,-582.32],[415.33,-578.88],[409.76,-578.58],[403.21,-574.63],[396.51,-572.20],[389.08,-568.18],[387.59,-563.4]];
+   const loop=[[410.30,-568.35],[413.08,-570.76],[415.03,-573.12],[417.88,-576.55],[420.61,-578.23],
+    [423.32,-577.87],[425.46,-574.64],[425.35,-571.25],[423.34,-569.1],[420.89,-569.3],
+    [419.46,-571.48],[419.92,-573.72],[418.92,-574.12],[416.58,-571.42],[414.79,-568.48],[412.02,-565.75]];
+   paint('Auhaldenstraße · Grünfläche an der westlichen Abzweigung',park,grass163,.037,[loop]);
+   paint('Auhaldenstraße · heller Belag im Baumgarten',loop,mineral163,.041);
+   const lower=[...southR,...from(wS,eW),nearWest,[427.71,-547.44],[424.79,-546.09],[421.48,-545.86],
+    [417.26,-545.17],[416.28,-547.58],[411.11,-545.37],[405.99,-543.17],[403.63,-542.94],
+    [402.08,-548.29],[396.56,-546.68],[391.26,-545.19],[388.68,-545.7],[386.24,-549.63]];
+   const yard=[[392.08,-550.71],[394.26,-552.81],[398.91,-553.94],[403.87,-553.60],[406.45,-552.19],
+    [407.64,-549.1],[406.08,-546.64],[403.23,-546.23],[402.03,-548.76],[396.56,-547.10],[392.83,-548.08]];
+   paint('Auhaldenstraße · südlicher Gartenstreifen entlang der Kurve',lower,grass163,.038);
+   const lawnObj=g.getObjectByName(surfaces163.at(-1).n),geo=lawnObj.geometry;
+   lawnObj.geometry=terrainCover(lower,.038,(x,z)=>[x*.66,-z*.66],[yard]);geo.dispose();surfaces163.at(-1).holes.push(yard);
+   paint('Auhaldenstraße · befestigter Zugang aus der westlichen Kurve',yard,courtyard,.044);
+   const islandRim=surfaces162.find(p=>p.n==='Auhaldenstraße · Wiesenkeil vor dem Platz').P;
+   const lowerNorth165=ord(road165Ribs162[1],1,-1)[0];
+   const cornerT=[...from(nS,eE),...islandRim.slice(2,6),lowerNorth165];
+   paint('Auhaldenstraße · schmaler Grünrand im Abzweig',cornerT,grass163,.037);
+   shrubs163.push([398.0,-565.20],[400.95,-565.41],[404.02,-565.85],[407.12,-567.04],
+    [412.74,-567.39],[415.12,-565.79],[419.13,-564.66],[421.3,-563.51],
+    [413.33,-552.31],[416.89,-552.4],[419.53,-550.87],[422.48,-549.14]);
+   const roofBrown=streetMaterial('roof_tiles_14',1.40,.57,0xa78170),
+    flatA=streetMaterial('gravel_58',1.37,.50,0x7d7e74),
+    flatB=streetMaterial('gravel_58',1.30,.51,0x929285);
+   const body=streetMaterial('plastered_wall',1.83,.48,0xded7c7),trim163=m(0x736962,.75,.19);body.map=null;
+   for(const [key,n,roof,center,hidden] of [
+    ['sE','Ziegelhaus am westlichen Bogen',roofBrown,[413.0,-541.0],[]],
+    ['sF','Östliches Flachdach am kleinen Hof',flatA,[399.5,-545.0],[4]],
+    ['tZ','Mittleres Flachdach am kleinen Hof',flatB,[395.0,-544.0],[0,3]],
+    ['u0','Westliches Flachdach am kleinen Hof',flatA,[389.5,-542.0],[2]]
+   ]){
+    const row=city.find(b=>b[0]==='DEBW_001000c21'+key);if(!row)continue;
+    const W=[],R=[],baseHeight=Math.min(...row[3].filter(d=>d[0]===1).flatMap(d=>d[1].flatMap(P=>P.filter((_,j)=>j%3===1))));
+    for(const [i,[k,[ring]]] of row[3].entries()){
+     if(k===1&&hidden.includes(i))continue;
+     const P=Array.from({length:ring.length/3},(_,j)=>V(...ring.slice(j*3,j*3+3)));
+     if(k===2){
+      R.push(face(n+' · amtliche Dachfläche '+i,P,roof,true).name);
+      for(const [j,a] of P.entries()){
+       const b=P[(j+1)%P.length];
+       if(Math.hypot(a.x-b.x,a.z-b.z)<1.70||Math.abs(a.y-b.y)>.24||a.y>31)continue;
+       if(key!=='sE'&&a.distanceTo(b)>5.0&&Math.abs(a.z-b.z)>4.90)continue;
+       rod(n+' · Traufkante '+i+':'+j,zinc,a.clone().add(V(0,-.061,0)),b.clone().add(V(0,-.081,0)),.047,.118,.123,key!=='sE');
+      }
+     }else{
+      W.push(face(n+' · Außenwand '+i,P,body).name);
+      const [a,b]=P.slice().sort((p,q)=>p.y-q.y).slice(0,2);
+      if(a.y>baseHeight+.11||b.y>baseHeight+.11||a.distanceTo(b)<.76||Math.abs(a.y-b.y)>.006)continue;
+      const d=b.clone().sub(a).setY(0),N=V(-d.z,0,d.x).normalize();
+      if(V(center[0],0,center[1]).sub(a).dot(N)>0)N.negate();
+      const p=a.clone().addScaledVector(N,.018),q=b.clone().addScaledVector(N,.018),
+        lo=v=>V(v.x,Math.min(v.y,h(v.x,v.z))-.091,v.z),hi=v=>V(v.x,Math.max(v.y,h(v.x,v.z))+.218,v.z);
+      face(n+' · Sockel '+i,[lo(p),lo(q),hi(q),hi(p)],bases);
+     }
+    }
+    const drains={sE:[417.95,27.50,-545.54],sF:[402.14,25.46,-548.4],tZ:[391.18,25.47,-545.13],u0:[385.64,25.45,-543.57]};
+    const [x,y,z]=drains[key];rod(n+' · Fallrohr',zinc,V(x,h(x,z)+.07,z),V(x,y,z),.039,0,0);
+    if(key==='sE'){
+     const a=V(411.11,32.557,-545.37),b=V(414.89,32.557,-536.77),N=Math.ceil(a.distanceTo(b)/.38);
+     for(let j=0;j<N;j++)rod(n+' · einzelne Firstkappe',trim163,a.clone().lerp(b,j/N),a.clone().lerp(b,(j+1)/N),.081,0,0);
+    }
+    built163.push({key,n,W,R});
+   }
+  }
+  const poses=[[225.14,-431.77],[227.73,-431.51],[239.96,-438.83],[241.55,-444.70],[243.48,-449.12],[245.48,-457.07],[262.23,-455.09],[242.78,-453.65],[276.07,-469.49],[276.55,-470.18],[265.41,-456.95],[263.75,-464.98],...plant156,...plant157,...shrubs158,...shrubs159,...shrubs160,...shrubs161,...shrubs162,...shrubs163];
   let seed=152717;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const leaves=[],colours=[],pal=[0x476637,0x607a42,0x74864a,0x617344,0x829255].map(c=>new T.Color(c));
   for(const [j,[x,z]] of poses.entries()){
@@ -22609,6 +22719,7 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   g.userData.hof160={surfaces160,built160,shrubs160,aushub160};
   g.userData.hof161={surfaces161,built161,shrubs161,aushubEast161,lawn161};
   g.userData.hof162={surfaces162,built162,shrubs162,plazaRoad162,curb66Ribs162,road165Ribs162};
+  g.userData.hof163={surfaces163,built163,shrubs163,westFork163};
  }
  schiessberg152();
  $('schiessberg152View').onclick=()=>{
@@ -22687,6 +22798,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=437.75,z=-555.95,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.86,z);controls.target.set(455.94,y+2.7,-551.1);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg163View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const x=411.92,z=-557.43,y=h(x,z);
+  camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('auhaldenhof151View').onclick=()=>{

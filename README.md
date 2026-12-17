@@ -168,3 +168,7 @@ Amtliche LGL-LoD2-Geometrie der Wohnhäuser c21ul und c21uB und des Gartenbaus i
 ### 1.56 – Am Schießberg: Terrakottagiebel und Hangweg
 
 Ergänzt c21uo mit zwei verschieden getönten Ziegeldachflächen und dem schmalen erhöhten Dachstreifen aus dem amtlichen Modell. c21up und c21uz erhalten ihre flachen, verschieden hellen Dächer; doppelte Innenwände an Gebäudeanschlüssen entfallen. Heller Wegsaum, Wiesenhang und Hof folgen dem DOP20-Luftbild. Der diagonale helle Streifen ist nicht als öffentliche Straße kartiert; der östliche Hof schließt dagegen bündig an die vorhandene Straße Am Schießberg (OSM 83 im Datenexport) an. Keine unbelegten Tür- oder Fensteranordnungen. `node scripts/check-schiessberg156.mjs` prüft die Flächen und den Straßenanschluss.
+
+### 1.57 – Am Schießberg: obere Hofeinfahrt am Straßenknick
+
+DOP20 zeigt nördlich des Straßenknicks eine befestigte Zufahrt zur versetzten Flachdachgruppe. Der Belag im Modell folgt dem Hang und teilt die Kante mit dem vorhandenen Asphalt. Zwei benachbarte Sattelbauten und drei Nebenbauten folgen den LGL-LoD2-Hüllen; am Dachversatz der beiden Sattelbauten bleibt nur der außen sichtbare Wandstreifen, statt zwei Wände ineinander zu legen. Der Baum am Knick nutzt die nDOM-Position und Höhe. Beläge und Bepflanzung sind aus dem Luftbild interpretiert; keine unbelegten Garagentore. `node scripts/check-schiessberg157.mjs` prüft Hofanschluss, Flächen und Geometrie.

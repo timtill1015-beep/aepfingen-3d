@@ -17,3 +17,15 @@
 .house-directory {display:flex;align-items:center;gap:8px;margin:9px 0;color:#e5e8dc;font-size:12px}
 .house-directory select {min-width:0;flex:1;min-height:44px;background:#d8e6d0;color:#192725;border:1px solid #fff4;border-radius:8px;padding:4px 7px;font:inherit;font-weight:650}
 .house-directory select:focus-visible {outline:2px solid #fcf1af}
+
+/* Keep the controls reachable on portrait and landscape phones. */
+#hud{display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - max(20px,env(safe-area-inset-top)) - max(20px,env(safe-area-inset-bottom)))}
+#hud:has(#panel:not([hidden])){z-index:7}
+#panel{min-height:0;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;scroll-padding-block:6px;padding:3px}
+#loadHint{margin-top:8px;color:#e5e8dc;font-size:13px;overflow-wrap:anywhere}
+#loadHint:not([hidden])~.primary{display:none}
+#options:disabled{opacity:.6;cursor:progress}
+#flight{padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right))}
+#mapClose,#closeChurch{min-width:44px;min-height:44px}
+@media(pointer:coarse){.house-directory select{font-size:16px}.actions button,.layers button{min-height:44px}}
+@media(max-height:500px){#hud{left:max(12px,env(safe-area-inset-left))}#hud:has(#panel:not([hidden])) .primary{display:none}}

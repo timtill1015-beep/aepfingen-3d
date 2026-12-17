@@ -1005,3 +1005,25 @@ Einzelmodelle. Am Boden bleiben die Details sichtbar, der ferne Bereich ist
 begrenzt; dynamische Schatten werden im flüssigen Modus ausgelassen.
 Im Stillstand werden weniger Frames gezeichnet. **Grafik: Detail** in
 den Optionen stellt weite Sicht, dynamische Schatten und die höhere Auflösung wieder her.
+
+## 2.31 · Schnellerer Start ohne Änderung am Flussmodell
+
+Die Uferberechnung durchsucht zunächst die passenden Segmente entlang der
+Dürnach und fällt außerhalb des Suchradius auf die vollständige Suche zurück.
+Im Vergleich blieben Positionsdaten und Geometrie unverändert. Der Grafikmodus
+schaltet das dynamische Sonnenlicht und die Schattenberechnung gemeinsam um.
+
+Die Startanzeige bleibt auch bei geschlossenem Menü sichtbar. Während des
+Aufbaus sind Flugmodus, Straßenhöhe und Minikarte gesperrt; Fehler werden
+außerhalb des Menüs mit einem Knopf zum Neuladen angezeigt. Das Menü ist auf
+kleinen Bildschirmen scrollbar. Die Touch-Sticks müssen ihre Bildschirmposition
+nicht bei jedem Bewegungsereignis neu berechnen. In der leichten Übersicht
+bleiben die B30-Fahrbahndecks, die Sulminger Brücke und vorhandene OSM-Häuser
+erhalten. Die maximale Sichtweite passt sich in der Übersicht dem Zoom an.
+
+Die Straßenperspektive des flüssigen Modus fasst feste Bauteile mit gleichem
+Material in 20-m-Zellen zusammen. Bauminstanzen werden in 128-m-Kacheln
+angeordnet. In der Sichtfeldprüfung am Kirchhof ging die Zahl der zur
+Darstellung eingereichten Objekte von 16.258 auf 2.529 zurück. Das ist
+keine Aussage über die Bildrate auf einem bestimmten Gerät.
+Siehe [Astra-Prüfprotokoll](ASTRA-PRUEFPROTOKOLL.md).

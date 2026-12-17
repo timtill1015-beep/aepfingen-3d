@@ -68,6 +68,12 @@ for(const {m,frontRoof} of pv){
    assert.ok(p.length&&y-p[0].point.y>0&&y-p[0].point.y<.3,JSON.stringify([x,y,z,p[0]?.point?.y]));
  }
 }
+// Trunks must resolve to soil, never on a garage terrace or a house roof.
+for(const [x,z] of root202.userData.dachterrasse202.greenery){
+ ray.set(new T.Vector3(x,53,z),down);
+ assert.equal(ray.intersectObject(deck).length,0);
+ assert.ok(roofs.every(({m})=>ray.intersectObject(m).length===0),'tree intersects building roof footprint');
+}
 let pavement=0;
 for(let x=610.03;x<627;x+=.31)for(let z=101.08;z<112.4;z+=.31){
  ray.set(new T.Vector3(x,43,z),down);const p=court.map(m=>ray.intersectObject(m)).filter(q=>q.length);

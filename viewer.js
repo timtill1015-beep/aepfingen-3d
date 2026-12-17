@@ -4692,7 +4692,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
   }
   // Distinct silhouettes on opposite sides of the garage are visible in
   // the panorama; canopy dimensions and understory are visual estimates.
-  const greenery=[[604.1,105.25,10.5,3.54,0x697f42],[616.22,95.0,12.25,3.94,0x4e6636]],
+  const greenery=[[604.1,105.25,10.5,3.54,0x697f42],[621.40,96.67,12.25,3.54,0x4e6636]],
    brown=M(0x655a43,.94),folP=[],folC=[];
   let seed=202816;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   function woody(n,a,b,rb,rt){
@@ -4718,7 +4718,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     }
    }
   }
-  const clones=[[607.82,107.74,.94,.88,0x566a38],[616.55,104.37,.81,.56,0x898653],[617.89,102.62,1.30,1.06,0x6c7849],[616.31,100.91,.52,.67,0x7d894b]];
+  const clones=[[607.82,107.74,.94,.88,0x566a38],[619.20,100.95,.81,.56,0x898653],[620.1,101.8,1.30,1.06,0x6c7849],[616.31,100.91,.52,.67,0x7d894b]];
   for(const [x,z,H,R,c] of clones){
    const C=new T.Color(c),y=h(x,z);
    for(let i=0;i<790;i++){const a=r()*6.283,vl=r(),d=R*Math.sqrt(1-vl*.78)*Math.cbrt(r());leaf([x+d*Math.cos(a),y+H*(.12+vl*.87),z+d*Math.sin(a)*.80],a,.047+.092*r(),C);}

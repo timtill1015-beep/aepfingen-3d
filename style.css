@@ -29,3 +29,12 @@
 #mapClose,#closeChurch{min-width:44px;min-height:44px}
 @media(pointer:coarse){.house-directory select{font-size:16px}.actions button,.layers button{min-height:44px}}
 @media(max-height:500px){#hud{left:max(12px,env(safe-area-inset-left))}#hud:has(#panel:not([hidden])) .primary{display:none}}
+
+/* Compact local search for camera destinations; retain map and layer controls. */
+#panel{position:relative;scroll-padding-top:56px}
+.view-filter{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:3px 0;background:#172b29}
+#viewSearch{min-width:0;width:100%;height:44px;font:inherit;font-size:16px;border:1px solid #ffffff3b;background:#283f36;color:#f5f2e7;border-radius:8px;padding:0 8px;color-scheme:dark}
+#viewSearch:focus-visible{outline:2px solid #fcf1af}
+#viewSearch::placeholder{font-size:13px;color:#d1dbc9}
+#viewHits{white-space:nowrap;font-size:11px;color:#e5cfa8}
+#viewList .view-miss{display:none}

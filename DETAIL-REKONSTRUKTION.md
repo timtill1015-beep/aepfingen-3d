@@ -1035,3 +1035,10 @@ flüssigen Modus jedoch abschnittsweise gerendert. Auf Touch-Geräten folgen
 weiter entfernte Nah-Luftbilder erst bei Annäherung. Der Sulminger
 Brückenkopf wurde an Einmündung, Gehwegen, Geländer und Dachanschluss
 korrigiert. Siehe [Messungen und Geometrieprüfung](LEISTUNG-232.md).
+
+## 2.33 · Sichtbarkeit hinter Gebäuden, Ortssuche im Menü
+
+Im flüssigen Modus entfallen nicht sichtbare Gruppen hinter nahen,
+undurchsichtigen Gebäudeflächen. Öffnungen werden berücksichtigt. Die
+Originalgeometrie bleibt erhalten. Das Menü enthält eine lokale Suche
+nach Straßen und Motiven. Siehe [Messprotokoll](LEISTUNG-233.md).

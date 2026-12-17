@@ -4,14 +4,14 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
 // CPU-side scene audit using actual Three.js transforms/frustum, not an FPS benchmark.
-const root=pathToFileURL(resolve(process.argv[2]??'aepfingen-public-041')+'/');
+const root=process.argv[2]?pathToFileURL(resolve(process.argv[2])+'/'):new URL('../',import.meta.url);
 const read=name=>fs.readFile(new URL(name,root),'utf8');
 const lib=await import(new URL('vendor/three.module.js',root));
 const noop=()=>{};
 const ctx=new Proxy({}, {get:(x,k)=>x[k]||noop});
 const element=()=>{const attrs=new Map();return {width:200,height:200,style:{},classList:{add:noop,remove:noop,toggle:noop},firstElementChild:{style:{}},addEventListener:noop,setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k)??null,append:noop,appendChild:noop,getContext:()=>ctx};};
 const els=new Map([...(await read('index.html')).matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,element()]));
-let lastRender,frame,dpr,resize;
+let lastRender,frame,dpr;const onResize=[];
 globalThis.fakeThree={...lib,
  WebGLRenderer:class {
   shadowMap={};capabilities={getMaxAnisotropy:()=>1};domElement=element();
@@ -22,7 +22,7 @@ globalThis.fakeThree={...lib,
 globalThis.orbitStub=class {constructor(camera){this.camera=camera;this.target=new lib.Vector3()}update(){if(this.enabled!==false)this.camera.lookAt(this.target)}getAzimuthalAngle(){return 0}};
 globalThis.document={body:element(),getElementById:id=>els.get(id),createElement:element};
 globalThis.window=globalThis;
-Object.assign(globalThis,{innerWidth:390,innerHeight:844,devicePixelRatio:3,matchMedia:q=>({matches:q==='(pointer:coarse)'}),addEventListener:(name,f)=>{if(name==='resize')resize=f;}});
+Object.assign(globalThis,{innerWidth:390,innerHeight:844,devicePixelRatio:3,matchMedia:q=>({matches:q==='(pointer:coarse)'}),addEventListener:(name,f)=>{if(name==='resize')onResize.push(f);}});
 const data=JSON.parse(await read('data/village.json'));
 globalThis.fetch=async()=>({ok:true,json:async()=>data});
 const js=(await read('viewer.js'))
@@ -61,10 +61,11 @@ const extraTriangles=Number(process.env.AEPFINGEN_QA_EXTRA_TRIANGLES??16000);
 assert(Number.isSafeInteger(extraCalls)&&extraCalls>=0&&Number.isSafeInteger(extraTriangles)&&extraTriangles>=0);
 for(const [width,height] of [[390,844],[844,390]]){
  Object.assign(globalThis,{innerWidth:width,innerHeight:height});
- resize();
+ assert(onResize.length>0);for(const resize of onResize)resize();
  for(const [id,el] of els){
   if(!id.endsWith('View')||typeof el.onclick!=='function')continue;
   el.onclick();frame(performance.now());
+  assert(Math.abs(lastRender.camera.aspect-width/height)<1e-8,'resize did not update camera aspect');
   const stats=audit(lastRender.scene,lastRender.camera),key=width+'x'+height+'/'+id;
   console.log(key,...Object.values(stats));
   assert(stats.calls>0);

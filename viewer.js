@@ -32217,6 +32217,118 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
     item.tiles.visible=true;
    }
   }
+  // Conservative software occlusion: an entire screen tile has to be
+  // inside an opaque face. A partial cell never contributes to the mask.
+  function createOcclusion233(){
+   const W=256,H=148,depth=new Float32Array(W*H),bins=new Map(),big=[];
+   const sx=new Float64Array(4),sy=new Float64Array(4);
+   const slopes=new Float64Array(4),steps=new Float64Array(4),offs=new Float64Array(4);
+   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3();
+   let ready=false,nearCut=0,farCut=0;
+   const key=(p,q)=>p.x+19*p.y+37*p.z+113*q.x+353*q.y+541*q.z;
+   function collect(o){
+    if(!o.isMesh||o.isSkinnedMesh||o.morphTargetInfluences)return;
+    const g=o.geometry,m=o.material,av=g.attributes.position,idx=g.index;
+    const count=idx?.count??av.count;
+    if(o.frustumCulled&&!m.displacementMap&&(o.isInstancedMesh?o.count*count:count)>=15000){
+     const owner=o.isInstancedMesh?o:g;
+     if(!owner.boundingBox)owner.computeBoundingBox();
+     big.push({o,box:owner.boundingBox.clone().applyMatrix4(o.matrixWorld).expandByScalar(.35)});
+    }
+    if(o.isInstancedMesh||o.layers.mask!==1||o.onBeforeRender!==T.Object3D.prototype.onBeforeRender||!m.isMeshStandardMaterial||
+       !m.visible||m.transparent||m.opacity!==1||m.alphaTest||m.alphaHash||m.alphaMap||m.displacementMap||m.wireframe||
+       !m.depthWrite||!m.colorWrite||m.clippingPlanes||m.stencilWrite||m.onBeforeCompile!==T.Material.prototype.onBeforeCompile||
+       g.drawRange.start!==0||g.drawRange.count!==Infinity||o.matrixWorld.determinant()<=0)return;
+    if(count>2400&&!o.userData.owners)return;
+    if(!g.boundingSphere)g.computeBoundingSphere();
+    if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<1)return;
+    const edges=new Map(),polys=[];
+    const get=(pt,k)=>pt.fromBufferAttribute(av,idx?idx.getX(k):k).applyMatrix4(o.matrixWorld);
+    for(let i=0;i<count;i+=3){
+     get(a,i);get(b,i+1);get(c,i+2);
+     u.subVectors(b,a).cross(v.subVectors(c,a));
+     if(u.lengthSq()<16||u.y*u.y>.93*u.lengthSq())continue;
+     // Merge only triangles that share the same longest edge in reverse.
+     const d1=a.distanceToSquared(b),d2=b.distanceToSquared(c),d3=c.distanceToSquared(a);
+     const tri=d1>=d2&&d1>=d3?[a,b,c]:d2>=d3?[b,c,a]:[c,a,b];
+     const x=tri[0],y=tri[1];
+     const k=key(x,y),j=key(y,x);
+     const neighbor=edges.get(j);
+     if(neighbor&&neighbor[0].equals(y)&&neighbor[1].equals(x)){neighbor.splice(1,0,tri[2].clone());edges.delete(j);}
+     else{const poly=tri.map(t=>t.clone());edges.set(k,poly);polys.push(poly);}
+    }
+    for(const pts of polys){
+     const first=pts[0],key=4096*Math.floor(first.x/64)+Math.floor(first.z/64);
+     if(!bins.has(key))bins.set(key,[]);
+     bins.get(key).push({pts,side:m.side,owner:o});
+    }
+   }
+   function raster({pts,side,owner}){
+    if(!owner.visible)return;
+    const e=world.elements,n=pts.length;
+    let top=H,low=0,left=W,right=0,maxZ=0;
+    for(let i=0;i<n;i++){
+     const {x,y,z}=pts[i];
+     const w=e[3]*x+e[7]*y+e[11]*z+e[15];
+     if(w<nearCut||w>farCut)return;
+     const px=((e[0]*x+e[4]*y+e[8]*z+e[12])/w+1)*W*.5,py=((e[1]*x+e[5]*y+e[9]*z+e[13])/w+1)*H*.5;
+     sx[i]=px;sy[i]=py;
+     top=Math.min(top,py);low=Math.max(low,py);left=Math.min(left,px);right=Math.max(right,px);maxZ=Math.max(maxZ,w);
+    }
+    left=Math.max(0,Math.ceil(left));right=Math.min(W,Math.floor(right));
+    top=Math.max(0,Math.ceil(top));low=Math.min(H,Math.floor(low));
+    if(left>=right||top>=low)return;
+    const sign=Math.sign((sx[1]-sx[0])*(sy[2]-sy[0])-(sy[1]-sy[0])*(sx[2]-sx[0]));
+    if(!sign||side===T.FrontSide&&sign<0||side===T.BackSide&&sign>0)return;
+    // A convex projected polygon covers each accepted cell entirely.
+    // Evaluate the minimum of each edge equation over the whole cell.
+    for(let i=0;i<n;i++){
+     const j=(i+1)%n,k=(i+2)%n,A=sign*(sy[i]-sy[j]),B=sign*(sx[j]-sx[i]);
+     if((sx[k]-sx[i])*A+(sy[k]-sy[i])*B<=.00001)return;
+     slopes[i]=A;steps[i]=B;offs[i]=-A*sx[i]-B*sy[i]+Math.min(0,A)+Math.min(0,B)-.025*(Math.abs(A)+Math.abs(B));
+    }
+    for(let y=top;y<low;y++){
+     let x0=left,x1=right;
+     for(let i=0;i<n;i++){
+      const dot=offs[i]+y*steps[i],A=slopes[i];
+      if(A>0)x0=Math.max(x0,Math.ceil(-dot/A));
+      else if(A<0)x1=Math.min(x1,Math.floor(-dot/A)+1);
+      else if(dot<0){x1=x0;break;}
+     }
+     for(let k=y*W+x0;k<y*W+x1;k++)if(depth[k]>maxZ)depth[k]=maxZ;
+    }
+   }
+   // Never cull an object near the eye. Otherwise compare its closest
+   // corner against the farthest depth of each certified occluder.
+   function hidden(box){
+    const e=world.elements;
+    let near=Infinity,x0=W,x1=0,y0=H,y1=0;
+    for(let i=0;i<8;i++){
+     const x=i&1?box.max.x:box.min.x,y=i&2?box.max.y:box.min.y,z=i&4?box.max.z:box.min.z;
+     const w=e[3]*x+e[7]*y+e[11]*z+e[15];
+     if(w<=35)return false;
+     const px=((e[0]*x+e[4]*y+e[8]*z+e[12])/w+1)*W*.5,py=((e[1]*x+e[5]*y+e[9]*z+e[13])/w+1)*H*.5;
+     x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);near=Math.min(near,w);
+    }
+    x0=Math.max(0,Math.floor(x0-.025));x1=Math.min(W,Math.ceil(x1+.025));
+    y0=Math.max(0,Math.floor(y0-.025));y1=Math.min(H,Math.ceil(y1+.025));
+    if(x1<=x0||y1<=y0)return false;
+    for(let y=y0;y<y1;y++)for(let i=y*W+x0;i<y*W+x1;i++)if(depth[i]>=near-.45)return false;
+    return true;
+   }
+   function begin(camera){
+    if(!ready){for(const root of roots)root.traverseVisible(collect);ready=true;}
+    nearCut=camera.near+.4;farCut=Math.min(108,camera.far-.4);
+    depth.fill(Infinity);
+    const x0=Math.floor(camera.position.x/64),z0=Math.floor(camera.position.z/64);
+    for(let x=x0-2;x<=x0+2;x++)for(let z=z0-2;z<=z0+2;z++){
+     const list=bins.get(x*4096+z);if(list)for(const poly of list)raster(poly);
+    }
+    for(const {o,box} of big)if(o.visible&&(!frustum.intersectsBox(box)||hidden(box))){o.visible=false;excluded.push(o);}
+   }
+   return {begin,hidden};
+  }
+  const occlusion=createOcclusion233();
   function splitTrees(){
    for(const original of treeRoots){
     const tiles=new Map(),a=original.instanceMatrix.array,color=original.instanceColor?.array;
@@ -32282,7 +32394,8 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    const batch=new T.Mesh(g,list[0].material);
    batch.matrixAutoUpdate=false;batch.visible=false;batch.name='Feste Bauteile · '+list.length;
    parent.add(batch);batch.updateMatrixWorld(true);
-   return {batch,list};
+   g.computeBoundingBox();
+   return {batch,list,box:g.boundingBox.clone().applyMatrix4(batch.matrixWorld).expandByScalar(.03)};
   }
   function makeBatches(entry){
    const bins=new Map(),batches=[];
@@ -32305,16 +32418,16 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
    if(!ready)init();
    camera.updateMatrixWorld(true);
    frustum.setFromProjectionMatrix(world.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-   showBanks();trees.visible=true;
+   occlusion.begin(camera);showBanks();trees.visible=true;
    for(const t of treeRoots){t.visible=false;excluded.push(t);}
    for(const group of groups){
     if(!group.root.visible)continue;
-    if(!frustum.intersectsBox(group.box)){
+    if(!frustum.intersectsBox(group.box)||occlusion.hidden(group.box)){
      group.root.visible=false;excluded.push(group.root);continue;
     }
     if(!group.batches)makeBatches(group);
     for(const unit of group.batches){
-     unit.batch.visible=true;active.push(unit);
+     unit.batch.visible=frustum.intersectsBox(unit.box)&&!occlusion.hidden(unit.box);active.push(unit);
      for(const m of unit.list)m.visible=false;
     }
    }
@@ -32355,6 +32468,29 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
  }
 
  reset();
+ // Index camera destinations lazily on the first search, never during startup.
+ {
+  const box=$('viewSearch'),hits=$('viewHits');
+  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/([aou])e/g,'$1').replace(/[^a-z0-9]+/g,' ').trim();
+  let index,matches=[];
+  box.oninput=()=>{
+   index??=Array.from($('viewList').querySelectorAll('button:not(#graphics230):not(#reset)'),button=>[button,fold(button.textContent+(button.id==='church'?' Kirche':''))]);
+   const q=fold(box.value),words=q?q.split(' '):[];
+   matches=[];
+   for(const [button,title] of index){
+    const show=words.every(word=>title.includes(word));
+    button.classList.toggle('view-miss',!show);
+    if(show&&!button.hidden&&!button.disabled)matches.push(button);
+   }
+   hits.textContent=q?(matches.length?matches.length+' Treffer':'Kein Treffer'):'';
+   $('panel').scrollTop=q?Math.max(0,$('viewList').offsetTop-54):0;
+  };
+  box.onkeydown=e=>{
+   if(e.isComposing||!box.value)return;
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();box.value='';box.oninput();}
+   if(e.key==='Enter'&&matches.length){e.preventDefault();if(matches.length===1)matches[0].click();else matches[0].focus();}
+  };
+ }
  $('map').setAttribute('aria-busy','false');$('loadHint').hidden=true;
  for(const id of ['options','fly','walk','mapToggle'])$(id).disabled=false;
  $('panel').inert=false;

@@ -31,7 +31,7 @@ assert.equal(typeof frame,'function',els.get('status')?.textContent);
 frame(performance.now());
 const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 const q=scene.getObjectByName('Hauptstraße · Wohnhaus und Eckhaus am Brückenkopf');assert.ok(q);
-const f=q.userData.h106;assert.equal(f.cutouts.length,18);
+const f=q.userData.h106;assert.equal(f.cutouts.length,17);
 assert.ok(f.boardCount>125&&f.plantCount===80&&f.tiles>1200&&f.pavers>950);
 for(const {n,p,out} of f.cutouts){
  const wall=q.getObjectByName(n),P=new T.Vector3(...p),dir=new T.Vector3(out[0],0,out[1]),ray=new T.Raycaster(P.clone().addScaledVector(dir,1),dir.clone().negate(),0,1.49);

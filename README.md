@@ -250,3 +250,7 @@ Das animierte Bachbett läuft jetzt vom östlichen Waldsaum bis an die nördlich
 ### 1.75 · Dürnach flussaufwärts am Feldrand
 
 128 m 3D-Bachbett und Wasser flussaufwärts ergänzt; mit dem nördlichen Abschnitt jetzt rund 500 m. Die Dürnach folgt hier dem kartierten Lauf zwischen Wiese und Feld. Die geneigte Wasseroberfläche ist aus dem DGM angenähert und am bisherigen Abschnitt angeschlossen. Neun unterschiedlich modellierte Baumkronen ersetzen entlang des neuen Abschnitts einfache Bäume; ihre Kronenpunkte stammen aus dem nDOM. Der östliche Wirtschaftsweg liegt außerhalb des Uferumbaus. Keine Brücke oder befestigte Ufermauer ergänzt (hier nicht belegt). Menü: **Dürnach · Ufer am Feldrand**.
+
+### 1.76 · Dürnach-Wiesensaum in Bodennähe
+
+Am oberen Dürnachabschnitt ergänzt eine fein wiederholte Grastextur die Farben der vorhandenen DOP20-Wiese. Sie wird direkt auf demselben Geländematerial berechnet und blendet mit der Entfernung aus. Grasbüschel bestehen aus Gelände-verankerten, geknickten Halmen. Wasserbett, Sedimentstreifen und kartierter Wirtschaftsweg bleiben frei. Die Dürnach-Uferbäume haben zusätzlich eine gerichtete Rindenstruktur. Die feinen Materialdetails sind modelliert, nicht einzeln kartiert; DGM, Luftbild und Wasserlauf bleiben unverändert. Menü: **Dürnach · Wiesensaum auf Fußhöhe**.

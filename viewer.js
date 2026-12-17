@@ -2039,6 +2039,79 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
 
 
  $('water').hidden=!waterways.length;$('water').onclick=()=>{hydro.visible=!hydro.visible;$('water').setAttribute('aria-pressed',String(hydro.visible));};
+
+ // Near-view detail at the upper Dürnach. Add microtexture to the
+ // existing ground material and use only upright geometry for grass.
+ const meadowTex176={value:streetMaterial('grass_path_2',1.8,.20).map};
+ function meadowMask176(x,z){
+  const [s,d]=project172(x,z);
+  if(s<3||s>station175-3||d< -15.5||d>4.8)return 0;
+  if(Math.abs(d)<half172(s)+.8||h(x,z)<waveY172(s)+.13)return 0;
+  return T.MathUtils.smoothstep(Math.min(s,station175-s),3,14)*
+   (1-T.MathUtils.smoothstep(d<0?-d:d,d<0?9.5:3.3,d<0?15.5:4.8))*guard174(x,z);
+ }
+ function installMeadowShade176(mat,hook=()=>{}){
+  mat.onBeforeCompile=shader=>{
+   hook(shader);
+   shader.uniforms.meadowTex176=meadowTex176;
+   shader.vertexShader='varying vec3 meadowWorld176;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nmeadowWorld176=position;');
+   shader.fragmentShader='varying vec3 meadowWorld176;uniform sampler2D meadowTex176;\n'+
+    shader.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec3 mw176=meadowWorld176;
+     if(mw176.x>731. && mw176.x<779. && mw176.z> -592. && mw176.z< -460.){
+      // Approximate axis for the shader fade only; all vegetation uses
+      // the mapped, fully projected centerline and the exact terrain.
+      float cx176=mw176.z> -487.924 ? 769.061+(mw176.z+487.924)*.02593 :
+       mw176.z> -576.446 ? 769.061+(mw176.z+487.924)*.14162 : 756.525+(mw176.z+576.446)*.24314;
+      float side176=mw176.x-cx176;
+      float lateral176=side176<0. ? 1.-smoothstep(8.,18.,-side176) : 1.-smoothstep(3.,5.3,side176);
+      float reach176=smoothstep(-592.,-575.,mw176.z)*(1.-smoothstep(-475.,-460.,mw176.z));
+      float dist176=length(cameraPosition-mw176);
+      float close176=1.-smoothstep(30.,93.,dist176);
+      vec3 mt176=texture2D(meadowTex176,vec2(.81*mw176.x+.26*mw176.z,.81*mw176.z-.26*mw176.x)).rgb;
+      float grain176=clamp(dot(mt176,vec3(.29,.59,.12))*3.8-.08,.50,1.58);
+      float bank176=smoothstep(.95,2.1,abs(side176));
+      float patch176=.87+.13*sin(mw176.x*.91+cos(mw176.z*.49))*cos(mw176.z*.82);
+      diffuseColor.rgb*=mix(1.,grain176*patch176,close176*reach176*lateral176*bank176*.77);
+     }`);
+  };
+  mat.userData.meadow176={texture:'grass_path_2',singleGround:true,range:[30,93]};
+ }
+ groundMat.customProgramCacheKey=()=> 'ground-grass-detail-176';
+ installMeadowShade176(groundMat);
+ function meadowUfer176(){
+  if(!valid)return;
+  const pos=[],rgb=[],place=[],meadowColors=[0x63754a,0x697b43,0x58683e,0x778451,0x869255,0x526140].map(c=>new T.Color(c));
+  let seed=176038;const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  for(let i=0;i<6000;i++){
+   const s=r()*station175,west=r()<.82,d=west?-(1.85+13.65*r()):1.9+r()*2.9;
+   const [x,z]=at172(s,d),w=meadowMask176(x,z),speck=.62+.24*Math.sin(s*.42+Math.sin(d*1.7))+.13*Math.cos(d*.64+s*.12);
+   if(w*speck<r())continue;
+   const y=h(x,z),len=(.077+r()*.13)*(west?.85:1.04)*(Math.abs(d)>4?.76:1.16);
+   place.push({x,y,z,s,d});
+   const color=meadowColors[(r()*meadowColors.length)|0].clone().multiplyScalar(.77+r()*.32);
+   for(let j=0;j<5;j++){
+    const a=6.283*r(),ax=Math.cos(a),az=Math.sin(a),l=len*(.55+r()*.65),wb=.009+r()*.013,
+     lean=l*(.23+r()*.53),bx=x+(r()-.5)*.11,bz=z+(r()-.5)*.11,by=h(bx,bz)-.01;
+    const A=[bx+az*wb,by,bz-ax*wb],B=[bx-az*wb,by,bz+ax*wb],
+     M=[bx+ax*lean*.43,by+l*.64,bz+az*lean*.43],
+     C=[M[0]+az*wb*.56,M[1],M[2]-ax*wb*.56],D=[M[0]-az*wb*.56,M[1],M[2]+ax*wb*.56],
+     E=[bx+ax*lean,by+l,bz+az*lean];
+    pos.push(...A,...B,...C,...C,...B,...D,...C,...D,...E);
+    for(const k of [.57,.57,.88,.88,.57,.88,.88,.88,1.17])rgb.push(...color.clone().multiplyScalar(k).toArray());
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals();geo.computeBoundingSphere();
+  const grass=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1}));
+  grass.name='Dürnach · dreidimensionaler Wiesensaum';
+  grass.userData.meadow176={place,meadowMask176,h,triangles:pos.length/9};
+  scene.add(grass);
+ }
+ meadowUfer176();
  // Composite aerial imagery on the actual terrain material, never on a second sheet of triangles.
  const aerialEdgeMap168={value:null},aerialEdgeOn168={value:0};
  const photoButton=$('photo');
@@ -2060,8 +2133,8 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     return {url,tex:{value:tex},rect:{value:boxUv},active:{value:0}};
    });
    img.name='Luftbild · eine einzige Geländeschicht';
-   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-124';
-   img.onBeforeCompile=shader=>{
+   img.customProgramCacheKey=()=> 'aepfingen-aerial-single-layer-176';
+   installMeadowShade176(img,shader=>{
     const decl=patch.map((p,i)=>{
      shader.uniforms['orthoPatch'+i]=p.tex;shader.uniforms['orthoRect'+i]=p.rect;shader.uniforms['orthoActive'+i]=p.active;
      return 'uniform sampler2D orthoPatch'+i+'; uniform vec4 orthoRect'+i+'; uniform float orthoActive'+i+';';
@@ -2074,7 +2147,7 @@ function bachBridgeDetail44({T,scene,h,roadY=(x,z)=>h(x,z)+.15}){
     shader.fragmentShader=shader.fragmentShader
      .replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+decl)
      .replace('#include <map_fragment>','#include <map_fragment>\n'+over);
-   };
+   });
    img.userData.layer124={patchCount:patch.length,kind:'single-ground-surface'};
    for(const p of patch)loader.load(p.url,image=>{prepare(image);p.tex.value=image;p.active.value=1;},undefined,()=>console.warn('Nah-Luftbild nicht geladen: '+p.url));
    let photoOn35=false;
@@ -4904,6 +4977,23 @@ function adlerBaeume102(T,scene,trees,h,xy,zone){
   const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   geometry.setAttribute('color',new T.Float32BufferAttribute(color,3));geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const o=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide,roughness}));
+  if(isDuer&&pos===branchPos){
+   // Directional bark relief, without adding a second surface around the stem.
+   o.material.customProgramCacheKey=()=> 'duernach-bark-176';
+   o.material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 bark176;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nbark176=position;');
+    shader.fragmentShader='varying vec3 bark176;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     float u176=bark176.x*26.+bark176.z*18.+1.72*sin(bark176.y*1.14+bark176.x*.91);
+     float fine176=sin(bark176.x*192.-bark176.z*148.+.92*cos(bark176.y*6.4));
+     float ridges176=sin(u176)*.51+sin(u176*2.7+.64*sin(bark176.y*3.1))*.29+fine176*.20;
+     float knots176=.84+.16*cos(bark176.y*.96+sin(bark176.x*.84))*sin(bark176.z*1.92);
+     float fade176=1.-smoothstep(25.,70.,distance(cameraPosition,bark176));
+     diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.54,.56,.58),vec3(1.43,1.37,1.26),smoothstep(-.75,.71,ridges176))*knots176,fade176);
+    `);
+   };
+  }
   o.name=name;o.castShadow=o.receiveShadow=true;root.add(o);
  };
  mesh((isField?'Mozartweg':isBrook?'Saubach':'Adler-Hof')+' · gewachsene Stämme, Astgabeln und Zweige',branchPos,branchColor,.98);
@@ -23911,6 +24001,13 @@ float l141(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)
   const x=411.92,z=-557.43,y=h(x,z);
   camera.fov=innerWidth<innerHeight?79:55;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
   camera.position.set(x,y+3.46,z);controls.target.set(430.53,y+1.25,-554.69);camera.lookAt(controls.target);
+  controls.enableDamping=true;openPanel(false);startFlight();
+ };
+ $('schiessberg176View').onclick=()=>{
+  stopFlight();$('detail').textContent='';
+  const [x,z]=at172(64,-6.8),y=h(x,z),[tx,tz]=at172(78,.42);
+  camera.fov=innerWidth<innerHeight?79:64;camera.updateProjectionMatrix();controls.enableDamping=false;controls.update();
+  camera.position.set(x,y+1.57,z);controls.target.set(tx,waveY172(78)+.43,tz);camera.lookAt(controls.target);
   controls.enableDamping=true;openPanel(false);startFlight();
  };
  $('schiessberg175View').onclick=()=>{

@@ -320,3 +320,9 @@ Rund 19 Hektar zwischen dem Nordlauf der Dürnach, dem Nordhof und der östliche
 - Westlicher Feldweg und kurzer Queranschluss aus OSM und LGL-DOP geprüft. Beide enden an der asphaltierten Kante und werden nicht als doppelte Straßenfläche darübergelegt. Keine zusätzlich erfundenen Markierungen.
 - Rund 3,1 ha amtliches Nah-Luftbild (20 cm), drei zusätzliche nDOM-Einzelbäume und niedrige Grasbüschel zwischen Fahrbahn und Weg; Höhen und Anschlussmaße bleiben eine Modellannäherung.
 - Szenentest: `node scripts/check-baltringer190.mjs`.
+
+### 1.91 · Feldweg bis zur Dürnach
+
+- Die westliche Feldzufahrt reicht jetzt als durchgehender Zweispurweg über insgesamt rund 208 m von der Baltringer Straße bis zur Gabel am östlichen Dürnachufer. Der Anschluss an beide Uferwege nutzt drei gemeinsame Geländekanten. OSM und DOP20 zeigen hier keine Querung der Dürnach; es wurde keine Brücke ergänzt.
+- Ca. 2,6 ha amtliches Nah-Luftbild (20 cm), zwei ausgefahrene Spuren mit Gras dazwischen, bodenschlüssige Gräser am Feldrand und detaillierte nDOM-Kronen am Ufer. Breiten und Grasdetails sind angenähert.
+- Szenentest: `node scripts/check-feldweg191.mjs`.

@@ -33,7 +33,7 @@ const {scene}=lastRender,T=lib;scene.updateMatrixWorld(true);
 assert.equal(typeof els.get('schiessberg185View').onclick,'function');
 const terrain=scene.getObjectByName('Gelände · nahtlose Kacheln');
 const ground=terrain.children[0].material;
-assert.equal(ground.userData.layer124.patchCount,8);
+assert.equal(ground.userData.layer124.patchCount,9);
 const sh={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_pars_fragment>\n#include <map_fragment>\n#include <color_fragment>'};
 ground.onBeforeCompile(sh);
 const tex=sh.uniforms.orthoPatch4.value;
